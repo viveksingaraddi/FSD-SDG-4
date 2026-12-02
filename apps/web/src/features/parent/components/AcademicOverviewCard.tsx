@@ -13,7 +13,10 @@ export function AcademicOverviewCard({ grades }: AcademicOverviewCardProps) {
       <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <GraduationCap className="h-5 w-5 text-[var(--color-brand-primary)]" aria-hidden="true" />
+            <GraduationCap
+              className="h-5 w-5 text-[var(--color-brand-primary)]"
+              aria-hidden="true"
+            />
             <Heading level={3} size="h3">
               Academic Overview
             </Heading>

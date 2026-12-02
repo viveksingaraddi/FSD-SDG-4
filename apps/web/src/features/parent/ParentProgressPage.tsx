@@ -152,8 +152,7 @@ export function ParentProgressPage() {
                     ) : (
                       <ul className="mt-2 space-y-2.5">
                         {subject.assessments.map((a) => {
-                          const pct =
-                            a.maxMarks > 0 ? Math.round((a.score / a.maxMarks) * 100) : 0;
+                          const pct = a.maxMarks > 0 ? Math.round((a.score / a.maxMarks) * 100) : 0;
                           return (
                             <li
                               key={a.assessmentId}
@@ -201,9 +200,7 @@ export function ParentProgressPage() {
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-sm font-medium">{assign.title}</span>
-                              <Badge
-                                variant={assign.status === 'GRADED' ? 'success' : 'neutral'}
-                              >
+                              <Badge variant={assign.status === 'GRADED' ? 'success' : 'neutral'}>
                                 {assign.status}
                               </Badge>
                             </div>

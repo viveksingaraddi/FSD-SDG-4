@@ -35,10 +35,7 @@ export function UpcomingAssignmentsCard({ assignments }: UpcomingAssignmentsCard
 
       {assignments.length === 0 ? (
         <div className="mt-4">
-          <EmptyState
-            title="No upcoming assignments"
-            description="All coursework is up to date."
-          />
+          <EmptyState title="No upcoming assignments" description="All coursework is up to date." />
         </div>
       ) : (
         <ul className="mt-4 divide-y divide-[var(--color-border-default)]">

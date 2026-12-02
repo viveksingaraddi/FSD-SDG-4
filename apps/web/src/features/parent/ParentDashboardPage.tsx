@@ -29,11 +29,7 @@ import {
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthContext';
 import { QuickNavigationCard } from './components/QuickNavigationCard';
-import {
-  fetchChildAssignments,
-  fetchChildSupportPlans,
-  fetchParentOverview,
-} from './parentApi';
+import { fetchChildAssignments, fetchChildSupportPlans, fetchParentOverview } from './parentApi';
 
 export function ParentDashboardPage() {
   const { user } = useAuth();

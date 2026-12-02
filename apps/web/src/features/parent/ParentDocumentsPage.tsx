@@ -104,14 +104,12 @@ export function ParentDocumentsPage() {
         </div>
 
         <Alert variant="info" title="Document Storage Status">
-          Published examination result summaries are shown below. Downloadable PDF report cards
-          and school certificates require a dedicated document storage service (not yet provisioned
-          in the backend).
+          Published examination result summaries are shown below. Downloadable PDF report cards and
+          school certificates require a dedicated document storage service (not yet provisioned in
+          the backend).
         </Alert>
 
-        {(childrenQuery.isLoading || gradesQuery.isLoading) && (
-          <Skeleton className="h-48 w-full" />
-        )}
+        {(childrenQuery.isLoading || gradesQuery.isLoading) && <Skeleton className="h-48 w-full" />}
 
         {(childrenQuery.isError || gradesQuery.isError) && (
           <ErrorState

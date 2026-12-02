@@ -248,4 +248,3 @@ describe('@fsd-sdg4/validation — Parent Portal Schemas (Phase 14 / Option A)',
     ).toBe(false);
   });
 });
-

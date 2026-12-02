@@ -16,7 +16,8 @@ import {
 } from '@/components/ui';
 import { fetchChildAssignments, fetchChildGrades, fetchLinkedChildren } from './parentApi';
 
-type CalendarCategory = 'ALL' | 'EXAMINATION' | 'ASSIGNMENT_DUE' | 'HOLIDAY' | 'SCHOOL_EVENT' | 'PTM';
+type CalendarCategory =
+  'ALL' | 'EXAMINATION' | 'ASSIGNMENT_DUE' | 'HOLIDAY' | 'SCHOOL_EVENT' | 'PTM';
 
 interface CalendarItem {
   id: string;
@@ -92,10 +93,8 @@ export function ParentCalendarPage() {
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const [yearNum, monthNum] = selectedMonth.split('-').map(Number);
-  const daysInMonth =
-    yearNum && monthNum ? new Date(yearNum, monthNum, 0).getDate() : 30;
-  const firstDayOfWeek =
-    yearNum && monthNum ? new Date(yearNum, monthNum - 1, 1).getDay() : 0;
+  const daysInMonth = yearNum && monthNum ? new Date(yearNum, monthNum, 0).getDate() : 30;
+  const firstDayOfWeek = yearNum && monthNum ? new Date(yearNum, monthNum - 1, 1).getDay() : 0;
 
   return (
     <AppShell
@@ -253,7 +252,9 @@ export function ParentCalendarPage() {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <Badge variant={badge.variant}>{badge.label}</Badge>
-                          <span className="text-xs text-[var(--color-text-muted)]">{item.date}</span>
+                          <span className="text-xs text-[var(--color-text-muted)]">
+                            {item.date}
+                          </span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-[var(--color-text-primary)]">
                           {item.title}

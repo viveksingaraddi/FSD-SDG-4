@@ -2,15 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, CheckCheck } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
-import {
-  Alert,
-  Button,
-  Card,
-  EmptyState,
-  Heading,
-  Select,
-  Text,
-} from '@/components/ui';
+import { Alert, Button, Card, EmptyState, Heading, Select, Text } from '@/components/ui';
 
 const NOTIFICATION_TYPES = [
   { value: 'ALL', label: 'All Notifications' },

@@ -56,8 +56,8 @@ export function ParentMessagesPage() {
         </div>
 
         <Alert variant="warning" title="Messaging Service Unavailable">
-          Direct parent–teacher messaging requires backend conversation and message endpoints
-          (not yet provisioned in the platform API). Conversations are never fabricated or stored
+          Direct parent–teacher messaging requires backend conversation and message endpoints (not
+          yet provisioned in the platform API). Conversations are never fabricated or stored
           client-side.
         </Alert>
 

@@ -14,11 +14,7 @@ import {
   Text,
   useToast,
 } from '@/components/ui';
-import {
-  fetchChildSupportPlans,
-  fetchLinkedChildren,
-  updateChildSupportAction,
-} from './parentApi';
+import { fetchChildSupportPlans, fetchLinkedChildren, updateChildSupportAction } from './parentApi';
 
 export function ParentSupportPage() {
   const { showToast } = useToast();

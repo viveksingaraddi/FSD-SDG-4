@@ -9,10 +9,7 @@ import type {
   ParentFamilyOverviewChildDto,
   ParentFamilyOverviewDto,
 } from '@fsd-sdg4/contracts';
-import type {
-  SubmitAbsenceNoteInput,
-  UpdateSupportActionStatusInput,
-} from '@fsd-sdg4/validation';
+import type { SubmitAbsenceNoteInput, UpdateSupportActionStatusInput } from '@fsd-sdg4/validation';
 import { prisma } from '../../shared/db/prisma.js';
 import { NotFoundError } from '../../shared/errors/appError.js';
 import { recordAuditEvent } from '../audit/audit.service.js';
@@ -322,7 +319,10 @@ export async function getChildGrades(
             assignmentId: assignment.id,
             title: assignment.title,
             dueDate: assignment.dueDate.toISOString().slice(0, 10),
-            score: submission?.score !== null && submission?.score !== undefined ? Number(submission.score) : null,
+            score:
+              submission?.score !== null && submission?.score !== undefined
+                ? Number(submission.score)
+                : null,
             maxPoints: Number(assignment.maxPoints),
             status: submission?.status ?? 'PENDING',
             submittedAt: submission?.submittedAt ? submission.submittedAt.toISOString() : null,

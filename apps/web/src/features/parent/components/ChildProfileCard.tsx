@@ -42,7 +42,10 @@ export function ChildProfileCard({ profile }: ChildProfileCardProps) {
 
         <div className="flex flex-wrap gap-4 text-xs text-[var(--color-text-secondary)]">
           <div className="flex items-center gap-1.5">
-            <GraduationCap className="h-4 w-4 text-[var(--color-brand-primary)]" aria-hidden="true" />
+            <GraduationCap
+              className="h-4 w-4 text-[var(--color-brand-primary)]"
+              aria-hidden="true"
+            />
             <span>
               <strong>{profile.className}</strong> · Section {profile.sectionName}
             </span>

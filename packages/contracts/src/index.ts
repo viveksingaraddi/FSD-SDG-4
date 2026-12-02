@@ -8,9 +8,7 @@
  * MUST NOT import backend-only packages.
  */
 
-import type {
-  AttendanceStatus,
-} from '@fsd-sdg4/shared-types';
+import type { AttendanceStatus } from '@fsd-sdg4/shared-types';
 
 export type {
   ApiSuccessResponse,
@@ -1119,4 +1117,3 @@ export interface ChildAssignmentsResponseDto {
   studentName: string;
   assignments: ParentAssignmentItemDto[];
 }
-
