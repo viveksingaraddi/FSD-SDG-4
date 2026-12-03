@@ -42,6 +42,9 @@ vi.mock('../../shared/db/prisma.js', () => ({
           update: vi.fn(),
           create: vi.fn(),
         },
+        guardianRelationship: {
+          updateMany: vi.fn(),
+        },
         auditLog: { create: vi.fn() },
       }),
     ),
