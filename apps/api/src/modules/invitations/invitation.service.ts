@@ -236,6 +236,20 @@ export async function acceptInvitation(
       },
     });
 
+    if (invitation.role === 'PARENT' && invitation.schoolId) {
+      await tx.guardianRelationship.updateMany({
+        where: {
+          schoolId: invitation.schoolId,
+          guardianUserId: invitation.userId,
+          isVerified: false,
+        },
+        data: {
+          isVerified: true,
+          verifiedAt: now,
+        },
+      });
+    }
+
     await recordAuditEvent({
       schoolId: invitation.schoolId,
       actorId: invitation.userId,

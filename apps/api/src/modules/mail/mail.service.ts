@@ -6,6 +6,7 @@ import { logger } from '../../lib/logger.js';
 import { prisma } from '../../shared/db/prisma.js';
 import {
   renderInvitationEmail,
+  renderPasswordResetOtpEmail,
   type EmailTemplateType,
   type RenderedEmail,
 } from './mail.templates.js';
@@ -264,4 +265,84 @@ export async function dispatchInvitationEmail(
 
     return { delivered: false, error: errorMsg, outboxId: outbox.id };
   }
+}
+
+export interface DispatchPasswordResetOtpOptions {
+  recipientEmail: string;
+  role: UserRole;
+  schoolId?: string | null | undefined;
+  schoolName?: string | null | undefined;
+  otp: string;
+  expiresAt: Date;
+}
+
+/**
+ * Dispatches a 6-digit password reset verification OTP email via Gmail SMTP and records EmailOutbox telemetry.
+ * Never logs raw OTPs or sensitive secrets.
+ */
+export async function dispatchPasswordResetOtpEmail(
+  options: DispatchPasswordResetOtpOptions,
+): Promise<{ delivered: boolean; error?: string; outboxId: string }> {
+  const rendered = renderPasswordResetOtpEmail({
+    recipientEmail: options.recipientEmail,
+    role: options.role,
+    schoolName: options.schoolName,
+    otp: options.otp,
+    expiresAt: options.expiresAt,
+  });
+
+  // Store masked subject in logs/outbox metadata without exposing raw OTP
+  const maskedSubject = 'EDVARQ — Password Reset Verification OTP';
+
+  const outbox = await prisma.emailOutbox.create({
+    data: {
+      schoolId: options.schoolId ?? null,
+      invitationId: null,
+      recipientEmail: options.recipientEmail.toLowerCase().trim(),
+      templateName: 'PASSWORD_RESET_OTP',
+      subject: maskedSubject,
+      status: 'PENDING',
+      attempts: 0,
+      metadata: {
+        role: options.role,
+        schoolName: options.schoolName ?? null,
+      },
+    },
+  });
+
+  const sendResult = await sendMail({
+    to: options.recipientEmail,
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text,
+  });
+
+  const now = new Date();
+
+  if (sendResult.success) {
+    await prisma.emailOutbox.update({
+      where: { id: outbox.id },
+      data: {
+        status: 'SENT',
+        sentAt: now,
+        messageId: sendResult.messageId ?? null,
+        attempts: { increment: 1 },
+        lastError: null,
+      },
+    });
+
+    return { delivered: true, outboxId: outbox.id };
+  }
+
+  const errorMsg = sendResult.error || 'SMTP OTP delivery failed';
+  await prisma.emailOutbox.update({
+    where: { id: outbox.id },
+    data: {
+      status: 'FAILED',
+      attempts: { increment: 1 },
+      lastError: errorMsg,
+    },
+  });
+
+  return { delivered: false, error: errorMsg, outboxId: outbox.id };
 }

@@ -1,14 +1,15 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
+import { ToastProvider as StudentToastProvider } from '@/components/student/ui/Toast';
 import { Skeleton, ToastProvider } from '@/components/ui';
 import { AuthProvider, getRoleHomePath, useAuth } from '@/features/auth/AuthContext';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { UnauthorizedPage } from '@/pages/UnauthorizedPage';
+import LandingPage from '@/pages/LandingPage';
 
-const PortalPlaceholderPage = lazy(() => import('@/pages/PortalPlaceholderPage'));
 const SuperAdminDashboardPage = lazy(
   () => import('@/features/super-admin/SuperAdminDashboardPage'),
 );
@@ -23,6 +24,16 @@ const StaffDirectoryPage = lazy(() => import('@/features/admin/StaffDirectoryPag
 const AdminTeacherProfilePage = lazy(() => import('@/features/admin/TeacherProfilePage'));
 const StudentDirectoryPage = lazy(() => import('@/features/admin/StudentDirectoryPage'));
 const SchoolSettingsPage = lazy(() => import('@/features/admin/SchoolSettingsPage'));
+const ParentDashboardPage = lazy(() => import('@/features/parent/ParentDashboardPage'));
+const ParentAttendancePage = lazy(() => import('@/features/parent/ParentAttendancePage'));
+const ParentProgressPage = lazy(() => import('@/features/parent/ParentProgressPage'));
+const ParentAssignmentsPage = lazy(() => import('@/features/parent/ParentAssignmentsPage'));
+const ParentSupportPage = lazy(() => import('@/features/parent/ParentSupportPage'));
+const ParentMessagesPage = lazy(() => import('@/features/parent/ParentMessagesPage'));
+const ParentNotificationsPage = lazy(() => import('@/features/parent/ParentNotificationsPage'));
+const ParentCalendarPage = lazy(() => import('@/features/parent/ParentCalendarPage'));
+const ParentFeesPage = lazy(() => import('@/features/parent/ParentFeesPage'));
+const ParentDocumentsPage = lazy(() => import('@/features/parent/ParentDocumentsPage'));
 const UserInvitationsPage = lazy(() => import('@/features/admin/UserInvitationsPage'));
 const UserManagementPage = lazy(() => import('@/features/admin/UserManagementPage'));
 const BulkImportPage = lazy(() =>
@@ -30,6 +41,7 @@ const BulkImportPage = lazy(() =>
 );
 const SchoolOnboardingPage = lazy(() => import('@/features/admin/SchoolOnboardingPage'));
 const AcceptInvitationPage = lazy(() => import('@/features/auth/AcceptInvitationPage'));
+const ForgotPasswordPage = lazy(() => import('@/features/auth/ForgotPasswordPage'));
 
 const TeacherDashboardPage = lazy(() => import('@/features/teacher/TeacherDashboardPage'));
 const TeacherClassesPage = lazy(() => import('@/features/teacher/TeacherClassesPage'));
@@ -42,6 +54,60 @@ const TeacherAnnouncementsPage = lazy(() => import('@/features/teacher/TeacherAn
 const TeacherMessagesPage = lazy(() => import('@/features/teacher/TeacherMessagesPage'));
 const TeacherProfilePage = lazy(() => import('@/features/teacher/TeacherProfilePage'));
 const TeacherSettingsPage = lazy(() => import('@/features/teacher/TeacherSettingsPage'));
+
+const StudentDashboardPage = lazy(() =>
+  import('@/features/student/pages/StudentDashboardPage').then((m) => ({
+    default: m.StudentDashboardPage,
+  })),
+);
+const StudentCoursesPage = lazy(() =>
+  import('@/features/student/pages/CoursesPage').then((m) => ({ default: m.CoursesPage })),
+);
+const StudentCourseDetailPage = lazy(() =>
+  import('@/features/student/pages/CourseDetailPage').then((m) => ({
+    default: m.CourseDetailPage,
+  })),
+);
+const StudentAssignmentsPage = lazy(() =>
+  import('@/features/student/pages/AssignmentsPage').then((m) => ({
+    default: m.AssignmentsPage,
+  })),
+);
+const StudentAssignmentDetailPage = lazy(() =>
+  import('@/features/student/pages/AssignmentDetailPage').then((m) => ({
+    default: m.AssignmentDetailPage,
+  })),
+);
+const StudentAssessmentsPage = lazy(() =>
+  import('@/features/student/pages/AssessmentsPage').then((m) => ({
+    default: m.AssessmentsPage,
+  })),
+);
+const StudentResourcesPage = lazy(() =>
+  import('@/features/student/pages/LearningResourcesPage').then((m) => ({
+    default: m.LearningResourcesPage,
+  })),
+);
+const StudentAttendancePage = lazy(() =>
+  import('@/features/student/pages/AttendancePage').then((m) => ({ default: m.AttendancePage })),
+);
+const StudentProgressPage = lazy(() =>
+  import('@/features/student/pages/ProgressPage').then((m) => ({ default: m.ProgressPage })),
+);
+const StudentAnnouncementsPage = lazy(() =>
+  import('@/features/student/pages/AnnouncementsPage').then((m) => ({
+    default: m.AnnouncementsPage,
+  })),
+);
+const StudentTimetablePage = lazy(() =>
+  import('@/features/student/pages/TimetablePage').then((m) => ({ default: m.TimetablePage })),
+);
+const StudentSupportPage = lazy(() =>
+  import('@/features/student/pages/SupportPage').then((m) => ({ default: m.SupportPage })),
+);
+const StudentSettingsPage = lazy(() =>
+  import('@/features/student/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+);
 
 function RootRedirect() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -62,7 +128,8 @@ function RootRedirect() {
   }
 
   if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
+    // Public landing page for unauthenticated visitors.
+    return <LandingPage />;
   }
 
   return <Navigate to={getRoleHomePath(user.role)} replace />;
@@ -95,6 +162,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<RootRedirect />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
               <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
@@ -318,28 +386,243 @@ export function App() {
                 }
               />
 
+              {/* Student Portal Routes */}
               <Route
-                path="/student/*"
+                path="/student"
                 element={
                   <ProtectedRoute allowedRoles={['STUDENT']}>
-                    <PortalPlaceholderPage
-                      role="STUDENT"
-                      portalTitle="Student Portal"
-                      description="Learning resources, coursework submissions, and personal academic progress."
-                    />
+                    <StudentToastProvider>
+                      <StudentDashboardPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/dashboard"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <Navigate to="/student" replace />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/courses"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentCoursesPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/courses/:courseId"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentCourseDetailPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/courses/:courseId/resources"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentCourseDetailPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/assignments"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentAssignmentsPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/assignments/:assignmentId"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentAssignmentDetailPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/assignments/:assignmentId/submit"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentAssignmentDetailPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/assessments"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentAssessmentsPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/resources"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentResourcesPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/attendance"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentAttendancePage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/progress"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentProgressPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/announcements"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentAnnouncementsPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/timetable"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentTimetablePage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/support"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentSupportPage />
+                    </StudentToastProvider>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/student/settings"
+                element={
+                  <ProtectedRoute allowedRoles={['STUDENT']}>
+                    <StudentToastProvider>
+                      <StudentSettingsPage />
+                    </StudentToastProvider>
                   </ProtectedRoute>
                 }
               />
 
               <Route
-                path="/parent/*"
+                path="/parent"
                 element={
                   <ProtectedRoute allowedRoles={['PARENT']}>
-                    <PortalPlaceholderPage
-                      role="PARENT"
-                      portalTitle="Parent & Guardian Portal"
-                      description="Student attendance summaries, progress updates, and family support collaboration."
-                    />
+                    <ParentDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/parent/attendance"
+                element={
+                  <ProtectedRoute allowedRoles={['PARENT']}>
+                    <ParentAttendancePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/parent/progress"
+                element={
+                  <ProtectedRoute allowedRoles={['PARENT']}>
+                    <ParentProgressPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/parent/assignments"
+                element={
+                  <ProtectedRoute allowedRoles={['PARENT']}>
+                    <ParentAssignmentsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/parent/support"
+                element={
+                  <ProtectedRoute allowedRoles={['PARENT']}>
+                    <ParentSupportPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/parent/messages"
+                element={
+                  <ProtectedRoute allowedRoles={['PARENT']}>
+                    <ParentMessagesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/parent/notifications"
+                element={
+                  <ProtectedRoute allowedRoles={['PARENT']}>
+                    <ParentNotificationsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/parent/calendar"
+                element={
+                  <ProtectedRoute allowedRoles={['PARENT']}>
+                    <ParentCalendarPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/parent/fees"
+                element={
+                  <ProtectedRoute allowedRoles={['PARENT']}>
+                    <ParentFeesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/parent/documents"
+                element={
+                  <ProtectedRoute allowedRoles={['PARENT']}>
+                    <ParentDocumentsPage />
                   </ProtectedRoute>
                 }
               />

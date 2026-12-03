@@ -24,6 +24,7 @@
   --color-surface-elevated: #ffffff;
 
   --color-border-default: #cbd5e1;
+  --color-border-subtle: #e2e8f0;
   --color-border-strong: #94a3b8;
 
   --color-text-primary: #0f172a;
@@ -78,6 +79,7 @@
   --color-surface-elevated: #ffffff;
 
   --color-border-default: #cbd5e1;
+  --color-border-subtle: #e2e8f0;
   --color-border-strong: #94a3b8;
 
   --color-text-primary: #0f172a;
@@ -242,4 +244,64 @@ dialog::backdrop {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ─── EDVARQ Landing Page — premium motion utilities ───
+   All motion honours the prefers-reduced-motion rule above. ─── */
+
+@keyframes edv-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.02); }
+}
+
+@keyframes edv-float-slow {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-16px) scale(1.03); }
+}
+
+@keyframes edv-slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes edv-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes edv-gradient-x {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes edv-blob {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(34px, -44px) scale(1.12); }
+  66% { transform: translate(-18px, 28px) scale(0.92); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes edv-count-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-edv-float {
+  animation: edv-float 6s ease-in-out infinite;
+}
+.animate-edv-float-slow {
+  animation: edv-float-slow 8s ease-in-out infinite;
+}
+.animate-edv-slide-up {
+  animation: edv-slide-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-edv-fade-in {
+  animation: edv-fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-edv-gradient {
+  background-size: 200% 200%;
+  animation: edv-gradient-x 7s ease infinite;
+}
+.animate-edv-blob {
+  animation: edv-blob 10s ease-in-out infinite;
 }

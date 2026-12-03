@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { emailSchema, nonEmptyString, z } from '@fsd-sdg4/validation';
 import {
   Alert,
@@ -34,10 +34,14 @@ export function LoginPage() {
     from?: { pathname?: string };
     email?: string;
     activated?: boolean;
+    passwordReset?: boolean;
   } | null;
 
   const [activationSuccess, setActivationSuccess] = useState<boolean>(
     Boolean(locationState?.activated),
+  );
+  const [passwordResetSuccess, setPasswordResetSuccess] = useState<boolean>(
+    Boolean(locationState?.passwordReset),
   );
 
   const {
@@ -105,6 +109,17 @@ export function LoginPage() {
             </Alert>
           )}
 
+          {passwordResetSuccess && !serverError && (
+            <Alert
+              variant="success"
+              title="Password Reset Successful"
+              className="mb-4"
+              onDismiss={() => setPasswordResetSuccess(false)}
+            >
+              Your password has been updated. Sign in below using your new password.
+            </Alert>
+          )}
+
           {serverError && (
             <Alert
               variant="danger"
@@ -142,7 +157,16 @@ export function LoginPage() {
               )}
             </FormField>
 
-            <Button type="submit" fullWidth loading={isSubmitting} className="mt-2">
+            <div className="flex justify-end">
+              <Link
+                to="/forgot-password"
+                className="text-xs font-medium text-[var(--color-brand-accent)] hover:text-[var(--color-brand-accent-hover)] underline-offset-2 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
+            <Button type="submit" fullWidth loading={isSubmitting} className="mt-1">
               {isSubmitting ? 'Signing in...' : 'Sign in'}
             </Button>
           </form>

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import type { UserRole } from '@prisma/client';
 import { prisma } from '../../shared/database/index.js';
 import { BadRequestError, NotFoundError, UnauthorizedError } from '../../shared/errors/appError.js';
@@ -10,8 +11,19 @@ import {
 import { SESSION_TTL_MS } from '../../middleware/authenticate.js';
 import { getPermissionsForRole, type Permission } from '../identity/permissions.js';
 import { AUDIT_ACTIONS, recordAuditEvent } from '../audit/audit.service.js';
+import { dispatchPasswordResetOtpEmail } from '../mail/mail.service.js';
 
-export const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000; // 30 minutes
+export const PASSWORD_RESET_TTL_MS = 10 * 60 * 1000; // 10 minutes OTP validity
+export const PASSWORD_RESET_TOKEN_TTL_MS = 15 * 60 * 1000; // 15 minutes verified reset token
+export const MAX_OTP_VERIFICATION_ATTEMPTS = 5;
+
+function generateSixDigitOtp(): string {
+  return crypto.randomInt(100_000, 1_000_000).toString();
+}
+
+function hashOtpForUser(userId: string, otp: string): string {
+  return hashOpaqueToken(`${userId}:otp:${otp.trim()}`);
+}
 
 export interface SafeAuthUser {
   id: string;
@@ -181,19 +193,29 @@ export async function forgotPassword(input: {
 }): Promise<{ message: string; internalResetToken?: string }> {
   const normalizedEmail = input.email.trim().toLowerCase();
   const genericMessage =
-    'If an active account matches that email address, password reset instructions have been issued.';
+    'If an active account matches that email address, a 6-digit verification OTP has been sent to your email.';
 
   const user = await prisma.user.findUnique({
     where: { email: normalizedEmail },
     select: {
       id: true,
+      email: true,
+      role: true,
       schoolId: true,
       status: true,
       deletedAt: true,
+      school: {
+        select: { name: true, status: true },
+      },
     },
   });
 
-  if (user === null || user.status !== 'ACTIVE' || user.deletedAt !== null) {
+  const isSchoolActive =
+    user !== null &&
+    (user.role === 'SUPER_ADMIN' ||
+      (user.schoolId !== null && user.school?.status === 'ACTIVE'));
+
+  if (user === null || user.status !== 'ACTIVE' || user.deletedAt !== null || !isSchoolActive) {
     await recordAuditEvent({
       action: AUDIT_ACTIONS.AUTH_PASSWORD_RESET_REQUESTED,
       entityType: 'User',
@@ -203,12 +225,12 @@ export async function forgotPassword(input: {
     return { message: genericMessage };
   }
 
-  const rawResetToken = generateOpaqueToken(32);
-  const tokenHash = hashOpaqueToken(rawResetToken);
+  const otp = generateSixDigitOtp();
+  const tokenHash = hashOtpForUser(user.id, otp);
   const expiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
 
   await prisma.$transaction([
-    // Invalidate any prior unused reset tokens for this user
+    // Invalidate any prior unused reset tokens/OTPs for this user
     prisma.passwordResetToken.updateMany({
       where: { userId: user.id, usedAt: null },
       data: { usedAt: new Date() },
@@ -222,28 +244,180 @@ export async function forgotPassword(input: {
     }),
   ]);
 
+  await dispatchPasswordResetOtpEmail({
+    recipientEmail: user.email,
+    role: user.role,
+    schoolId: user.schoolId,
+    schoolName: user.school?.name ?? null,
+    otp,
+    expiresAt,
+  });
+
   await recordAuditEvent({
     schoolId: user.schoolId,
     actorId: user.id,
     action: AUDIT_ACTIONS.AUTH_PASSWORD_RESET_REQUESTED,
     entityType: 'User',
     entityId: user.id,
-    delta: { accountMatched: true },
+    delta: { accountMatched: true, deliveryMethod: 'GMAIL_OTP' },
     ipAddress: input.ipAddress,
   });
 
   return {
     message: genericMessage,
-    internalResetToken: rawResetToken,
+    internalResetToken: otp,
   };
 }
 
-export async function resetPassword(input: {
-  token: string;
-  newPassword: string;
+export async function verifyPasswordResetOtp(input: {
+  email: string;
+  otp: string;
   ipAddress: string | null;
-}): Promise<void> {
-  const tokenHash = hashOpaqueToken(input.token);
+}): Promise<{ verified: true; resetToken: string; email: string }> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+
+  const user = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      schoolId: true,
+      status: true,
+      deletedAt: true,
+      school: {
+        select: { status: true },
+      },
+    },
+  });
+
+  const isSchoolActive =
+    user !== null &&
+    (user.role === 'SUPER_ADMIN' ||
+      (user.schoolId !== null && user.school?.status === 'ACTIVE'));
+
+  if (user === null || user.status !== 'ACTIVE' || user.deletedAt !== null || !isSchoolActive) {
+    throw new BadRequestError('Verification OTP is invalid or has expired.');
+  }
+
+  const now = new Date();
+  const latestActiveToken = await prisma.passwordResetToken.findFirst({
+    where: {
+      userId: user.id,
+      usedAt: null,
+      expiresAt: { gt: now },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  if (latestActiveToken === null) {
+    await recordAuditEvent({
+      schoolId: user.schoolId,
+      actorId: user.id,
+      action: AUDIT_ACTIONS.AUTH_PASSWORD_RESET_OTP_FAILED,
+      entityType: 'User',
+      entityId: user.id,
+      delta: { reason: 'no_active_otp' },
+      ipAddress: input.ipAddress,
+    });
+    throw new BadRequestError('Verification OTP is invalid or has expired.');
+  }
+
+  const failedAttempts = await prisma.auditLog.count({
+    where: {
+      actorId: user.id,
+      action: AUDIT_ACTIONS.AUTH_PASSWORD_RESET_OTP_FAILED,
+      createdAt: { gte: latestActiveToken.createdAt },
+    },
+  });
+
+  if (failedAttempts >= MAX_OTP_VERIFICATION_ATTEMPTS) {
+    await prisma.passwordResetToken.updateMany({
+      where: { userId: user.id, usedAt: null },
+      data: { usedAt: now },
+    });
+    throw new BadRequestError(
+      'Maximum OTP verification attempts exceeded. Please request a new code.',
+    );
+  }
+
+  const expectedHash = hashOtpForUser(user.id, input.otp);
+  if (expectedHash !== latestActiveToken.tokenHash) {
+    await recordAuditEvent({
+      schoolId: user.schoolId,
+      actorId: user.id,
+      action: AUDIT_ACTIONS.AUTH_PASSWORD_RESET_OTP_FAILED,
+      entityType: 'PasswordResetToken',
+      entityId: latestActiveToken.id,
+      delta: { attemptNumber: failedAttempts + 1 },
+      ipAddress: input.ipAddress,
+    });
+
+    if (failedAttempts + 1 >= MAX_OTP_VERIFICATION_ATTEMPTS) {
+      await prisma.passwordResetToken.updateMany({
+        where: { userId: user.id, usedAt: null },
+        data: { usedAt: now },
+      });
+    }
+
+    throw new BadRequestError('Verification OTP is invalid or has expired.');
+  }
+
+  const rawResetToken = generateOpaqueToken(32);
+  const resetTokenHash = hashOpaqueToken(rawResetToken);
+  const resetExpiresAt = new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS);
+
+  await prisma.$transaction([
+    prisma.passwordResetToken.update({
+      where: { id: latestActiveToken.id },
+      data: { usedAt: now },
+    }),
+    prisma.passwordResetToken.create({
+      data: {
+        userId: user.id,
+        tokenHash: resetTokenHash,
+        expiresAt: resetExpiresAt,
+      },
+    }),
+  ]);
+
+  await recordAuditEvent({
+    schoolId: user.schoolId,
+    actorId: user.id,
+    action: AUDIT_ACTIONS.AUTH_PASSWORD_RESET_OTP_VERIFIED,
+    entityType: 'PasswordResetToken',
+    entityId: latestActiveToken.id,
+    ipAddress: input.ipAddress,
+  });
+
+  return {
+    verified: true,
+    resetToken: rawResetToken,
+    email: user.email,
+  };
+}
+
+export async function resetPassword(
+  input:
+    | { token: string; newPassword: string; ipAddress: string | null }
+    | { email: string; otp: string; newPassword: string; ipAddress: string | null },
+): Promise<void> {
+  let tokenHash: string;
+
+  if ('otp' in input) {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const user = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true, status: true, deletedAt: true },
+    });
+    if (user === null || user.status !== 'ACTIVE' || user.deletedAt !== null) {
+      throw new BadRequestError('Verification OTP is invalid or has expired.');
+    }
+    tokenHash = hashOtpForUser(user.id, input.otp);
+  } else {
+    tokenHash = hashOpaqueToken(input.token);
+  }
+
   const record = await prisma.passwordResetToken.findUnique({
     where: { tokenHash },
     include: {

@@ -48,6 +48,9 @@ export const envSchema = z.object({
           .filter((s) => s.length > 0);
         if (origins.length === 0) return false;
         return origins.every((o) => {
+          if (o.startsWith('https://*.') || o.startsWith('http://*.') || o.startsWith('*.')) {
+            return true;
+          }
           try {
             const parsed = new URL(o);
             return parsed.protocol === 'http:' || parsed.protocol === 'https:';

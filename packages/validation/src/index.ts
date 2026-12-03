@@ -448,6 +448,39 @@ export type InviteUserInput = z.infer<typeof inviteUserSchema>;
 export type AcceptInvitationInput = z.infer<typeof acceptInvitationSchema>;
 export type InvitationFilterQuery = z.infer<typeof invitationFilterQuerySchema>;
 
+// ─── Parent Portal Schemas (Phase 14 / Option A) ────────────────────────────
+
+export const parentStudentParamsSchema = z.object({
+  studentId: uuidSchema,
+});
+
+export const parentActionParamsSchema = z.object({
+  studentId: uuidSchema,
+  actionId: uuidSchema,
+});
+
+export const attendanceMonthQuerySchema = z.object({
+  month: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/, { message: 'Month must be in YYYY-MM format' })
+    .optional(),
+});
+
+export const updateSupportActionStatusSchema = z.object({
+  status: z.enum(['PENDING', 'COMPLETED']),
+});
+
+export const submitAbsenceNoteSchema = z.object({
+  attendanceRecordId: uuidSchema,
+  reason: nonEmptyString('Absence explanation').max(500),
+});
+
+export type ParentStudentParams = z.infer<typeof parentStudentParamsSchema>;
+export type ParentActionParams = z.infer<typeof parentActionParamsSchema>;
+export type AttendanceMonthQueryParams = z.infer<typeof attendanceMonthQuerySchema>;
+export type UpdateSupportActionStatusInput = z.infer<typeof updateSupportActionStatusSchema>;
+export type SubmitAbsenceNoteInput = z.infer<typeof submitAbsenceNoteSchema>;
+
 export const saveOnboardingProgressSchema = z.object({
   step: z.enum([
     'profile',
@@ -663,3 +696,73 @@ export type SubmitAttendanceRosterInput = z.infer<typeof submitAttendanceRosterS
 export type CreateTeacherAssignmentInput = z.infer<typeof createTeacherAssignmentSchema>;
 export type CreateTeacherAssessmentInput = z.infer<typeof createTeacherAssessmentSchema>;
 export type TeacherSectionDateQuery = z.infer<typeof teacherSectionDateQuerySchema>;
+
+// ─── Student Module Schemas ─────────────────────────────────────────────────
+
+export const studentCourseParamsSchema = z.object({
+  courseId: uuidSchema,
+});
+
+export const studentAssignmentParamsSchema = z.object({
+  assignmentId: uuidSchema,
+});
+
+export const updateStudentProfilePatchSchema = z.object({
+  studyFocus: z.string().trim().max(200).optional(),
+  bio: z.string().trim().max(1000).optional(),
+});
+
+export const submitStudentAssignmentSchema = z.object({
+  responseText: z.string().trim().min(15, 'Please write at least 15 characters in your response.').max(10000),
+  fileName: z.string().trim().max(255).optional(),
+  fileSizeLabel: z.string().trim().max(64).optional(),
+});
+
+export const studentTeacherMessageSchema = z.object({
+  teacherId: uuidSchema,
+  subject: nonEmptyString('Subject').max(200),
+  message: nonEmptyString('Message').max(2000),
+});
+
+export const studentIssueReportSchema = z.object({
+  category: nonEmptyString('Category').max(100),
+  summary: nonEmptyString('Summary').max(200),
+  details: nonEmptyString('Details').max(2000),
+});
+
+export type UpdateStudentProfilePatchInput = z.infer<typeof updateStudentProfilePatchSchema>;
+export type SubmitStudentAssignmentInput = z.infer<typeof submitStudentAssignmentSchema>;
+export type StudentTeacherMessageInput = z.infer<typeof studentTeacherMessageSchema>;
+export type StudentIssueReportInput = z.infer<typeof studentIssueReportSchema>;
+
+// ─── Password Reset OTP Schemas ─────────────────────────────────────────────
+
+export const otpCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, { message: 'Verification OTP must be a 6-digit numeric code.' });
+
+export const forgotPasswordRequestSchema = z.object({
+  email: emailSchema,
+});
+
+export const verifyResetOtpSchema = z.object({
+  email: emailSchema,
+  otp: otpCodeSchema,
+});
+
+export const resetPasswordWithOtpOrTokenSchema = z.union([
+  z.object({
+    token: z.string().min(16, 'Reset token is required').max(256),
+    newPassword: passwordSchema,
+  }),
+  z.object({
+    email: emailSchema,
+    otp: otpCodeSchema,
+    newPassword: passwordSchema,
+  }),
+]);
+
+export type ForgotPasswordRequestInput = z.infer<typeof forgotPasswordRequestSchema>;
+export type VerifyResetOtpInput = z.infer<typeof verifyResetOtpSchema>;
+export type ResetPasswordWithOtpOrTokenInput = z.infer<typeof resetPasswordWithOtpOrTokenSchema>;

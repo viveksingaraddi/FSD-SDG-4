@@ -1,18 +1,23 @@
-import { emailSchema, passwordSchema, uuidSchema, z } from '@fsd-sdg4/validation';
+import {
+  emailSchema,
+  forgotPasswordRequestSchema,
+  passwordSchema,
+  resetPasswordWithOtpOrTokenSchema,
+  uuidSchema,
+  verifyResetOtpSchema,
+  z,
+} from '@fsd-sdg4/validation';
 
 export const loginBodySchema = z.object({
   email: emailSchema,
   password: z.string().min(1, 'Password is required').max(128),
 });
 
-export const forgotPasswordBodySchema = z.object({
-  email: emailSchema,
-});
+export const forgotPasswordBodySchema = forgotPasswordRequestSchema;
 
-export const resetPasswordBodySchema = z.object({
-  token: z.string().min(16, 'Reset token is required').max(256),
-  newPassword: passwordSchema,
-});
+export const verifyResetOtpBodySchema = verifyResetOtpSchema;
+
+export const resetPasswordBodySchema = resetPasswordWithOtpOrTokenSchema;
 
 export const changePasswordBodySchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required').max(128),
@@ -34,6 +39,7 @@ export const acceptInvitationBodySchema = z.object({
 
 export type LoginBody = z.infer<typeof loginBodySchema>;
 export type ForgotPasswordBody = z.infer<typeof forgotPasswordBodySchema>;
+export type VerifyResetOtpBody = z.infer<typeof verifyResetOtpBodySchema>;
 export type ResetPasswordBody = z.infer<typeof resetPasswordBodySchema>;
 export type ChangePasswordBody = z.infer<typeof changePasswordBodySchema>;
 export type SessionIdParams = z.infer<typeof sessionIdParamsSchema>;
