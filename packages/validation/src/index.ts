@@ -696,3 +696,41 @@ export type SubmitAttendanceRosterInput = z.infer<typeof submitAttendanceRosterS
 export type CreateTeacherAssignmentInput = z.infer<typeof createTeacherAssignmentSchema>;
 export type CreateTeacherAssessmentInput = z.infer<typeof createTeacherAssessmentSchema>;
 export type TeacherSectionDateQuery = z.infer<typeof teacherSectionDateQuerySchema>;
+
+// ─── Student Module Schemas ─────────────────────────────────────────────────
+
+export const studentCourseParamsSchema = z.object({
+  courseId: uuidSchema,
+});
+
+export const studentAssignmentParamsSchema = z.object({
+  assignmentId: uuidSchema,
+});
+
+export const updateStudentProfilePatchSchema = z.object({
+  studyFocus: z.string().trim().max(200).optional(),
+  bio: z.string().trim().max(1000).optional(),
+});
+
+export const submitStudentAssignmentSchema = z.object({
+  responseText: z.string().trim().min(15, 'Please write at least 15 characters in your response.').max(10000),
+  fileName: z.string().trim().max(255).optional(),
+  fileSizeLabel: z.string().trim().max(64).optional(),
+});
+
+export const studentTeacherMessageSchema = z.object({
+  teacherId: uuidSchema,
+  subject: nonEmptyString('Subject').max(200),
+  message: nonEmptyString('Message').max(2000),
+});
+
+export const studentIssueReportSchema = z.object({
+  category: nonEmptyString('Category').max(100),
+  summary: nonEmptyString('Summary').max(200),
+  details: nonEmptyString('Details').max(2000),
+});
+
+export type UpdateStudentProfilePatchInput = z.infer<typeof updateStudentProfilePatchSchema>;
+export type SubmitStudentAssignmentInput = z.infer<typeof submitStudentAssignmentSchema>;
+export type StudentTeacherMessageInput = z.infer<typeof studentTeacherMessageSchema>;
+export type StudentIssueReportInput = z.infer<typeof studentIssueReportSchema>;

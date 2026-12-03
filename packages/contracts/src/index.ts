@@ -114,6 +114,26 @@ export const API_ROUTES = {
     CHILD_SUPPORT_PLANS: '/api/v1/parent/children/:studentId/support-plans',
     SUPPORT_ACTION_UPDATE: '/api/v1/parent/children/:studentId/support-actions/:actionId',
   },
+  // Student (Integrated Portal)
+  STUDENT: {
+    DASHBOARD: '/api/v1/student/dashboard',
+    PROFILE: '/api/v1/student/profile',
+    COURSES: '/api/v1/student/courses',
+    COURSE_DETAIL: '/api/v1/student/courses/:courseId',
+    ASSIGNMENTS: '/api/v1/student/assignments',
+    ASSIGNMENT_DETAIL: '/api/v1/student/assignments/:assignmentId',
+    ASSIGNMENT_SUBMIT: '/api/v1/student/assignments/:assignmentId/submit',
+    ASSESSMENTS: '/api/v1/student/assessments',
+    RESOURCES: '/api/v1/student/resources',
+    ATTENDANCE: '/api/v1/student/attendance',
+    PROGRESS: '/api/v1/student/progress',
+    ANNOUNCEMENTS: '/api/v1/student/announcements',
+    TIMETABLE: '/api/v1/student/timetable',
+    SUPPORT: '/api/v1/student/support',
+    SUPPORT_MESSAGES: '/api/v1/student/support/messages',
+    SUPPORT_ISSUES: '/api/v1/student/support/issues',
+    SEARCH: '/api/v1/student/search',
+  },
 } as const;
 
 export type ApiRoutes = typeof API_ROUTES;
