@@ -1,9 +1,14 @@
 import { Router, type Router as ExpressRouter } from 'express';
 import { API_ROUTES } from '@fsd-sdg4/contracts';
 import {
+  assessmentIdParamsSchema,
+  assignmentIdParamsSchema,
   createTeacherAssessmentSchema,
   createTeacherAssignmentSchema,
+  gradeAssignmentSubmissionSchema,
+  publishAssessmentSchema,
   searchQuerySchema,
+  submitAssessmentResultsSchema,
   submitAttendanceRosterSchema,
   teacherSectionDateQuerySchema,
   z,
@@ -18,6 +23,8 @@ import { resolveTenantSchoolId } from '../identity/tenantAuthorization.js';
 import {
   createTeacherAssessment,
   createTeacherAssignment,
+  getAssessmentResultsRoster,
+  getAssignmentSubmissionsRoster,
   getAttendanceRoster,
   getTeacherAnnouncements,
   getTeacherAssessments,
@@ -28,6 +35,9 @@ import {
   getTeacherProfileByUserId,
   getTeacherStudents,
   getTeacherTimetable,
+  gradeAssignmentSubmission,
+  publishAssessment,
+  submitAssessmentResults,
   submitAttendanceRoster,
 } from './teacher.service.js';
 
@@ -178,6 +188,112 @@ export function createTeacherRouter(): ExpressRouter {
         req.ip ?? null,
       );
       sendSuccess(res, created, 201);
+    },
+  );
+
+  // 7b. Assessment Results Roster & Publishing
+  router.get(
+    API_ROUTES.TEACHER.ASSESSMENT_RESULTS,
+    authenticate,
+    requireRole(['TEACHER']),
+    requirePermission(PERMISSIONS.ASSESSMENTS_READ),
+    validateRequest({ params: assessmentIdParamsSchema }),
+    async (req, res) => {
+      const schoolId = await resolveTenantSchoolId(req);
+      const { assessmentId } = req.validated!.params as { assessmentId: string };
+      const roster = await getAssessmentResultsRoster(
+        req.auth!.userId,
+        schoolId,
+        assessmentId,
+        req.ip ?? null,
+      );
+      sendSuccess(res, roster);
+    },
+  );
+
+  router.post(
+    API_ROUTES.TEACHER.ASSESSMENT_RESULTS,
+    authenticate,
+    requireCsrfHeader,
+    requireRole(['TEACHER']),
+    requirePermission(PERMISSIONS.ASSESSMENTS_MANAGE),
+    validateRequest({ params: assessmentIdParamsSchema, body: submitAssessmentResultsSchema }),
+    async (req, res) => {
+      const schoolId = await resolveTenantSchoolId(req);
+      const { assessmentId } = req.validated!.params as { assessmentId: string };
+      const result = await submitAssessmentResults(
+        req.auth!.userId,
+        schoolId,
+        assessmentId,
+        req.validated!.body as Parameters<typeof submitAssessmentResults>[3],
+        req.auth!.userId,
+        req.ip ?? null,
+      );
+      sendSuccess(res, result, 200);
+    },
+  );
+
+  router.patch(
+    API_ROUTES.TEACHER.ASSESSMENT_PUBLISH,
+    authenticate,
+    requireCsrfHeader,
+    requireRole(['TEACHER']),
+    requirePermission(PERMISSIONS.ASSESSMENTS_MANAGE),
+    validateRequest({ params: assessmentIdParamsSchema, body: publishAssessmentSchema }),
+    async (req, res) => {
+      const schoolId = await resolveTenantSchoolId(req);
+      const { assessmentId } = req.validated!.params as { assessmentId: string };
+      const updated = await publishAssessment(
+        req.auth!.userId,
+        schoolId,
+        assessmentId,
+        req.validated!.body as Parameters<typeof publishAssessment>[3],
+        req.auth!.userId,
+        req.ip ?? null,
+      );
+      sendSuccess(res, updated, 200);
+    },
+  );
+
+  // 7c. Assignment Submissions Roster & Grading
+  router.get(
+    API_ROUTES.TEACHER.ASSIGNMENT_SUBMISSIONS,
+    authenticate,
+    requireRole(['TEACHER']),
+    requirePermission(PERMISSIONS.ASSIGNMENTS_READ),
+    validateRequest({ params: assignmentIdParamsSchema }),
+    async (req, res) => {
+      const schoolId = await resolveTenantSchoolId(req);
+      const { assignmentId } = req.validated!.params as { assignmentId: string };
+      const roster = await getAssignmentSubmissionsRoster(
+        req.auth!.userId,
+        schoolId,
+        assignmentId,
+        req.ip ?? null,
+      );
+      sendSuccess(res, roster);
+    },
+  );
+
+  router.post(
+    API_ROUTES.TEACHER.ASSIGNMENT_SUBMISSIONS,
+    authenticate,
+    requireCsrfHeader,
+    requireRole(['TEACHER']),
+    requirePermission(PERMISSIONS.ASSIGNMENTS_GRADE),
+    validateRequest({ params: assignmentIdParamsSchema, body: gradeAssignmentSubmissionSchema }),
+    async (req, res) => {
+      const schoolId = await resolveTenantSchoolId(req);
+      const { assignmentId } = req.validated!.params as { assignmentId: string };
+      const graded = await gradeAssignmentSubmission(
+        req.auth!.userId,
+        schoolId,
+        assignmentId,
+        req.validated!.body as Parameters<typeof gradeAssignmentSubmission>[3],
+        req.auth!.userId,
+        req.ip ?? null,
+      );
+      sendSuccess(res, graded, 200);
     },
   );
 

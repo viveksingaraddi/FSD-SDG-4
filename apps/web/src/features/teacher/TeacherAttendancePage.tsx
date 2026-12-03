@@ -48,7 +48,7 @@ export function TeacherAttendancePage() {
     enabled: Boolean(selectedSectionId),
   });
 
-  useEffect(() => {
+      useEffect(() => {
     if (rosterQuery.data?.students) {
       const initial: Record<string, MarkAttendanceRecordInput> = {};
       for (const s of rosterQuery.data.students) {
@@ -57,6 +57,7 @@ export function TeacherAttendancePage() {
           status: s.status,
           lateMinutes: s.lateMinutes ?? undefined,
           remarks: s.remarks ?? undefined,
+          internalNotes: s.internalNotes ?? undefined,
         };
       }
       setLocalRecords(initial);
@@ -72,6 +73,7 @@ export function TeacherAttendancePage() {
       }),
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: ['teacher'] });
+      void queryClient.invalidateQueries({ queryKey: ['parent'] });
       showToast({
         title: 'Attendance Saved',
         description: `Successfully logged presence for ${data.count} students on ${data.date}.`,
@@ -111,9 +113,25 @@ export function TeacherAttendancePage() {
         status,
         lateMinutes: undefined,
         remarks: localRecords[s.studentId]?.remarks,
+        internalNotes: localRecords[s.studentId]?.internalNotes,
       };
     }
     setLocalRecords(updated);
+  };
+
+  const handleFieldChange = (
+    studentId: string,
+    patch: Partial<Pick<MarkAttendanceRecordInput, 'lateMinutes' | 'remarks' | 'internalNotes'>>,
+  ) => {
+    setLocalRecords((prev) => ({
+      ...prev,
+      [studentId]: {
+        studentId,
+        status: prev[studentId]?.status ?? 'PRESENT',
+        ...prev[studentId],
+        ...patch,
+      },
+    }));
   };
 
   const handleSave = () => {
@@ -219,68 +237,111 @@ export function TeacherAttendancePage() {
                 return (
                   <div
                     key={student.studentId}
-                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[var(--color-surface-sunken)] transition-colors"
+                    className="p-4 hover:bg-[var(--color-surface-sunken)] transition-colors"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-surface-sunken)] border border-[var(--color-border-default)] font-semibold text-xs text-[var(--color-text-primary)]">
-                        {student.firstName[0]}
-                        {student.lastName[0]}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-sm text-[var(--color-text-primary)]">
-                          {student.firstName} {student.lastName}
-                        </p>
-                        <p className="text-xs text-[var(--color-text-muted)]">
-                          ID: {student.studentIdNumber}
-                        </p>
-                      </div>
-                    </div>
+                    <div className="space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-surface-sunken)] border border-[var(--color-border-default)] font-semibold text-xs text-[var(--color-text-primary)]">
+                            {student.firstName[0]}
+                            {student.lastName[0]}
+                          </div>
+                          <div>
+                            <p className="font-semibold text-sm text-[var(--color-text-primary)]">
+                              {student.firstName} {student.lastName}
+                            </p>
+                            <p className="text-xs text-[var(--color-text-muted)]">
+                              ID: {student.studentIdNumber}
+                            </p>
+                            {student.parentNote && (
+                              <p className="mt-1 text-xs text-[var(--color-brand-primary)]">
+                                Parent explanation: &ldquo;{student.parentNote}&rdquo;
+                              </p>
+                            )}
+                          </div>
+                        </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleStatusChange(student.studentId, 'PRESENT')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                          current.status === 'PRESENT'
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                            : 'bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border-[var(--color-border-default)] hover:border-emerald-500'
-                        }`}
-                      >
-                        Present
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleStatusChange(student.studentId, 'ABSENT')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                          current.status === 'ABSENT'
-                            ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                            : 'bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border-[var(--color-border-default)] hover:border-rose-500'
-                        }`}
-                      >
-                        Absent
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleStatusChange(student.studentId, 'LATE')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                          current.status === 'LATE'
-                            ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                            : 'bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border-[var(--color-border-default)] hover:border-amber-500'
-                        }`}
-                      >
-                        Late
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleStatusChange(student.studentId, 'EXCUSED')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                          current.status === 'EXCUSED'
-                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                            : 'bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border-[var(--color-border-default)] hover:border-blue-500'
-                        }`}
-                      >
-                        Excused
-                      </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(student.studentId, 'PRESENT')}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                              current.status === 'PRESENT'
+                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                                : 'bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border-[var(--color-border-default)] hover:border-emerald-500'
+                            }`}
+                          >
+                            Present
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(student.studentId, 'ABSENT')}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                              current.status === 'ABSENT'
+                                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                                : 'bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border-[var(--color-border-default)] hover:border-rose-500'
+                            }`}
+                          >
+                            Absent
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(student.studentId, 'LATE')}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                              current.status === 'LATE'
+                                ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                                : 'bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border-[var(--color-border-default)] hover:border-amber-500'
+                            }`}
+                          >
+                            Late
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(student.studentId, 'EXCUSED')}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                              current.status === 'EXCUSED'
+                                ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                                : 'bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border-[var(--color-border-default)] hover:border-blue-500'
+                            }`}
+                          >
+                            Excused
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 pl-0 sm:pl-12">
+                        {current.status === 'LATE' && (
+                          <Input
+                            type="number"
+                            min={0}
+                            max={360}
+                            aria-label={`Late minutes for ${student.firstName} ${student.lastName}`}
+                            placeholder="Late minutes (e.g. 10)"
+                            value={current.lateMinutes ?? ''}
+                            onChange={(e) =>
+                              handleFieldChange(student.studentId, {
+                                lateMinutes: e.target.value ? Number(e.target.value) : undefined,
+                              })
+                            }
+                          />
+                        )}
+                        <Input
+                          aria-label={`Parent-facing remark for ${student.firstName} ${student.lastName}`}
+                          placeholder="Parent-visible remark (optional)"
+                          value={current.remarks ?? ''}
+                          onChange={(e) =>
+                            handleFieldChange(student.studentId, { remarks: e.target.value })
+                          }
+                        />
+                        <Input
+                          aria-label={`Internal staff note for ${student.firstName} ${student.lastName}`}
+                          placeholder="Internal staff note (hidden from parents)"
+                          value={current.internalNotes ?? ''}
+                          onChange={(e) =>
+                            handleFieldChange(student.studentId, { internalNotes: e.target.value })
+                          }
+                        />
+                      </div>
                     </div>
                   </div>
                 );

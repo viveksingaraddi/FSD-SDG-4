@@ -40,10 +40,19 @@ const IDS = {
   gfCourseSci8A: '10000000-0000-4000-8000-000000000242',
   gfResource1: '10000000-0000-4000-8000-000000000301',
   gfAssignment1: '10000000-0000-4000-8000-000000000311',
+  gfAssignment2: '10000000-0000-4000-8000-000000000312',
   gfSubmission1: '10000000-0000-4000-8000-000000000321',
   gfAssessment1: '10000000-0000-4000-8000-000000000331',
+  gfAssessment2: '10000000-0000-4000-8000-000000000332',
+  gfAssessment3: '10000000-0000-4000-8000-000000000333',
+  gfAssessmentDraft: '10000000-0000-4000-8000-000000000334',
   gfResult1: '10000000-0000-4000-8000-000000000341',
+  gfResult2: '10000000-0000-4000-8000-000000000342',
+  gfResult3: '10000000-0000-4000-8000-000000000343',
+  gfResultDraft: '10000000-0000-4000-8000-000000000344',
+  gfResultDiya1: '10000000-0000-4000-8000-000000000345',
   gfFeedback1: '10000000-0000-4000-8000-000000000351',
+  gfFeedback2: '10000000-0000-4000-8000-000000000352',
   gfSupportPlan1: '10000000-0000-4000-8000-000000000401',
   gfSupportFlag1: '10000000-0000-4000-8000-000000000411',
   gfSupportFlag2: '10000000-0000-4000-8000-000000000412',
@@ -258,6 +267,26 @@ export async function seedDatabase(db: PrismaClient): Promise<void> {
     },
   });
 
+  await db.guardianRelationship.upsert({
+    where: {
+      schoolId_guardianUserId_studentId: {
+        schoolId: IDS.schGreenfield,
+        guardianUserId: IDS.gfParent1User,
+        studentId: IDS.gfStudent2Profile,
+      },
+    },
+    update: {},
+    create: {
+      schoolId: IDS.schGreenfield,
+      guardianUserId: IDS.gfParent1User,
+      studentId: IDS.gfStudent2Profile,
+      relationshipType: 'MOTHER',
+      isPrimaryContact: false,
+      isVerified: true,
+      verifiedAt: new Date('2026-06-01T00:00:00Z'),
+    },
+  });
+
   // 4. Greenfield Academic Hierarchy
   await db.academicYear.upsert({
     where: { id: IDS.gfYear },
@@ -431,15 +460,71 @@ export async function seedDatabase(db: PrismaClient): Promise<void> {
     });
   }
 
-  const attendanceDates = ['2026-10-12', '2026-10-13', '2026-10-14'];
-  for (const [idx, dateStr] of attendanceDates.entries()) {
+  const attendanceSeeds: Array<{
+    date: string;
+    student1Status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+    student1LateMinutes?: number;
+    student1Remarks?: string;
+    student1InternalNotes?: string;
+    student2Status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+  }> = [
+    {
+      date: '2026-10-12',
+      student1Status: 'PRESENT',
+      student1Remarks: 'On time for morning homeroom.',
+      student2Status: 'PRESENT',
+    },
+    {
+      date: '2026-10-13',
+      student1Status: 'PRESENT',
+      student2Status: 'PRESENT',
+    },
+    {
+      date: '2026-10-14',
+      student1Status: 'ABSENT',
+      student1Remarks: 'Absent during morning roll call.',
+      student1InternalNotes: 'Internal follow-up: check counselor roster.',
+      student2Status: 'PRESENT',
+    },
+    {
+      date: '2026-11-04',
+      student1Status: 'PRESENT',
+      student2Status: 'PRESENT',
+    },
+    {
+      date: '2026-11-05',
+      student1Status: 'EXCUSED',
+      student1Remarks: 'Excused absence — regional science fair representative.',
+      student2Status: 'PRESENT',
+    },
+    {
+      date: '2026-11-06',
+      student1Status: 'PRESENT',
+      student2Status: 'LATE',
+    },
+    {
+      date: '2026-12-01',
+      student1Status: 'PRESENT',
+      student1Remarks: 'Active class participation during algebra review.',
+      student2Status: 'PRESENT',
+    },
+    {
+      date: '2026-12-02',
+      student1Status: 'LATE',
+      student1LateMinutes: 10,
+      student1Remarks: 'Arrived 10 minutes after first bell.',
+      student2Status: 'PRESENT',
+    },
+  ];
+
+  for (const row of attendanceSeeds) {
     await db.attendanceRecord.upsert({
       where: {
         schoolId_sectionId_studentId_attendanceDate: {
           schoolId: IDS.schGreenfield,
           sectionId: IDS.gfSection8A,
           studentId: IDS.gfStudent1Profile,
-          attendanceDate: new Date(dateStr),
+          attendanceDate: new Date(`${row.date}T00:00:00.000Z`),
         },
       },
       update: {},
@@ -448,8 +533,11 @@ export async function seedDatabase(db: PrismaClient): Promise<void> {
         sectionId: IDS.gfSection8A,
         studentId: IDS.gfStudent1Profile,
         recordedById: IDS.gfTeacher1User,
-        attendanceDate: new Date(dateStr),
-        status: idx === 2 ? 'ABSENT' : 'PRESENT',
+        attendanceDate: new Date(`${row.date}T00:00:00.000Z`),
+        status: row.student1Status,
+        lateMinutes: row.student1LateMinutes ?? null,
+        remarks: row.student1Remarks ?? null,
+        internalNotes: row.student1InternalNotes ?? null,
       },
     });
 
@@ -459,7 +547,7 @@ export async function seedDatabase(db: PrismaClient): Promise<void> {
           schoolId: IDS.schGreenfield,
           sectionId: IDS.gfSection8A,
           studentId: IDS.gfStudent2Profile,
-          attendanceDate: new Date(dateStr),
+          attendanceDate: new Date(`${row.date}T00:00:00.000Z`),
         },
       },
       update: {},
@@ -468,8 +556,8 @@ export async function seedDatabase(db: PrismaClient): Promise<void> {
         sectionId: IDS.gfSection8A,
         studentId: IDS.gfStudent2Profile,
         recordedById: IDS.gfTeacher1User,
-        attendanceDate: new Date(dateStr),
-        status: 'PRESENT',
+        attendanceDate: new Date(`${row.date}T00:00:00.000Z`),
+        status: row.student2Status,
       },
     });
   }
@@ -506,6 +594,22 @@ export async function seedDatabase(db: PrismaClient): Promise<void> {
     },
   });
 
+  await db.assignment.upsert({
+    where: { id: IDS.gfAssignment2 },
+    update: {},
+    create: {
+      id: IDS.gfAssignment2,
+      schoolId: IDS.schGreenfield,
+      courseOfferingId: IDS.gfCourseSci8A,
+      createdById: IDS.gfTeacher2User,
+      title: 'Energy Transformations Lab Worksheet',
+      instructions: 'Complete the energy conservation table and attach diagram labels.',
+      maxPoints: 25.0,
+      dueDate: new Date('2026-12-10T23:59:00Z'),
+      status: 'PUBLISHED',
+    },
+  });
+
   await db.assignmentSubmission.upsert({
     where: { id: IDS.gfSubmission1 },
     update: {},
@@ -518,6 +622,8 @@ export async function seedDatabase(db: PrismaClient): Promise<void> {
       status: 'GRADED',
       content: 'Synthetic student solution set 1.',
       score: 16.5,
+      isPublished: true,
+      internalNotes: 'Internal rubric check: Q9 sign error noted.',
       gradedAt: new Date('2026-10-21T10:00:00Z'),
     },
   });
@@ -531,27 +637,38 @@ export async function seedDatabase(db: PrismaClient): Promise<void> {
       submissionId: IDS.gfSubmission1,
       authorId: IDS.gfTeacher1User,
       comment: 'Strong algebraic reasoning on questions 1–8; review sign changes on 9–10.',
+      isParentVisible: true,
     },
   });
 
   await db.assessment.upsert({
     where: { id: IDS.gfAssessment1 },
-    update: {},
+    update: {
+      term: 'Term 1',
+      status: 'PUBLISHED',
+      publishedAt: new Date('2026-10-26T09:00:00Z'),
+    },
     create: {
       id: IDS.gfAssessment1,
       schoolId: IDS.schGreenfield,
       courseOfferingId: IDS.gfCourseMath8A,
       createdById: IDS.gfTeacher1User,
       title: 'Term 1 Midterm Exam',
+      term: 'Term 1',
       assessmentDate: new Date('2026-10-25'),
       weightPercentage: 30.0,
       maxMarks: 100.0,
+      status: 'PUBLISHED',
+      publishedAt: new Date('2026-10-26T09:00:00Z'),
     },
   });
 
   await db.assessmentResult.upsert({
     where: { id: IDS.gfResult1 },
-    update: {},
+    update: {
+      isPublished: true,
+      parentRemarks: 'Consistent performance across algebra units.',
+    },
     create: {
       id: IDS.gfResult1,
       schoolId: IDS.schGreenfield,
@@ -560,7 +677,143 @@ export async function seedDatabase(db: PrismaClient): Promise<void> {
       recordedById: IDS.gfTeacher1User,
       score: 78.0,
       gradeLetter: 'B',
-      notes: 'Consistent performance.',
+      notes: 'Internal moderation note: verify timed problem pacing.',
+      parentRemarks: 'Consistent performance across algebra units.',
+      isPublished: true,
+    },
+  });
+
+  await db.assessmentResult.upsert({
+    where: { id: IDS.gfResultDiya1 },
+    update: {},
+    create: {
+      id: IDS.gfResultDiya1,
+      schoolId: IDS.schGreenfield,
+      assessmentId: IDS.gfAssessment1,
+      studentId: IDS.gfStudent2Profile,
+      recordedById: IDS.gfTeacher1User,
+      score: 88.0,
+      gradeLetter: 'A',
+      notes: 'Internal moderation note: strong conceptual grasp.',
+      parentRemarks: 'Excellent analytical work on linear equations.',
+      isPublished: true,
+    },
+  });
+
+  await db.assessment.upsert({
+    where: { id: IDS.gfAssessment2 },
+    update: {},
+    create: {
+      id: IDS.gfAssessment2,
+      schoolId: IDS.schGreenfield,
+      courseOfferingId: IDS.gfCourseSci8A,
+      createdById: IDS.gfTeacher2User,
+      title: 'Term 1 Practical Lab Evaluation',
+      term: 'Term 1',
+      assessmentDate: new Date('2026-10-28'),
+      weightPercentage: 25.0,
+      maxMarks: 50.0,
+      status: 'PUBLISHED',
+      publishedAt: new Date('2026-10-30T11:00:00Z'),
+    },
+  });
+
+  await db.assessmentResult.upsert({
+    where: { id: IDS.gfResult2 },
+    update: {},
+    create: {
+      id: IDS.gfResult2,
+      schoolId: IDS.schGreenfield,
+      assessmentId: IDS.gfAssessment2,
+      studentId: IDS.gfStudent1Profile,
+      recordedById: IDS.gfTeacher2User,
+      score: 43.0,
+      gradeLetter: 'A',
+      notes: 'Internal note: lab safety checklist 100%.',
+      parentRemarks: 'Very thorough observation tables during thermodynamics lab.',
+      isPublished: true,
+    },
+  });
+
+  await db.feedback.upsert({
+    where: { id: IDS.gfFeedback2 },
+    update: {},
+    create: {
+      id: IDS.gfFeedback2,
+      schoolId: IDS.schGreenfield,
+      assessmentResultId: IDS.gfResult2,
+      authorId: IDS.gfTeacher2User,
+      comment: 'Demonstrated strong scientific hypothesis formulation in team lab work.',
+      isParentVisible: true,
+    },
+  });
+
+  await db.assessment.upsert({
+    where: { id: IDS.gfAssessment3 },
+    update: {},
+    create: {
+      id: IDS.gfAssessment3,
+      schoolId: IDS.schGreenfield,
+      courseOfferingId: IDS.gfCourseMath8A,
+      createdById: IDS.gfTeacher1User,
+      title: 'Term 2 Unit Quiz 1: Ratios & Proportions',
+      term: 'Term 2',
+      assessmentDate: new Date('2026-11-20'),
+      weightPercentage: 20.0,
+      maxMarks: 50.0,
+      status: 'PUBLISHED',
+      publishedAt: new Date('2026-11-22T10:00:00Z'),
+    },
+  });
+
+  await db.assessmentResult.upsert({
+    where: { id: IDS.gfResult3 },
+    update: {},
+    create: {
+      id: IDS.gfResult3,
+      schoolId: IDS.schGreenfield,
+      assessmentId: IDS.gfAssessment3,
+      studentId: IDS.gfStudent1Profile,
+      recordedById: IDS.gfTeacher1User,
+      score: 44.0,
+      gradeLetter: 'A',
+      notes: 'Internal check: improved accuracy since Term 1.',
+      parentRemarks: 'Noticeable improvement in multi-step ratio word problems.',
+      isPublished: true,
+    },
+  });
+
+  // Draft (unpublished) assessment: must NEVER be exposed to parents
+  await db.assessment.upsert({
+    where: { id: IDS.gfAssessmentDraft },
+    update: {},
+    create: {
+      id: IDS.gfAssessmentDraft,
+      schoolId: IDS.schGreenfield,
+      courseOfferingId: IDS.gfCourseSci8A,
+      createdById: IDS.gfTeacher2User,
+      title: 'Term 2 Diagnostic Mock Quiz (Draft)',
+      term: 'Term 2',
+      assessmentDate: new Date('2026-12-01'),
+      weightPercentage: 15.0,
+      maxMarks: 40.0,
+      status: 'DRAFT',
+    },
+  });
+
+  await db.assessmentResult.upsert({
+    where: { id: IDS.gfResultDraft },
+    update: {},
+    create: {
+      id: IDS.gfResultDraft,
+      schoolId: IDS.schGreenfield,
+      assessmentId: IDS.gfAssessmentDraft,
+      studentId: IDS.gfStudent1Profile,
+      recordedById: IDS.gfTeacher2User,
+      score: 26.0,
+      gradeLetter: 'C',
+      notes: 'Draft grading in progress — confidential internal note.',
+      isPublished: false,
     },
   });
 
