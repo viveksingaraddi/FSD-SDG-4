@@ -44,6 +44,7 @@ export const API_ROUTES = {
     LOGOUT: '/api/v1/auth/logout',
     ME: '/api/v1/auth/me',
     FORGOT_PASSWORD: '/api/v1/auth/forgot-password',
+    VERIFY_RESET_OTP: '/api/v1/auth/forgot-password/verify-otp',
     RESET_PASSWORD: '/api/v1/auth/reset-password',
     CHANGE_PASSWORD: '/api/v1/auth/change-password',
     SESSIONS: '/api/v1/auth/sessions',

@@ -130,20 +130,31 @@ export function buildOpenApiSpec(): Record<string, unknown> {
       '/auth/forgot-password': {
         post: {
           tags: ['Auth'],
-          summary: 'Request password reset (generic enumeration-safe response)',
+          summary: 'Request a 6-digit Gmail verification OTP for password recovery',
           responses: {
             '200': { description: 'Generic recovery acknowledgement' },
             '429': { description: 'Rate limit exceeded' },
           },
         },
       },
+      '/auth/forgot-password/verify-otp': {
+        post: {
+          tags: ['Auth'],
+          summary: 'Verify 6-digit Gmail OTP and issue single-use password reset token',
+          responses: {
+            '200': { description: 'OTP verified and single-use resetToken issued' },
+            '400': { description: 'Invalid, expired, or rate-locked OTP' },
+            '422': { description: 'Validation failed' },
+          },
+        },
+      },
       '/auth/reset-password': {
         post: {
           tags: ['Auth'],
-          summary: 'Complete password reset with single-use token and revoke all sessions',
+          summary: 'Complete password reset with verified token or OTP and revoke all sessions',
           responses: {
             '200': { description: 'Password reset' },
-            '400': { description: 'Invalid or expired token' },
+            '400': { description: 'Invalid or expired token/OTP' },
             '422': { description: 'Password policy violation' },
           },
         },

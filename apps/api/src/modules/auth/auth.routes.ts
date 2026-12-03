@@ -17,6 +17,7 @@ import {
   resetPasswordController,
   revokeSessionController,
   verifyInvitationController,
+  verifyResetOtpController,
 } from './auth.controller.js';
 import {
   acceptInvitationBodySchema,
@@ -26,6 +27,7 @@ import {
   resetPasswordBodySchema,
   sessionIdParamsSchema,
   verifyInvitationQuerySchema,
+  verifyResetOtpBodySchema,
 } from './auth.schemas.js';
 
 export interface CreateAuthRouterOptions {
@@ -48,6 +50,14 @@ export function createAuthRouter(options: CreateAuthRouterOptions = {}): Express
         forgotPasswordController,
       ]
     : [validateRequest({ body: forgotPasswordBodySchema }), forgotPasswordController];
+
+  const verifyOtpMiddlewares = applyLimiter
+    ? [
+        sensitiveLimiter,
+        validateRequest({ body: verifyResetOtpBodySchema }),
+        verifyResetOtpController,
+      ]
+    : [validateRequest({ body: verifyResetOtpBodySchema }), verifyResetOtpController];
 
   const resetMiddlewares = applyLimiter
     ? [
@@ -77,6 +87,8 @@ export function createAuthRouter(options: CreateAuthRouterOptions = {}): Express
   router.get(API_ROUTES.AUTH.ME, authenticate, meController);
 
   router.post(API_ROUTES.AUTH.FORGOT_PASSWORD, ...forgotMiddlewares);
+
+  router.post(API_ROUTES.AUTH.VERIFY_RESET_OTP, ...verifyOtpMiddlewares);
 
   router.post(API_ROUTES.AUTH.RESET_PASSWORD, ...resetMiddlewares);
 

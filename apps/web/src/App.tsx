@@ -8,6 +8,7 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { UnauthorizedPage } from '@/pages/UnauthorizedPage';
+import LandingPage from '@/pages/LandingPage';
 
 const SuperAdminDashboardPage = lazy(
   () => import('@/features/super-admin/SuperAdminDashboardPage'),
@@ -40,6 +41,7 @@ const BulkImportPage = lazy(() =>
 );
 const SchoolOnboardingPage = lazy(() => import('@/features/admin/SchoolOnboardingPage'));
 const AcceptInvitationPage = lazy(() => import('@/features/auth/AcceptInvitationPage'));
+const ForgotPasswordPage = lazy(() => import('@/features/auth/ForgotPasswordPage'));
 
 const TeacherDashboardPage = lazy(() => import('@/features/teacher/TeacherDashboardPage'));
 const TeacherClassesPage = lazy(() => import('@/features/teacher/TeacherClassesPage'));
@@ -126,7 +128,8 @@ function RootRedirect() {
   }
 
   if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
+    // Public landing page for unauthenticated visitors.
+    return <LandingPage />;
   }
 
   return <Navigate to={getRoleHomePath(user.role)} replace />;
@@ -159,6 +162,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<RootRedirect />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
               <Route path="/unauthorized" element={<UnauthorizedPage />} />
 

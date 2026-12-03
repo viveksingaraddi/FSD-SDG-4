@@ -734,3 +734,35 @@ export type UpdateStudentProfilePatchInput = z.infer<typeof updateStudentProfile
 export type SubmitStudentAssignmentInput = z.infer<typeof submitStudentAssignmentSchema>;
 export type StudentTeacherMessageInput = z.infer<typeof studentTeacherMessageSchema>;
 export type StudentIssueReportInput = z.infer<typeof studentIssueReportSchema>;
+
+// ─── Password Reset OTP Schemas ─────────────────────────────────────────────
+
+export const otpCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, { message: 'Verification OTP must be a 6-digit numeric code.' });
+
+export const forgotPasswordRequestSchema = z.object({
+  email: emailSchema,
+});
+
+export const verifyResetOtpSchema = z.object({
+  email: emailSchema,
+  otp: otpCodeSchema,
+});
+
+export const resetPasswordWithOtpOrTokenSchema = z.union([
+  z.object({
+    token: z.string().min(16, 'Reset token is required').max(256),
+    newPassword: passwordSchema,
+  }),
+  z.object({
+    email: emailSchema,
+    otp: otpCodeSchema,
+    newPassword: passwordSchema,
+  }),
+]);
+
+export type ForgotPasswordRequestInput = z.infer<typeof forgotPasswordRequestSchema>;
+export type VerifyResetOtpInput = z.infer<typeof verifyResetOtpSchema>;
+export type ResetPasswordWithOtpOrTokenInput = z.infer<typeof resetPasswordWithOtpOrTokenSchema>;
