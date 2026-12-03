@@ -49,7 +49,14 @@ export function StudentDashboardPage() {
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--color-text-muted)]">
-                  <span>Thursday, November 26, 2026</span>
+                  <span>
+                    {new Date().toLocaleDateString('en-US', {
+                      weekday: 'long',
+                      month: 'long',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
+                  </span>
                   <span aria-hidden="true">·</span>
                   <span>Academic Year {data.profile.academicYear}</span>
                 </div>

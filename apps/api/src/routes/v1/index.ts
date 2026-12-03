@@ -6,6 +6,7 @@ import { createParentRouter } from '../../modules/parent/parent.routes.js';
 import { createBulkImportRouter } from '../../modules/bulk-import/bulkImport.routes.js';
 import { createSchoolAdminRouter } from '../../modules/school-admin/schoolAdmin.routes.js';
 import { createSuperAdminRouter } from '../../modules/super-admin/superAdmin.routes.js';
+import { createStudentRouter } from '../../modules/student/student.routes.js';
 import { createTeacherRouter } from '../../modules/teacher/teacher.routes.js';
 import { sendSuccess } from '../../shared/http/response.js';
 
@@ -30,6 +31,7 @@ export function createV1Router(options: CreateV1RouterOptions = {}): ExpressRout
   router.use(createParentRouter());
   router.use(createBulkImportRouter());
   router.use(createTeacherRouter());
+  router.use(createStudentRouter());
 
   return router;
 }

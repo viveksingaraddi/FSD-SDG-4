@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
-import { STUDENT_PROFILE_DATA } from '../../features/student/data/studentMockData.js';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../features/auth/AuthContext';
+import type { StudentProfile } from '../../features/student/types/student.types.js';
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -12,7 +13,6 @@ import {
 import { Drawer } from './ui/Drawer.js';
 import { Modal } from './ui/Modal.js';
 import { Button } from './ui/Button.js';
-import { useToast } from './ui/Toast.js';
 import type { BreadcrumbItem } from './Breadcrumbs.js';
 import { Header } from './Header.js';
 import { STUDENT_NAV_ITEMS, Sidebar, SidebarContent } from './Sidebar.js';
@@ -25,7 +25,9 @@ export interface StudentLayoutProps {
 export function StudentLayout({ breadcrumbs, children }: StudentLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
-  const { showToast } = useToast();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const { data: profileData } = useStudentProfile();
   const { data: notificationsData } = useStudentNotifications();
@@ -35,21 +37,41 @@ export function StudentLayout({ breadcrumbs, children }: StudentLayoutProps) {
   const markReadMutation = useMarkNotificationRead();
   const markAllReadMutation = useMarkAllNotificationsRead();
 
-  const profile = profileData ?? STUDENT_PROFILE_DATA;
+  const fallbackProfile: StudentProfile = {
+    id: user?.id ?? 'student',
+    studentIdNumber: '—',
+    firstName: user?.email?.split('@')[0] ?? 'Student',
+    lastName: '',
+    fullName: user?.email ?? 'Student',
+    email: user?.email ?? '',
+    schoolName: 'EDVARQ Institution',
+    schoolCode: '',
+    gradeName: 'Student Portal',
+    sectionName: 'Active Enrollment',
+    academicYear: 'Current Term',
+    rollNumber: '—',
+    advisorName: 'Faculty Advisor',
+    homeroomRoom: '—',
+    studyFocus: '',
+    bio: '',
+  };
+
+  const profile = profileData ?? fallbackProfile;
   const notifications = notificationsData ?? [];
   const pendingAssignments = (assignmentsData ?? []).filter(
     (a) => a.status === 'NOT_STARTED' || a.status === 'IN_PROGRESS',
   ).length;
   const unreadAnnouncements = (announcementsData ?? []).filter((a) => !a.isRead).length;
 
-  const handleConfirmLogout = () => {
-    setLogoutModalOpen(false);
-    showToast({
-      type: 'info',
-      title: 'Session preview ended',
-      description:
-        'Authentication is handled in a later phase. Continuing in Student Portal preview mode.',
-    });
+  const handleConfirmLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      setLogoutModalOpen(false);
+      navigate('/login', { replace: true });
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   return (
@@ -129,12 +151,12 @@ export function StudentLayout({ breadcrumbs, children }: StudentLayoutProps) {
         })}
       </nav>
 
-      {/* UI-only Logout confirmation modal */}
+      {/* Logout confirmation modal */}
       <Modal
         open={logoutModalOpen}
         onClose={() => setLogoutModalOpen(false)}
         title="Sign out of Student Portal?"
-        description="You are currently viewing the Student Portal UI. Sign-out clears your active workspace preview."
+        description="Your active session will end cleanly and you will return to the institutional login screen."
         maxWidthClass="max-w-md"
       >
         <div className="space-y-4">
@@ -142,11 +164,11 @@ export function StudentLayout({ breadcrumbs, children }: StudentLayoutProps) {
             Signed in as <span className="font-semibold">{profile.fullName}</span> ({profile.email})
           </div>
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setLogoutModalOpen(false)}>
+            <Button variant="outline" onClick={() => setLogoutModalOpen(false)} disabled={isLoggingOut}>
               Stay signed in
             </Button>
-            <Button variant="danger" onClick={handleConfirmLogout}>
-              Confirm sign out
+            <Button variant="danger" onClick={() => void handleConfirmLogout()} disabled={isLoggingOut}>
+              {isLoggingOut ? 'Signing out...' : 'Confirm sign out'}
             </Button>
           </div>
         </div>

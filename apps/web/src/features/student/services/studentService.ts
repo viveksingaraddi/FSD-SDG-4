@@ -1,19 +1,5 @@
-import {
-  ANNOUNCEMENTS_DATA,
-  ASSESSMENTS_DATA,
-  ASSIGNMENTS_DATA,
-  ATTENDANCE_DATA,
-  COURSES_DATA,
-  INITIAL_PREFERENCES,
-  INITIAL_SUPPORT_TICKETS,
-  NOTIFICATIONS_DATA,
-  PROGRESS_DATA,
-  RESOURCES_DATA,
-  STUDENT_PROFILE_DATA,
-  SUPPORT_FAQS_DATA,
-  TEACHERS_DATA,
-  TIMETABLE_DATA,
-} from '../data/studentMockData.js';
+import { API_ROUTES } from '@fsd-sdg4/contracts';
+import { apiGet, apiPatch, apiPost } from '@/lib/apiClient';
 import type {
   AcademicProgressData,
   Announcement,
@@ -33,151 +19,153 @@ import type {
   TimetableSlot,
 } from '../types/student.types.js';
 
-interface StudentPortalState {
-  profile: StudentProfile;
-  courses: Course[];
-  assignments: Assignment[];
-  assessments: Assessment[];
-  resources: LearningResource[];
-  attendance: AttendanceSummary;
-  progress: AcademicProgressData;
-  announcements: Announcement[];
-  timetable: TimetableSlot[];
-  notifications: NotificationItem[];
-  faqs: SupportFaq[];
-  tickets: SupportTicket[];
-  preferences: StudentPreferences;
-  teachers: TeacherInfo[];
+const PREFS_STORAGE_KEY = 'edvarq.student.preferences';
+const SAVED_RESOURCES_KEY = 'edvarq.student.savedResources';
+const ACCESSED_RESOURCES_KEY = 'edvarq.student.accessedResources';
+const COMPLETED_LESSONS_KEY = 'edvarq.student.completedLessons';
+const READ_ANNOUNCEMENTS_KEY = 'edvarq.student.readAnnouncements';
+const READ_NOTIFICATIONS_KEY = 'edvarq.student.readNotifications';
+const DRAFT_STATUS_KEY = 'edvarq.student.assignmentDraftStatuses';
+
+const DEFAULT_PREFERENCES: StudentPreferences = {
+  emailReminders: true,
+  assignmentAlerts: true,
+  announcementAlerts: true,
+  weeklyProgressDigest: true,
+  compactDensity: false,
+  defaultTimetableView: 'weekly',
+  showStudyTips: true,
+};
+
+function readStorage<T>(key: string, fallback: T): T {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return fallback;
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
-function cloneInitialState(): StudentPortalState {
-  return structuredClone({
-    profile: STUDENT_PROFILE_DATA,
-    courses: COURSES_DATA,
-    assignments: ASSIGNMENTS_DATA,
-    assessments: ASSESSMENTS_DATA,
-    resources: RESOURCES_DATA,
-    attendance: ATTENDANCE_DATA,
-    progress: PROGRESS_DATA,
-    announcements: ANNOUNCEMENTS_DATA,
-    timetable: TIMETABLE_DATA,
-    notifications: NOTIFICATIONS_DATA,
-    faqs: SUPPORT_FAQS_DATA,
-    tickets: INITIAL_SUPPORT_TICKETS,
-    preferences: INITIAL_PREFERENCES,
-    teachers: TEACHERS_DATA,
-  });
+function writeStorage<T>(key: string, value: T): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors in restricted environments
+  }
 }
 
-let state: StudentPortalState = cloneInitialState();
+function applyCourseUiState(course: Course): Course {
+  const completedIds = new Set(readStorage<string[]>(COMPLETED_LESSONS_KEY, []));
+  if (completedIds.size === 0) return course;
 
-/** Resets mock store state — useful in automated tests. */
-export function resetStudentMockState(): void {
-  state = cloneInitialState();
+  const updatedModules = course.modules.map((mod) => ({
+    ...mod,
+    lessons: mod.lessons.map((lesson) => ({
+      ...lesson,
+      completed: lesson.completed || completedIds.has(lesson.id),
+    })),
+  }));
+
+  const allLessons = updatedModules.flatMap((m) => m.lessons);
+  const completedLessons = Math.max(
+    course.completedLessons,
+    allLessons.filter((l) => l.completed).length,
+  );
+  const progressPercent =
+    course.totalLessons > 0 ? Math.round((completedLessons / course.totalLessons) * 100) : 0;
+  const nextIncomplete = allLessons.find((l) => !l.completed);
+
+  return {
+    ...course,
+    modules: updatedModules,
+    completedLessons,
+    progressPercent,
+    nextLessonTitle: nextIncomplete ? nextIncomplete.title : 'All unit lessons completed',
+  };
+}
+
+function applyAssignmentDraftStatus(assignment: Assignment): Assignment {
+  if (assignment.status === 'SUBMITTED' || assignment.status === 'REVIEWED') {
+    return assignment;
+  }
+  const overrides = readStorage<Record<string, AssignmentStatus>>(DRAFT_STATUS_KEY, {});
+  const override = overrides[assignment.id];
+  if (override && (override === 'NOT_STARTED' || override === 'IN_PROGRESS')) {
+    return { ...assignment, status: override };
+  }
+  return assignment;
 }
 
 export const studentService = {
   async getDashboardData(): Promise<StudentDashboardData> {
-    const pendingAssignments = state.assignments.filter(
-      (a) => a.status === 'NOT_STARTED' || a.status === 'IN_PROGRESS',
-    );
-    const upcomingAssessments = state.assessments.filter((a) => a.status === 'UPCOMING');
-    const todaySlots = state.timetable.filter((slot) => slot.day === 'Thursday');
-    const nextAssignment = pendingAssignments[0];
-    const nextAssessment = upcomingAssessments[0];
-
+    const data = await apiGet<StudentDashboardData>(API_ROUTES.STUDENT.DASHBOARD);
+    const readIds = new Set(readStorage<string[]>(READ_ANNOUNCEMENTS_KEY, []));
     return {
-      profile: { ...state.profile },
-      enrolledCoursesCount: state.courses.length,
-      pendingAssignmentsCount: pendingAssignments.length,
-      nextAssignmentHint: nextAssignment ? nextAssignment.dueLabel : 'All coursework submitted',
-      upcomingAssessmentsCount: upcomingAssessments.length,
-      nextAssessmentHint: nextAssessment
-        ? `Next: ${nextAssessment.subjectName} ${nextAssessment.type}`
-        : 'No upcoming assessments',
-      attendancePercentage: state.attendance.overallPercentage,
-      attendanceSummaryHint: `${state.attendance.presentDays} of ${state.attendance.totalSchoolDays} school days present`,
-      todaySlots: [...todaySlots],
-      upcomingAssignments: pendingAssignments.slice(0, 4),
-      recentAnnouncements: state.announcements.slice(0, 3),
-      continueLearningCourses: state.courses.slice(0, 3),
-      recentFeedback: state.progress.teacherFeedback.slice(0, 3),
-      weeklyActivity: [...state.progress.weeklyActivity],
+      ...data,
+      upcomingAssignments: data.upcomingAssignments.map(applyAssignmentDraftStatus),
+      continueLearningCourses: data.continueLearningCourses.map(applyCourseUiState),
+      recentAnnouncements: data.recentAnnouncements.map((a) => ({
+        ...a,
+        isRead: a.isRead || readIds.has(a.id),
+      })),
     };
   },
 
   async getProfile(): Promise<StudentProfile> {
-    return { ...state.profile };
+    return apiGet<StudentProfile>(API_ROUTES.STUDENT.PROFILE);
   },
 
   async updateProfile(patch: Pick<StudentProfile, 'studyFocus' | 'bio'>): Promise<StudentProfile> {
-    state.profile = { ...state.profile, ...patch };
-    return { ...state.profile };
+    return apiPatch<StudentProfile>(API_ROUTES.STUDENT.PROFILE, patch);
   },
 
   async getCourses(): Promise<Course[]> {
-    return state.courses.map((course) => ({ ...course }));
+    const courses = await apiGet<Course[]>(API_ROUTES.STUDENT.COURSES);
+    return courses.map(applyCourseUiState);
   },
 
   async getCourseById(courseId: string): Promise<Course | null> {
-    const found = state.courses.find((course) => course.id === courseId);
-    return found ? structuredClone(found) : null;
+    const url = API_ROUTES.STUDENT.COURSE_DETAIL.replace(':courseId', courseId);
+    const course = await apiGet<Course>(url);
+    return applyCourseUiState(course);
   },
 
   async toggleLessonCompletion(courseId: string, lessonId: string): Promise<Course> {
-    const courseIdx = state.courses.findIndex((c) => c.id === courseId);
-    if (courseIdx === -1) {
-      throw new Error('Course not found');
+    const completedIds = new Set(readStorage<string[]>(COMPLETED_LESSONS_KEY, []));
+    if (completedIds.has(lessonId)) {
+      completedIds.delete(lessonId);
+    } else {
+      completedIds.add(lessonId);
     }
-
-    const course = structuredClone(state.courses[courseIdx]!);
-    let toggledLessonFound = false;
-
-    for (const mod of course.modules) {
-      for (const lesson of mod.lessons) {
-        if (lesson.id === lessonId) {
-          lesson.completed = !lesson.completed;
-          toggledLessonFound = true;
-        }
-      }
-    }
-
-    if (!toggledLessonFound) {
-      throw new Error('Lesson not found');
-    }
-
-    const allLessons = course.modules.flatMap((m) => m.lessons);
-    const completedModuleLessons = allLessons.filter((l) => l.completed).length;
-    const baseCompleted = Math.max(0, course.totalLessons - allLessons.length);
-    course.completedLessons = Math.min(course.totalLessons, baseCompleted + completedModuleLessons);
-    course.progressPercent = Math.round((course.completedLessons / course.totalLessons) * 100);
-    const nextIncomplete = allLessons.find((l) => !l.completed);
-    course.nextLessonTitle = nextIncomplete ? nextIncomplete.title : 'All unit lessons completed';
-
-    state.courses[courseIdx] = course;
-    return structuredClone(course);
+    writeStorage(COMPLETED_LESSONS_KEY, Array.from(completedIds));
+    const url = API_ROUTES.STUDENT.COURSE_DETAIL.replace(':courseId', courseId);
+    const course = await apiGet<Course>(url);
+    return applyCourseUiState(course);
   },
 
   async getAssignments(): Promise<Assignment[]> {
-    return state.assignments.map((item) => structuredClone(item));
+    const items = await apiGet<Assignment[]>(API_ROUTES.STUDENT.ASSIGNMENTS);
+    return items.map(applyAssignmentDraftStatus);
   },
 
   async getAssignmentById(assignmentId: string): Promise<Assignment | null> {
-    const found = state.assignments.find((a) => a.id === assignmentId);
-    return found ? structuredClone(found) : null;
+    const url = API_ROUTES.STUDENT.ASSIGNMENT_DETAIL.replace(':assignmentId', assignmentId);
+    const item = await apiGet<Assignment>(url);
+    return applyAssignmentDraftStatus(item);
   },
 
   async updateAssignmentStatus(
     assignmentId: string,
     status: AssignmentStatus,
   ): Promise<Assignment> {
-    const idx = state.assignments.findIndex((a) => a.id === assignmentId);
-    if (idx === -1) {
-      throw new Error('Assignment not found');
-    }
-    const updated: Assignment = { ...state.assignments[idx]!, status };
-    state.assignments[idx] = updated;
-    return structuredClone(updated);
+    const overrides = readStorage<Record<string, AssignmentStatus>>(DRAFT_STATUS_KEY, {});
+    overrides[assignmentId] = status;
+    writeStorage(DRAFT_STATUS_KEY, overrides);
+    const url = API_ROUTES.STUDENT.ASSIGNMENT_DETAIL.replace(':assignmentId', assignmentId);
+    const item = await apiGet<Assignment>(url);
+    return applyAssignmentDraftStatus(item);
   },
 
   async submitAssignment(
@@ -188,111 +176,140 @@ export const studentService = {
       fileSizeLabel?: string | undefined;
     },
   ): Promise<Assignment> {
-    const idx = state.assignments.findIndex((a) => a.id === assignmentId);
-    if (idx === -1) {
-      throw new Error('Assignment not found');
-    }
-
-    const existing = state.assignments[idx]!;
-    const updated: Assignment = {
-      ...existing,
-      status: 'SUBMITTED',
-      dueLabel: 'Submitted · Nov 26, 2026',
-      submission: {
-        submittedAt: '2026-11-26 · 12:25 PM',
-        responseText: payload.responseText,
-        fileName: payload.fileName,
-        fileSizeLabel: payload.fileSizeLabel,
-        onTime: true,
-      },
-    };
-    state.assignments[idx] = updated;
-    return structuredClone(updated);
+    const url = API_ROUTES.STUDENT.ASSIGNMENT_SUBMIT.replace(':assignmentId', assignmentId);
+    return apiPost<Assignment>(url, payload);
   },
 
   async getAssessments(): Promise<Assessment[]> {
-    return state.assessments.map((item) => structuredClone(item));
+    return apiGet<Assessment[]>(API_ROUTES.STUDENT.ASSESSMENTS);
   },
 
   async getResources(): Promise<LearningResource[]> {
-    return state.resources.map((item) => structuredClone(item));
+    const resources = await apiGet<LearningResource[]>(API_ROUTES.STUDENT.RESOURCES);
+    const savedIds = new Set(readStorage<string[]>(SAVED_RESOURCES_KEY, []));
+    const accessedMap = readStorage<Record<string, string>>(ACCESSED_RESOURCES_KEY, {});
+    return resources.map((res) => ({
+      ...res,
+      saved: res.saved || savedIds.has(res.id),
+      ...(accessedMap[res.id] ? { recentlyAccessedAt: accessedMap[res.id] } : {}),
+    }));
   },
 
   async toggleSaveResource(resourceId: string): Promise<LearningResource> {
-    const idx = state.resources.findIndex((r) => r.id === resourceId);
-    if (idx === -1) {
-      throw new Error('Resource not found');
+    const savedIds = new Set(readStorage<string[]>(SAVED_RESOURCES_KEY, []));
+    if (savedIds.has(resourceId)) {
+      savedIds.delete(resourceId);
+    } else {
+      savedIds.add(resourceId);
     }
-    const updated: LearningResource = {
-      ...state.resources[idx]!,
-      saved: !state.resources[idx]!.saved,
-    };
-    state.resources[idx] = updated;
-    return structuredClone(updated);
+    writeStorage(SAVED_RESOURCES_KEY, Array.from(savedIds));
+    const resources = await studentService.getResources();
+    const found = resources.find((r) => r.id === resourceId);
+    if (!found) throw new Error('Resource not found');
+    return found;
   },
 
   async markResourceAccessed(resourceId: string): Promise<LearningResource> {
-    const idx = state.resources.findIndex((r) => r.id === resourceId);
-    if (idx === -1) {
-      throw new Error('Resource not found');
-    }
-    const updated: LearningResource = {
-      ...state.resources[idx]!,
-      recentlyAccessedAt: '2026-11-26 · Just now',
-    };
-    state.resources[idx] = updated;
-    return structuredClone(updated);
+    const accessedMap = readStorage<Record<string, string>>(ACCESSED_RESOURCES_KEY, {});
+    accessedMap[resourceId] = new Date().toLocaleString();
+    writeStorage(ACCESSED_RESOURCES_KEY, accessedMap);
+    const resources = await studentService.getResources();
+    const found = resources.find((r) => r.id === resourceId);
+    if (!found) throw new Error('Resource not found');
+    return found;
   },
 
   async getAttendance(): Promise<AttendanceSummary> {
-    return structuredClone(state.attendance);
+    return apiGet<AttendanceSummary>(API_ROUTES.STUDENT.ATTENDANCE);
   },
 
   async getProgress(): Promise<AcademicProgressData> {
-    return structuredClone(state.progress);
+    return apiGet<AcademicProgressData>(API_ROUTES.STUDENT.PROGRESS);
   },
 
   async getAnnouncements(): Promise<Announcement[]> {
-    return state.announcements.map((a) => structuredClone(a));
+    const items = await apiGet<Announcement[]>(API_ROUTES.STUDENT.ANNOUNCEMENTS);
+    const readIds = new Set(readStorage<string[]>(READ_ANNOUNCEMENTS_KEY, []));
+    return items.map((a) => ({
+      ...a,
+      isRead: a.isRead || readIds.has(a.id),
+    }));
   },
 
   async toggleAnnouncementRead(announcementId: string, isRead?: boolean): Promise<Announcement> {
-    const idx = state.announcements.findIndex((a) => a.id === announcementId);
-    if (idx === -1) {
-      throw new Error('Announcement not found');
+    const readIds = new Set(readStorage<string[]>(READ_ANNOUNCEMENTS_KEY, []));
+    const nextRead = isRead !== undefined ? isRead : !readIds.has(announcementId);
+    if (nextRead) {
+      readIds.add(announcementId);
+    } else {
+      readIds.delete(announcementId);
     }
-    const current = state.announcements[idx]!;
-    const updated: Announcement = {
-      ...current,
-      isRead: isRead ?? !current.isRead,
-    };
-    state.announcements[idx] = updated;
-    return structuredClone(updated);
+    writeStorage(READ_ANNOUNCEMENTS_KEY, Array.from(readIds));
+    const items = await studentService.getAnnouncements();
+    const found = items.find((a) => a.id === announcementId);
+    if (!found) throw new Error('Announcement not found');
+    return found;
   },
 
   async markAllAnnouncementsRead(): Promise<Announcement[]> {
-    state.announcements = state.announcements.map((a) => ({ ...a, isRead: true }));
-    return state.announcements.map((a) => structuredClone(a));
+    const items = await apiGet<Announcement[]>(API_ROUTES.STUDENT.ANNOUNCEMENTS);
+    writeStorage(
+      READ_ANNOUNCEMENTS_KEY,
+      items.map((a) => a.id),
+    );
+    return items.map((a) => ({ ...a, isRead: true }));
   },
 
   async getTimetable(): Promise<TimetableSlot[]> {
-    return state.timetable.map((slot) => structuredClone(slot));
+    return apiGet<TimetableSlot[]>(API_ROUTES.STUDENT.TIMETABLE);
   },
 
   async getNotifications(): Promise<NotificationItem[]> {
-    return state.notifications.map((n) => structuredClone(n));
+    const [assignments, announcements] = await Promise.all([
+      studentService.getAssignments(),
+      studentService.getAnnouncements(),
+    ]);
+    const readIds = new Set(readStorage<string[]>(READ_NOTIFICATIONS_KEY, []));
+
+    const items: NotificationItem[] = [
+      ...assignments.slice(0, 3).map((a) => ({
+        id: `notif-asg-${a.id}`,
+        title: a.status === 'REVIEWED' ? `Graded: ${a.title}` : `Assignment Due: ${a.title}`,
+        message: `${a.subjectName} · ${a.dueLabel}`,
+        timeAgo: a.dueDate,
+        category: (a.status === 'REVIEWED' ? 'feedback' : 'assignment') as
+          | 'feedback'
+          | 'assignment',
+        isRead: readIds.has(`notif-asg-${a.id}`),
+        linkTo: `/student/assignments/${a.id}`,
+      })),
+      ...announcements.slice(0, 2).map((ann) => ({
+        id: `notif-ann-${ann.id}`,
+        title: ann.title,
+        message: ann.summary,
+        timeAgo: ann.publishedAt,
+        category: 'announcement' as const,
+        isRead: ann.isRead || readIds.has(`notif-ann-${ann.id}`),
+        linkTo: `/student/announcements?notice=${encodeURIComponent(ann.id)}`,
+      })),
+    ];
+
+    return items;
   },
 
   async markNotificationRead(id: string): Promise<NotificationItem[]> {
-    state.notifications = state.notifications.map((n) =>
-      n.id === id ? { ...n, isRead: true } : n,
-    );
-    return state.notifications.map((n) => structuredClone(n));
+    const readIds = new Set(readStorage<string[]>(READ_NOTIFICATIONS_KEY, []));
+    readIds.add(id);
+    writeStorage(READ_NOTIFICATIONS_KEY, Array.from(readIds));
+    return studentService.getNotifications();
   },
 
   async markAllNotificationsRead(): Promise<NotificationItem[]> {
-    state.notifications = state.notifications.map((n) => ({ ...n, isRead: true }));
-    return state.notifications.map((n) => structuredClone(n));
+    const items = await studentService.getNotifications();
+    const readIds = new Set(readStorage<string[]>(READ_NOTIFICATIONS_KEY, []));
+    items.forEach((n) => readIds.add(n.id));
+    writeStorage(READ_NOTIFICATIONS_KEY, Array.from(readIds));
+    return items.map((n) => ({ ...n, isRead: true }));
   },
 
   async getSupportData(): Promise<{
@@ -300,11 +317,11 @@ export const studentService = {
     teachers: TeacherInfo[];
     tickets: SupportTicket[];
   }> {
-    return {
-      faqs: structuredClone(state.faqs),
-      teachers: structuredClone(state.teachers),
-      tickets: structuredClone(state.tickets),
-    };
+    return apiGet<{
+      faqs: SupportFaq[];
+      teachers: TeacherInfo[];
+      tickets: SupportTicket[];
+    }>(API_ROUTES.STUDENT.SUPPORT);
   },
 
   async submitTeacherMessage(payload: {
@@ -312,17 +329,7 @@ export const studentService = {
     subject: string;
     message: string;
   }): Promise<SupportTicket> {
-    const teacher = state.teachers.find((t) => t.id === payload.teacherId);
-    const ticket: SupportTicket = {
-      id: `TKT-2026-${105 + state.tickets.length}`,
-      type: 'TEACHER_MESSAGE',
-      subject: payload.subject,
-      recipientOrCategory: teacher ? teacher.name : 'Assigned Teacher',
-      createdAt: '2026-11-26 · Just now',
-      status: 'Sent',
-    };
-    state.tickets = [ticket, ...state.tickets];
-    return structuredClone(ticket);
+    return apiPost<SupportTicket>(API_ROUTES.STUDENT.SUPPORT_MESSAGES, payload);
   },
 
   async submitIssueReport(payload: {
@@ -330,25 +337,20 @@ export const studentService = {
     summary: string;
     details: string;
   }): Promise<SupportTicket> {
-    const ticket: SupportTicket = {
-      id: `SUP-2026-${201 + state.tickets.length}`,
-      type: 'TECH_ISSUE',
-      subject: payload.summary,
-      recipientOrCategory: payload.category,
-      createdAt: '2026-11-26 · Just now',
-      status: 'Open',
-    };
-    state.tickets = [ticket, ...state.tickets];
-    return structuredClone(ticket);
+    return apiPost<SupportTicket>(API_ROUTES.STUDENT.SUPPORT_ISSUES, payload);
   },
 
   async getPreferences(): Promise<StudentPreferences> {
-    return { ...state.preferences };
+    return readStorage<StudentPreferences>(PREFS_STORAGE_KEY, DEFAULT_PREFERENCES);
   },
 
   async updatePreferences(patch: Partial<StudentPreferences>): Promise<StudentPreferences> {
-    state.preferences = { ...state.preferences, ...patch };
-    return { ...state.preferences };
+    const next = {
+      ...readStorage<StudentPreferences>(PREFS_STORAGE_KEY, DEFAULT_PREFERENCES),
+      ...patch,
+    };
+    writeStorage(PREFS_STORAGE_KEY, next);
+    return next;
   },
 
   async searchGlobal(query: string): Promise<
@@ -363,6 +365,13 @@ export const studentService = {
     const term = query.trim().toLowerCase();
     if (!term) return [];
 
+    const [courses, assignments, resources, announcements] = await Promise.all([
+      studentService.getCourses().catch(() => [] as Course[]),
+      studentService.getAssignments().catch(() => [] as Assignment[]),
+      studentService.getResources().catch(() => [] as LearningResource[]),
+      studentService.getAnnouncements().catch(() => [] as Announcement[]),
+    ]);
+
     const results: Array<{
       id: string;
       title: string;
@@ -371,7 +380,7 @@ export const studentService = {
       to: string;
     }> = [];
 
-    for (const c of state.courses) {
+    for (const c of courses) {
       if (
         c.subjectName.toLowerCase().includes(term) ||
         c.code.toLowerCase().includes(term) ||
@@ -387,7 +396,7 @@ export const studentService = {
       }
     }
 
-    for (const a of state.assignments) {
+    for (const a of assignments) {
       if (a.title.toLowerCase().includes(term) || a.subjectName.toLowerCase().includes(term)) {
         results.push({
           id: a.id,
@@ -399,7 +408,7 @@ export const studentService = {
       }
     }
 
-    for (const r of state.resources) {
+    for (const r of resources) {
       if (
         r.title.toLowerCase().includes(term) ||
         r.subjectName.toLowerCase().includes(term) ||
@@ -415,7 +424,7 @@ export const studentService = {
       }
     }
 
-    for (const ann of state.announcements) {
+    for (const ann of announcements) {
       if (ann.title.toLowerCase().includes(term) || ann.summary.toLowerCase().includes(term)) {
         results.push({
           id: ann.id,

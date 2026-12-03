@@ -75,7 +75,7 @@ export function SidebarContent({
         </div>
         <div className="min-w-0">
           <p className="truncate text-sm font-bold tracking-tight text-[var(--color-text-primary)]">
-            FSD-SDG-4
+            EDVARQ
           </p>
           <p className="truncate text-[11px] font-medium text-[var(--color-text-muted)]">
             Student Portal

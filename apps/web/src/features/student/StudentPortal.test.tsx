@@ -1,9 +1,276 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { App } from '../../App.js';
-import { resetStudentMockState } from './services/studentService.js';
+import {
+  ANNOUNCEMENTS_DATA,
+  ASSESSMENTS_DATA,
+  ASSIGNMENTS_DATA,
+  ATTENDANCE_DATA,
+  COURSES_DATA,
+  INITIAL_PREFERENCES,
+  INITIAL_SUPPORT_TICKETS,
+  NOTIFICATIONS_DATA,
+  PROGRESS_DATA,
+  RESOURCES_DATA,
+  STUDENT_PROFILE_DATA,
+  SUPPORT_FAQS_DATA,
+  TEACHERS_DATA,
+  TIMETABLE_DATA,
+} from './data/studentMockData.js';
+import { studentService } from './services/studentService.js';
+import type { AssignmentStatus, StudentPreferences, StudentProfile } from './types/student.types.js';
+
+function createTestState() {
+  return structuredClone({
+    profile: STUDENT_PROFILE_DATA,
+    courses: COURSES_DATA,
+    assignments: ASSIGNMENTS_DATA,
+    assessments: ASSESSMENTS_DATA,
+    resources: RESOURCES_DATA,
+    attendance: ATTENDANCE_DATA,
+    progress: PROGRESS_DATA,
+    announcements: ANNOUNCEMENTS_DATA,
+    timetable: TIMETABLE_DATA,
+    notifications: NOTIFICATIONS_DATA,
+    faqs: SUPPORT_FAQS_DATA,
+    tickets: INITIAL_SUPPORT_TICKETS,
+    preferences: INITIAL_PREFERENCES,
+    teachers: TEACHERS_DATA,
+  });
+}
+
+let testState = createTestState();
+
+function setupStudentServiceMocks() {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              user: {
+                id: '10000000-0000-4000-8000-000000000021',
+                email: STUDENT_PROFILE_DATA.email,
+                role: 'STUDENT',
+                schoolId: '10000000-0000-4000-8000-000000000001',
+                status: 'ACTIVE',
+                permissions: ['student.profile.read_self', 'student.assignments.submit_self'],
+              },
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      ),
+    ),
+  );
+
+  vi.spyOn(studentService, 'getDashboardData').mockImplementation(async () => {
+    const pendingAssignments = testState.assignments.filter(
+      (a) => a.status === 'NOT_STARTED' || a.status === 'IN_PROGRESS',
+    );
+    const upcomingAssessments = testState.assessments.filter((a) => a.status === 'UPCOMING');
+    const todaySlots = testState.timetable.filter((slot) => slot.day === 'Thursday');
+    const nextAssignment = pendingAssignments[0];
+    const nextAssessment = upcomingAssessments[0];
+    return {
+      profile: { ...testState.profile },
+      enrolledCoursesCount: testState.courses.length,
+      pendingAssignmentsCount: pendingAssignments.length,
+      nextAssignmentHint: nextAssignment ? nextAssignment.dueLabel : 'All coursework submitted',
+      upcomingAssessmentsCount: upcomingAssessments.length,
+      nextAssessmentHint: nextAssessment
+        ? `Next: ${nextAssessment.subjectName} ${nextAssessment.type}`
+        : 'No upcoming assessments',
+      attendancePercentage: testState.attendance.overallPercentage,
+      attendanceSummaryHint: `${testState.attendance.presentDays} of ${testState.attendance.totalSchoolDays} school days present`,
+      todaySlots: [...todaySlots],
+      upcomingAssignments: pendingAssignments.slice(0, 4),
+      recentAnnouncements: testState.announcements.slice(0, 3),
+      continueLearningCourses: testState.courses.slice(0, 3),
+      recentFeedback: testState.progress.teacherFeedback.slice(0, 3),
+      weeklyActivity: [...testState.progress.weeklyActivity],
+    };
+  });
+  vi.spyOn(studentService, 'getProfile').mockImplementation(async () => ({ ...testState.profile }));
+  vi.spyOn(studentService, 'updateProfile').mockImplementation(
+    async (patch: Pick<StudentProfile, 'studyFocus' | 'bio'>) => {
+      testState.profile = { ...testState.profile, ...patch };
+      return { ...testState.profile };
+    },
+  );
+  vi.spyOn(studentService, 'getCourses').mockImplementation(async () =>
+    structuredClone(testState.courses),
+  );
+  vi.spyOn(studentService, 'getCourseById').mockImplementation(async (courseId: string) => {
+    const found = testState.courses.find((c) => c.id === courseId);
+    return found ? structuredClone(found) : null;
+  });
+  vi.spyOn(studentService, 'toggleLessonCompletion').mockImplementation(
+    async (courseId: string, lessonId: string) => {
+      const course = testState.courses.find((c) => c.id === courseId)!;
+      for (const mod of course.modules) {
+        for (const lesson of mod.lessons) {
+          if (lesson.id === lessonId) lesson.completed = !lesson.completed;
+        }
+      }
+      return structuredClone(course);
+    },
+  );
+  vi.spyOn(studentService, 'getAssignments').mockImplementation(async () =>
+    structuredClone(testState.assignments),
+  );
+  vi.spyOn(studentService, 'getAssignmentById').mockImplementation(async (id: string) => {
+    const found = testState.assignments.find((a) => a.id === id);
+    return found ? structuredClone(found) : null;
+  });
+  vi.spyOn(studentService, 'updateAssignmentStatus').mockImplementation(
+    async (id: string, status: AssignmentStatus) => {
+      const idx = testState.assignments.findIndex((a) => a.id === id);
+      testState.assignments[idx] = { ...testState.assignments[idx]!, status };
+      return structuredClone(testState.assignments[idx]!);
+    },
+  );
+  vi.spyOn(studentService, 'submitAssignment').mockImplementation(async (id: string, payload) => {
+    const idx = testState.assignments.findIndex((a) => a.id === id);
+    testState.assignments[idx] = {
+      ...testState.assignments[idx]!,
+      status: 'SUBMITTED',
+      dueLabel: 'Submitted',
+      submission: {
+        submittedAt: '2026-11-26 · 12:25 PM',
+        responseText: payload.responseText,
+        fileName: payload.fileName,
+        fileSizeLabel: payload.fileSizeLabel,
+        onTime: true,
+      },
+    };
+    return structuredClone(testState.assignments[idx]!);
+  });
+  vi.spyOn(studentService, 'getAssessments').mockImplementation(async () =>
+    structuredClone(testState.assessments),
+  );
+  vi.spyOn(studentService, 'getResources').mockImplementation(async () =>
+    structuredClone(testState.resources),
+  );
+  vi.spyOn(studentService, 'toggleSaveResource').mockImplementation(async (id: string) => {
+    const idx = testState.resources.findIndex((r) => r.id === id);
+    testState.resources[idx] = {
+      ...testState.resources[idx]!,
+      saved: !testState.resources[idx]!.saved,
+    };
+    return structuredClone(testState.resources[idx]!);
+  });
+  vi.spyOn(studentService, 'markResourceAccessed').mockImplementation(async (id: string) => {
+    const idx = testState.resources.findIndex((r) => r.id === id);
+    testState.resources[idx] = {
+      ...testState.resources[idx]!,
+      recentlyAccessedAt: 'Just now',
+    };
+    return structuredClone(testState.resources[idx]!);
+  });
+  vi.spyOn(studentService, 'getAttendance').mockImplementation(async () =>
+    structuredClone(testState.attendance),
+  );
+  vi.spyOn(studentService, 'getProgress').mockImplementation(async () =>
+    structuredClone(testState.progress),
+  );
+  vi.spyOn(studentService, 'getAnnouncements').mockImplementation(async () =>
+    structuredClone(testState.announcements),
+  );
+  vi.spyOn(studentService, 'toggleAnnouncementRead').mockImplementation(async (id: string, isRead) => {
+    const idx = testState.announcements.findIndex((a) => a.id === id);
+    testState.announcements[idx] = {
+      ...testState.announcements[idx]!,
+      isRead: isRead ?? !testState.announcements[idx]!.isRead,
+    };
+    return structuredClone(testState.announcements[idx]!);
+  });
+  vi.spyOn(studentService, 'markAllAnnouncementsRead').mockImplementation(async () => {
+    testState.announcements = testState.announcements.map((a) => ({ ...a, isRead: true }));
+    return structuredClone(testState.announcements);
+  });
+  vi.spyOn(studentService, 'getTimetable').mockImplementation(async () =>
+    structuredClone(testState.timetable),
+  );
+  vi.spyOn(studentService, 'getNotifications').mockImplementation(async () =>
+    structuredClone(testState.notifications),
+  );
+  vi.spyOn(studentService, 'markNotificationRead').mockImplementation(async (id: string) => {
+    testState.notifications = testState.notifications.map((n) =>
+      n.id === id ? { ...n, isRead: true } : n,
+    );
+    return structuredClone(testState.notifications);
+  });
+  vi.spyOn(studentService, 'markAllNotificationsRead').mockImplementation(async () => {
+    testState.notifications = testState.notifications.map((n) => ({ ...n, isRead: true }));
+    return structuredClone(testState.notifications);
+  });
+  vi.spyOn(studentService, 'getSupportData').mockImplementation(async () => ({
+    faqs: structuredClone(testState.faqs),
+    teachers: structuredClone(testState.teachers),
+    tickets: structuredClone(testState.tickets),
+  }));
+  vi.spyOn(studentService, 'submitTeacherMessage').mockImplementation(async (payload) => {
+    const ticket = {
+      id: `TKT-2026-${105 + testState.tickets.length}`,
+      type: 'TEACHER_MESSAGE' as const,
+      subject: payload.subject,
+      recipientOrCategory: 'Assigned Teacher',
+      createdAt: 'Just now',
+      status: 'Sent' as const,
+    };
+    testState.tickets = [ticket, ...testState.tickets];
+    return ticket;
+  });
+  vi.spyOn(studentService, 'submitIssueReport').mockImplementation(async (payload) => {
+    const ticket = {
+      id: `SUP-2026-${201 + testState.tickets.length}`,
+      type: 'TECH_ISSUE' as const,
+      subject: payload.summary,
+      recipientOrCategory: payload.category,
+      createdAt: 'Just now',
+      status: 'Open' as const,
+    };
+    testState.tickets = [ticket, ...testState.tickets];
+    return ticket;
+  });
+  vi.spyOn(studentService, 'getPreferences').mockImplementation(async () => ({
+    ...testState.preferences,
+  }));
+  vi.spyOn(studentService, 'updatePreferences').mockImplementation(
+    async (patch: Partial<StudentPreferences>) => {
+      testState.preferences = { ...testState.preferences, ...patch };
+      return { ...testState.preferences };
+    },
+  );
+  vi.spyOn(studentService, 'searchGlobal').mockImplementation(async (query: string) => {
+    const term = query.trim().toLowerCase();
+    if (!term) return [];
+    const results: Array<{
+      id: string;
+      title: string;
+      subtitle: string;
+      kind: 'Course' | 'Assignment' | 'Resource' | 'Announcement';
+      to: string;
+    }> = [];
+    for (const a of testState.assignments) {
+      if (a.title.toLowerCase().includes(term)) {
+        results.push({
+          id: a.id,
+          title: a.title,
+          subtitle: a.subjectName,
+          kind: 'Assignment',
+          to: `/student/assignments/${a.id}`,
+        });
+      }
+    }
+    return results;
+  });
+}
 
 function renderStudentPortal(initialPath = '/student') {
   const queryClient = new QueryClient({
@@ -24,7 +291,13 @@ function renderStudentPortal(initialPath = '/student') {
 
 describe('Student Portal — Complete Integration Suite', () => {
   beforeEach(() => {
-    resetStudentMockState();
+    testState = createTestState();
+    setupStudentServiceMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('renders Dashboard Overview with greeting, 4 KPI cards, timetable, deadlines, feedback, and chart', async () => {
