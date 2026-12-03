@@ -15,6 +15,7 @@ import {
   Skeleton,
   Text,
 } from '@/components/ui';
+import { ReportCardModal } from './components/ReportCardModal';
 import { fetchChildGrades, fetchLinkedChildren } from './parentApi';
 
 interface ExamReportPreview {
@@ -31,6 +32,7 @@ export function ParentDocumentsPage() {
   const [selectedStudentId, setSelectedStudentId] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [previewDoc, setPreviewDoc] = useState<ExamReportPreview | null>(null);
+  const [reportCardOpen, setReportCardOpen] = useState(false);
 
   const childrenQuery = useQuery({
     queryKey: ['parent', 'children'],
@@ -141,6 +143,27 @@ export function ParentDocumentsPage() {
               <Badge variant="neutral">{visibleReports.length} items</Badge>
             </div>
 
+            {report && (categoryFilter === 'ALL' || categoryFilter === 'REPORT_CARD') && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-surface-sunken)] p-3.5">
+                <div>
+                  <p className="text-sm font-semibold text-[var(--color-text-primary)]">
+                    Consolidated Academic Report Card ({report.academicYearName})
+                  </p>
+                  <p className="text-xs text-[var(--color-text-muted)]">
+                    Official printable &amp; downloadable summary of all published term grades
+                  </p>
+                </div>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<Eye className="h-3.5 w-3.5" />}
+                  onClick={() => setReportCardOpen(true)}
+                >
+                  Open &amp; Download Report Card
+                </Button>
+              </div>
+            )}
+
             {visibleReports.length === 0 ? (
               <div className="mt-4">
                 <EmptyState
@@ -215,6 +238,13 @@ export function ParentDocumentsPage() {
             </div>
           )}
         </Modal>
+
+        <ReportCardModal
+          open={reportCardOpen}
+          onClose={() => setReportCardOpen(false)}
+          report={report ?? null}
+          activeTerm="ALL"
+        />
       </div>
     </AppShell>
   );

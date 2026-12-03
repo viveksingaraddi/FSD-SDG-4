@@ -95,6 +95,9 @@ export const API_ROUTES = {
     ASSIGNMENTS: '/api/v1/teacher/assignments',
     GRADES: '/api/v1/teacher/grades',
     ASSESSMENTS: '/api/v1/teacher/assessments',
+    ASSESSMENT_RESULTS: '/api/v1/teacher/assessments/:assessmentId/results',
+    ASSESSMENT_PUBLISH: '/api/v1/teacher/assessments/:assessmentId/publish',
+    ASSIGNMENT_SUBMISSIONS: '/api/v1/teacher/assignments/:assignmentId/submissions',
     TIMETABLE: '/api/v1/teacher/timetable',
     ANNOUNCEMENTS: '/api/v1/teacher/announcements',
     MESSAGES: '/api/v1/teacher/messages',
@@ -111,6 +114,7 @@ export const API_ROUTES = {
     ABSENCE_NOTES: '/api/v1/parent/children/:studentId/attendance-notes',
     CHILD_ASSIGNMENTS: '/api/v1/parent/children/:studentId/assignments',
     CHILD_GRADES: '/api/v1/parent/children/:studentId/grades',
+    CHILD_REPORT_CARD: '/api/v1/parent/children/:studentId/report-card',
     CHILD_SUPPORT_PLANS: '/api/v1/parent/children/:studentId/support-plans',
     SUPPORT_ACTION_UPDATE: '/api/v1/parent/children/:studentId/support-actions/:actionId',
   },
@@ -916,6 +920,9 @@ export interface TeacherStudentAttendanceRosterItemDto {
   status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
   lateMinutes: number | null;
   remarks: string | null;
+  internalNotes?: string | null | undefined;
+  parentNote?: string | null | undefined;
+  parentNoteSubmittedAt?: string | null | undefined;
 }
 
 export interface TeacherAttendanceRosterDto {
@@ -947,15 +954,58 @@ export interface TeacherAssessmentDto {
   id: string;
   courseOfferingId: string;
   title: string;
+  term: string;
   assessmentDate: string;
   weightPercentage: number;
   maxMarks: number;
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+  publishedAt: string | null;
   className: string;
   sectionName: string;
   subjectName: string;
   subjectCode: string;
   recordedResultsCount: number;
+  publishedResultsCount: number;
   totalEnrolledCount: number;
+}
+
+export interface TeacherAssessmentResultRosterItemDto {
+  studentId: string;
+  studentIdNumber: string;
+  firstName: string;
+  lastName: string;
+  score: number | null;
+  gradeLetter: string | null;
+  notes: string | null;
+  parentRemarks: string | null;
+  isPublished: boolean;
+  feedback: string | null;
+}
+
+export interface TeacherAssessmentResultsRosterDto {
+  assessment: TeacherAssessmentDto;
+  students: TeacherAssessmentResultRosterItemDto[];
+}
+
+export interface TeacherAssignmentSubmissionRosterItemDto {
+  studentId: string;
+  studentIdNumber: string;
+  firstName: string;
+  lastName: string;
+  submissionId: string | null;
+  status: 'PENDING' | 'SUBMITTED' | 'LATE' | 'GRADED';
+  content: string | null;
+  score: number | null;
+  submittedAt: string | null;
+  gradedAt: string | null;
+  isPublished: boolean;
+  feedback: string | null;
+  internalNotes: string | null;
+}
+
+export interface TeacherAssignmentSubmissionsRosterDto {
+  assignment: TeacherAssignmentDto;
+  students: TeacherAssignmentSubmissionRosterItemDto[];
 }
 
 export interface TeacherAnnouncementDto {
@@ -1011,7 +1061,12 @@ export interface ChildAttendanceRecordDto {
   status: AttendanceStatus;
   lateMinutes: number | null;
   remarks: string | null;
+  parentNote?: string | null | undefined;
+  parentNoteSubmittedAt?: string | null | undefined;
   amendmentReason: string | null;
+  sectionName?: string | undefined;
+  className?: string | undefined;
+  recordedByName?: string | undefined;
 }
 
 export interface ChildAttendanceStatsDto {
@@ -1023,10 +1078,24 @@ export interface ChildAttendanceStatsDto {
   attendanceRate: number;
 }
 
+export interface ChildAttendanceMonthlyTrendDto {
+  month: string;
+  totalDays: number;
+  present: number;
+  absent: number;
+  late: number;
+  excused: number;
+  attendanceRate: number;
+}
+
 export interface ChildAttendanceMonthSummaryDto {
   studentId: string;
   month: string;
+  year?: number | undefined;
   stats: ChildAttendanceStatsDto;
+  yearStats?: ChildAttendanceStatsDto | undefined;
+  monthlyTrend?: ChildAttendanceMonthlyTrendDto[] | undefined;
+  availableYears?: number[] | undefined;
   records: ChildAttendanceRecordDto[];
 }
 
@@ -1034,6 +1103,8 @@ export interface ParentAbsenceNoteResponseDto {
   recorded: boolean;
   message: string;
   attendanceRecordId: string;
+  parentNote?: string | undefined;
+  parentNoteSubmittedAt?: string | undefined;
 }
 
 export interface ChildCourseworkSubmissionDto {
@@ -1042,8 +1113,9 @@ export interface ChildCourseworkSubmissionDto {
   dueDate: string;
   score: number | null;
   maxPoints: number;
-  status: string;
+  status: 'PENDING' | 'SUBMITTED' | 'LATE' | 'GRADED' | 'OVERDUE';
   submittedAt: string | null;
+  gradedAt?: string | null | undefined;
   feedback: string | null;
   feedbackAuthorName: string | null;
 }
@@ -1051,13 +1123,17 @@ export interface ChildCourseworkSubmissionDto {
 export interface ChildAssessmentResultDto {
   assessmentId: string;
   title: string;
+  term: string;
   assessmentDate: string;
   score: number;
   maxMarks: number;
+  percentage: number;
   weightPercentage: number;
   gradeLetter: string | null;
   notes: string | null;
+  parentRemarks: string | null;
   feedback: string | null;
+  publishedAt: string | null;
 }
 
 export interface ChildSubjectAcademicReportDto {
@@ -1065,14 +1141,51 @@ export interface ChildSubjectAcademicReportDto {
   subjectName: string;
   subjectCode: string;
   teacherName: string;
+  weightedAveragePercentage: number | null;
+  overallGradeLetter: string | null;
+  assignmentCompletionRate: number;
   assignments: ChildCourseworkSubmissionDto[];
   assessments: ChildAssessmentResultDto[];
+}
+
+export interface ChildAcademicTermSummaryDto {
+  term: string;
+  assessmentsCount: number;
+  averagePercentage: number | null;
+  weightedAveragePercentage: number | null;
+  gradeLetter: string | null;
+}
+
+export interface ChildProgressSnapshotDto {
+  periodStart: string;
+  periodEnd: string;
+  attendanceRate: number;
+  assignmentCompletionRate: number;
+  weightedAverageScore: number | null;
 }
 
 export interface ChildAcademicReportDto {
   studentId: string;
   studentName: string;
+  studentIdNumber: string;
+  schoolName: string;
+  className: string;
+  sectionName: string;
   academicYearName: string;
+  overallAveragePercentage: number | null;
+  overallGradeLetter: string | null;
+  assignmentStats: {
+    total: number;
+    completed: number;
+    graded: number;
+    pending: number;
+    overdue: number;
+    completionRate: number;
+  };
+  terms: string[];
+  termSummaries: ChildAcademicTermSummaryDto[];
+  progressSnapshots: ChildProgressSnapshotDto[];
+  generatedAt: string;
   subjects: ChildSubjectAcademicReportDto[];
 }
 

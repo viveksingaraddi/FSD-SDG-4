@@ -557,18 +557,21 @@ model GuardianRelationship {
 // ============================================================================
 
 model AttendanceRecord {
-  id              String           @id @default(uuid()) @db.Uuid
-  schoolId        String           @map("school_id") @db.Uuid
-  sectionId       String           @map("section_id") @db.Uuid
-  studentId       String           @map("student_id") @db.Uuid
-  recordedById    String           @map("recorded_by_id") @db.Uuid
-  attendanceDate  DateTime         @map("attendance_date") @db.Date
-  status          AttendanceStatus
-  lateMinutes     Int?             @map("late_minutes")
-  remarks         String?          @db.VarChar(500)
-  amendmentReason String?          @map("amendment_reason") @db.VarChar(500)
-  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                    String           @id @default(uuid()) @db.Uuid
+  schoolId              String           @map("school_id") @db.Uuid
+  sectionId             String           @map("section_id") @db.Uuid
+  studentId             String           @map("student_id") @db.Uuid
+  recordedById          String           @map("recorded_by_id") @db.Uuid
+  attendanceDate        DateTime         @map("attendance_date") @db.Date
+  status                AttendanceStatus
+  lateMinutes           Int?             @map("late_minutes")
+  remarks               String?          @db.VarChar(500)
+  internalNotes         String?          @map("internal_notes") @db.VarChar(500)
+  parentNote            String?          @map("parent_note") @db.VarChar(500)
+  parentNoteSubmittedAt DateTime?        @map("parent_note_submitted_at") @db.Timestamptz(6)
+  amendmentReason       String?          @map("amendment_reason") @db.VarChar(500)
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school     School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   section    Section        @relation(fields: [schoolId, sectionId], references: [schoolId, id], onDelete: Restrict)
@@ -634,19 +637,21 @@ model Assignment {
 }
 
 model AssignmentSubmission {
-  id           String           @id @default(uuid()) @db.Uuid
-  schoolId     String           @map("school_id") @db.Uuid
-  assignmentId String           @map("assignment_id") @db.Uuid
-  studentId    String           @map("student_id") @db.Uuid
-  gradedById   String?          @map("graded_by_id") @db.Uuid
-  status       SubmissionStatus @default(SUBMITTED)
-  content      String?          @db.Text
-  fileKey      String?          @map("file_key") @db.VarChar(512)
-  score        Decimal?         @db.Decimal(6, 2)
-  submittedAt  DateTime         @default(now()) @map("submitted_at") @db.Timestamptz(6)
-  gradedAt     DateTime?        @map("graded_at") @db.Timestamptz(6)
-  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String           @id @default(uuid()) @db.Uuid
+  schoolId      String           @map("school_id") @db.Uuid
+  assignmentId  String           @map("assignment_id") @db.Uuid
+  studentId     String           @map("student_id") @db.Uuid
+  gradedById    String?          @map("graded_by_id") @db.Uuid
+  status        SubmissionStatus @default(SUBMITTED)
+  content       String?          @db.Text
+  fileKey       String?          @map("file_key") @db.VarChar(512)
+  score         Decimal?         @db.Decimal(6, 2)
+  isPublished   Boolean          @default(true) @map("is_published")
+  internalNotes String?          @map("internal_notes") @db.VarChar(500)
+  submittedAt   DateTime         @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  gradedAt      DateTime?        @map("graded_at") @db.Timestamptz(6)
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school     School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   assignment Assignment     @relation(fields: [schoolId, assignmentId], references: [schoolId, id], onDelete: Restrict)
@@ -662,16 +667,19 @@ model AssignmentSubmission {
 }
 
 model Assessment {
-  id               String   @id @default(uuid()) @db.Uuid
-  schoolId         String   @map("school_id") @db.Uuid
-  courseOfferingId String   @map("course_offering_id") @db.Uuid
-  createdById      String   @map("created_by_id") @db.Uuid
-  title            String   @db.VarChar(200)
-  assessmentDate   DateTime @map("assessment_date") @db.Date
-  weightPercentage Decimal  @map("weight_percentage") @db.Decimal(5, 2)
-  maxMarks         Decimal  @map("max_marks") @db.Decimal(6, 2)
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id               String        @id @default(uuid()) @db.Uuid
+  schoolId         String        @map("school_id") @db.Uuid
+  courseOfferingId String        @map("course_offering_id") @db.Uuid
+  createdById      String        @map("created_by_id") @db.Uuid
+  title            String        @db.VarChar(200)
+  term             String        @default("Term 1") @db.VarChar(64)
+  assessmentDate   DateTime      @map("assessment_date") @db.Date
+  weightPercentage Decimal       @map("weight_percentage") @db.Decimal(5, 2)
+  maxMarks         Decimal       @map("max_marks") @db.Decimal(6, 2)
+  status           PublishStatus @default(DRAFT)
+  publishedAt      DateTime?     @map("published_at") @db.Timestamptz(6)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school         School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   courseOffering CourseOffering     @relation(fields: [schoolId, courseOfferingId], references: [schoolId, id], onDelete: Restrict)
@@ -680,21 +688,24 @@ model Assessment {
 
   @@unique([schoolId, id])
   @@index([schoolId, courseOfferingId, assessmentDate])
+  @@index([schoolId, courseOfferingId, status])
   @@index([schoolId, createdById])
   @@map("assessments")
 }
 
 model AssessmentResult {
-  id           String   @id @default(uuid()) @db.Uuid
-  schoolId     String   @map("school_id") @db.Uuid
-  assessmentId String   @map("assessment_id") @db.Uuid
-  studentId    String   @map("student_id") @db.Uuid
-  recordedById String   @map("recorded_by_id") @db.Uuid
-  score        Decimal  @db.Decimal(6, 2)
-  gradeLetter  String?  @map("grade_letter") @db.VarChar(8)
-  notes        String?  @db.VarChar(500)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String   @id @default(uuid()) @db.Uuid
+  schoolId      String   @map("school_id") @db.Uuid
+  assessmentId  String   @map("assessment_id") @db.Uuid
+  studentId     String   @map("student_id") @db.Uuid
+  recordedById  String   @map("recorded_by_id") @db.Uuid
+  score         Decimal  @db.Decimal(6, 2)
+  gradeLetter   String?  @map("grade_letter") @db.VarChar(8)
+  notes         String?  @db.VarChar(500)
+  parentRemarks String?  @map("parent_remarks") @db.VarChar(500)
+  isPublished   Boolean  @default(false) @map("is_published")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school     School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   assessment Assessment     @relation(fields: [schoolId, assessmentId], references: [schoolId, id], onDelete: Restrict)
@@ -716,6 +727,7 @@ model Feedback {
   assessmentResultId String?  @map("assessment_result_id") @db.Uuid
   authorId           String   @map("author_id") @db.Uuid
   comment            String   @db.Text
+  isParentVisible    Boolean  @default(true) @map("is_parent_visible")
   createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 

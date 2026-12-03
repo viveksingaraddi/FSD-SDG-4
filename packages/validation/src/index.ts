@@ -464,6 +464,12 @@ export const attendanceMonthQuerySchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}$/, { message: 'Month must be in YYYY-MM format' })
     .optional(),
+  year: z.coerce.number().int().min(2000).max(2100).optional(),
+});
+
+export const parentGradesQuerySchema = z.object({
+  term: z.string().trim().min(1).max(64).optional(),
+  subjectId: uuidSchema.optional(),
 });
 
 export const updateSupportActionStatusSchema = z.object({
@@ -478,6 +484,7 @@ export const submitAbsenceNoteSchema = z.object({
 export type ParentStudentParams = z.infer<typeof parentStudentParamsSchema>;
 export type ParentActionParams = z.infer<typeof parentActionParamsSchema>;
 export type AttendanceMonthQueryParams = z.infer<typeof attendanceMonthQuerySchema>;
+export type ParentGradesQueryParams = z.infer<typeof parentGradesQuerySchema>;
 export type UpdateSupportActionStatusInput = z.infer<typeof updateSupportActionStatusSchema>;
 export type SubmitAbsenceNoteInput = z.infer<typeof submitAbsenceNoteSchema>;
 
@@ -661,6 +668,7 @@ export const markAttendanceRecordSchema = z.object({
   status: z.enum(['PRESENT', 'ABSENT', 'LATE', 'EXCUSED']),
   lateMinutes: z.coerce.number().int().min(0).max(360).optional(),
   remarks: z.string().trim().max(500).optional(),
+  internalNotes: z.string().trim().max(500).optional(),
 });
 
 export const submitAttendanceRosterSchema = z.object({
@@ -681,9 +689,50 @@ export const createTeacherAssignmentSchema = z.object({
 export const createTeacherAssessmentSchema = z.object({
   courseOfferingId: uuidSchema,
   title: nonEmptyString('Assessment title').max(200),
+  term: z.string().trim().min(1, 'Term is required').max(64).default('Term 1'),
   assessmentDate: isoDateString,
   weightPercentage: z.coerce.number().min(1).max(100),
   maxMarks: z.coerce.number().min(1).max(1000),
+  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
+});
+
+export const assessmentIdParamsSchema = z.object({
+  assessmentId: uuidSchema,
+});
+
+export const assignmentIdParamsSchema = z.object({
+  assignmentId: uuidSchema,
+});
+
+export const assessmentResultEntrySchema = z.object({
+  studentId: uuidSchema,
+  score: z.coerce.number().min(0, 'Score cannot be negative').max(1000),
+  gradeLetter: z.string().trim().max(8).optional(),
+  notes: z.string().trim().max(500).optional(),
+  parentRemarks: z.string().trim().max(500).optional(),
+  feedback: z.string().trim().max(1000).optional(),
+  isPublished: z.boolean().optional(),
+});
+
+export const submitAssessmentResultsSchema = z.object({
+  publishAssessment: z.boolean().optional(),
+  results: z
+    .array(assessmentResultEntrySchema)
+    .min(1, 'At least one student result is required'),
+});
+
+export const publishAssessmentSchema = z.object({
+  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']),
+  publishAllResults: z.boolean().default(true),
+});
+
+export const gradeAssignmentSubmissionSchema = z.object({
+  studentId: uuidSchema,
+  score: z.coerce.number().min(0, 'Score cannot be negative').max(1000),
+  status: z.enum(['GRADED', 'SUBMITTED', 'LATE']).default('GRADED'),
+  feedback: z.string().trim().max(1000).optional(),
+  internalNotes: z.string().trim().max(500).optional(),
+  isPublished: z.boolean().default(true),
 });
 
 export const teacherSectionDateQuerySchema = z.object({
@@ -695,4 +744,7 @@ export type MarkAttendanceRecordInput = z.infer<typeof markAttendanceRecordSchem
 export type SubmitAttendanceRosterInput = z.infer<typeof submitAttendanceRosterSchema>;
 export type CreateTeacherAssignmentInput = z.infer<typeof createTeacherAssignmentSchema>;
 export type CreateTeacherAssessmentInput = z.infer<typeof createTeacherAssessmentSchema>;
+export type SubmitAssessmentResultsInput = z.infer<typeof submitAssessmentResultsSchema>;
+export type PublishAssessmentInput = z.infer<typeof publishAssessmentSchema>;
+export type GradeAssignmentSubmissionInput = z.infer<typeof gradeAssignmentSubmissionSchema>;
 export type TeacherSectionDateQuery = z.infer<typeof teacherSectionDateQuerySchema>;
