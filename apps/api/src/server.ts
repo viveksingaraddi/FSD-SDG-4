@@ -5,6 +5,7 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { isMailConfigured, verifyMailConnection } from './modules/mail/mail.service.js';
+import { startAiRetentionJob } from './modules/ai/ai.retention.js';
 import { disconnectDatabase } from './shared/database/index.js';
 import { logger } from './shared/logging/logger.js';
 
@@ -14,6 +15,8 @@ export { app };
 export default app;
 
 if (!process.env['VERCEL']) {
+  const stopAiRetention = startAiRetentionJob();
+
   const server = app.listen(env.PORT, async () => {
     logger.info(
       {
@@ -57,6 +60,7 @@ if (!process.env['VERCEL']) {
 
   function gracefulShutdown(signal: string): void {
     logger.info({ signal }, 'Received shutdown signal — closing server gracefully');
+    stopAiRetention();
 
     server.close(async (err) => {
       if (err) {

@@ -45,11 +45,297 @@ async function resetDatabase(): Promise<void> {
   `);
 }
 
+/** Deterministic test tenant & user IDs (synthetic, no real PII). */
+const TEST_IDS = {
+  schGreenfield: '10000000-0000-4000-8000-000000000001',
+  schHighcrest: '20000000-0000-4000-8000-000000000001',
+  schEmpty: '30000000-0000-4000-8000-000000000001',
+  gfAdmin: '10000000-0000-4000-8000-000000000010',
+  gfTeacher1User: '10000000-0000-4000-8000-000000000011',
+  gfTeacher2User: '10000000-0000-4000-8000-000000000012',
+  gfStudent1User: '10000000-0000-4000-8000-000000000021',
+  gfStudent2User: '10000000-0000-4000-8000-000000000022',
+  gfTeacher1Profile: '10000000-0000-4000-8000-000000000111',
+  gfTeacher2Profile: '10000000-0000-4000-8000-000000000112',
+  gfStudent1Profile: '10000000-0000-4000-8000-000000000121',
+  gfStudent2Profile: '10000000-0000-4000-8000-000000000122',
+  gfYear: '10000000-0000-4000-8000-000000000201',
+  gfClass7: '10000000-0000-4000-8000-000000000211',
+  gfClass8: '10000000-0000-4000-8000-000000000212',
+  gfSection7A: '10000000-0000-4000-8000-000000000221',
+  gfSection8A: '10000000-0000-4000-8000-000000000222',
+  gfSubjMath: '10000000-0000-4000-8000-000000000231',
+  gfSubjSci: '10000000-0000-4000-8000-000000000232',
+  hcAdmin: '20000000-0000-4000-8000-000000000010',
+  hcTeacher1User: '20000000-0000-4000-8000-000000000011',
+  hcStudent1User: '20000000-0000-4000-8000-000000000021',
+  hcTeacher1Profile: '20000000-0000-4000-8000-000000000111',
+  hcStudent1Profile: '20000000-0000-4000-8000-000000000121',
+  hcYear: '20000000-0000-4000-8000-000000000201',
+  hcClass9: '20000000-0000-4000-8000-000000000211',
+  hcSection9A: '20000000-0000-4000-8000-000000000221',
+  hcSubjEng: '20000000-0000-4000-8000-000000000231',
+  ehAdmin: '30000000-0000-4000-8000-000000000010',
+} as const;
+
+async function seedTestData(): Promise<void> {
+  // Schools
+  await prisma.school.create({
+    data: {
+      id: TEST_IDS.schGreenfield,
+      name: 'Greenfield Primary School',
+      code: 'SCH-GREENFIELD',
+      subdomain: 'greenfield',
+      contactEmail: 'admin@greenfield.example.invalid',
+      status: 'ACTIVE',
+    },
+  });
+  await prisma.school.create({
+    data: {
+      id: TEST_IDS.schHighcrest,
+      name: 'Highcrest Secondary School',
+      code: 'SCH-HIGHCREST',
+      subdomain: 'highcrest',
+      contactEmail: 'admin@highcrest.example.invalid',
+      status: 'ACTIVE',
+    },
+  });
+  await prisma.school.create({
+    data: {
+      id: TEST_IDS.schEmpty,
+      name: 'Empty Horizon Academy',
+      code: 'SCH-EMPTY',
+      subdomain: 'empty-horizon',
+      contactEmail: 'admin@emptyhorizon.example.invalid',
+      status: 'ACTIVE',
+    },
+  });
+
+  // Greenfield users
+  for (const [id, email, role] of [
+    [TEST_IDS.gfAdmin, 'admin@greenfield.example.invalid', 'SCHOOL_ADMIN'],
+    [TEST_IDS.gfTeacher1User, 'teacher1@greenfield.example.invalid', 'TEACHER'],
+    [TEST_IDS.gfTeacher2User, 'teacher2@greenfield.example.invalid', 'TEACHER'],
+    [TEST_IDS.gfStudent1User, 'student1@greenfield.example.invalid', 'STUDENT'],
+    [TEST_IDS.gfStudent2User, 'student2@greenfield.example.invalid', 'STUDENT'],
+  ] as const) {
+    await prisma.user.create({
+      data: { id, schoolId: TEST_IDS.schGreenfield, email, passwordHash: 'dev-hash', role },
+    });
+  }
+
+  // Highcrest users
+  for (const [id, email, role] of [
+    [TEST_IDS.hcAdmin, 'admin@highcrest.example.invalid', 'SCHOOL_ADMIN'],
+    [TEST_IDS.hcTeacher1User, 'teacher1@highcrest.example.invalid', 'TEACHER'],
+    [TEST_IDS.hcStudent1User, 'student1@highcrest.example.invalid', 'STUDENT'],
+  ] as const) {
+    await prisma.user.create({
+      data: { id, schoolId: TEST_IDS.schHighcrest, email, passwordHash: 'dev-hash', role },
+    });
+  }
+
+  // Empty Horizon admin
+  await prisma.user.create({
+    data: {
+      id: TEST_IDS.ehAdmin,
+      schoolId: TEST_IDS.schEmpty,
+      email: 'admin@emptyhorizon.example.invalid',
+      passwordHash: 'dev-hash',
+      role: 'SCHOOL_ADMIN',
+    },
+  });
+
+  // Profiles
+  await prisma.teacherProfile.create({
+    data: {
+      id: TEST_IDS.gfTeacher1Profile,
+      schoolId: TEST_IDS.schGreenfield,
+      userId: TEST_IDS.gfTeacher1User,
+      employeeId: 'GF-TCH-001',
+      firstName: 'Ananya',
+      lastName: 'Verma',
+      specialization: 'Mathematics',
+    },
+  });
+  await prisma.teacherProfile.create({
+    data: {
+      id: TEST_IDS.gfTeacher2Profile,
+      schoolId: TEST_IDS.schGreenfield,
+      userId: TEST_IDS.gfTeacher2User,
+      employeeId: 'GF-TCH-002',
+      firstName: 'Rohan',
+      lastName: 'Kulkarni',
+      specialization: 'General Science',
+    },
+  });
+  await prisma.studentProfile.create({
+    data: {
+      id: TEST_IDS.gfStudent1Profile,
+      schoolId: TEST_IDS.schGreenfield,
+      userId: TEST_IDS.gfStudent1User,
+      studentIdNumber: 'GF-STU-2026-001',
+      firstName: 'Aarav',
+      lastName: 'Synthetic',
+      dateOfBirth: new Date('2013-04-15'),
+      status: 'ACTIVE',
+      admissionDate: new Date('2026-06-01'),
+    },
+  });
+  await prisma.studentProfile.create({
+    data: {
+      id: TEST_IDS.gfStudent2Profile,
+      schoolId: TEST_IDS.schGreenfield,
+      userId: TEST_IDS.gfStudent2User,
+      studentIdNumber: 'GF-STU-2026-002',
+      firstName: 'Diya',
+      lastName: 'Synthetic',
+      dateOfBirth: new Date('2013-08-22'),
+      status: 'ACTIVE',
+      admissionDate: new Date('2026-06-01'),
+    },
+  });
+  await prisma.teacherProfile.create({
+    data: {
+      id: TEST_IDS.hcTeacher1Profile,
+      schoolId: TEST_IDS.schHighcrest,
+      userId: TEST_IDS.hcTeacher1User,
+      employeeId: 'HC-TCH-001',
+      firstName: 'Meera',
+      lastName: 'Nair',
+      specialization: 'English Literature',
+    },
+  });
+  await prisma.studentProfile.create({
+    data: {
+      id: TEST_IDS.hcStudent1Profile,
+      schoolId: TEST_IDS.schHighcrest,
+      userId: TEST_IDS.hcStudent1User,
+      studentIdNumber: 'HC-STU-2026-001',
+      firstName: 'Kabir',
+      lastName: 'Synthetic',
+      status: 'ACTIVE',
+      admissionDate: new Date('2026-06-01'),
+    },
+  });
+
+  // Academic hierarchy (Greenfield)
+  await prisma.academicYear.create({
+    data: {
+      id: TEST_IDS.gfYear,
+      schoolId: TEST_IDS.schGreenfield,
+      name: '2026-2027',
+      startDate: new Date('2026-06-01'),
+      endDate: new Date('2027-04-30'),
+      status: 'ACTIVE',
+    },
+  });
+  await prisma.class.create({
+    data: {
+      id: TEST_IDS.gfClass7,
+      schoolId: TEST_IDS.schGreenfield,
+      name: 'Grade 7',
+      stage: 'Middle School',
+      sortOrder: 7,
+    },
+  });
+  await prisma.class.create({
+    data: {
+      id: TEST_IDS.gfClass8,
+      schoolId: TEST_IDS.schGreenfield,
+      name: 'Grade 8',
+      stage: 'Middle School',
+      sortOrder: 8,
+    },
+  });
+  await prisma.section.create({
+    data: {
+      id: TEST_IDS.gfSection7A,
+      schoolId: TEST_IDS.schGreenfield,
+      classId: TEST_IDS.gfClass7,
+      academicYearId: TEST_IDS.gfYear,
+      name: '7-A',
+      capacity: 35,
+      roomNumber: 'Room 101',
+    },
+  });
+  await prisma.section.create({
+    data: {
+      id: TEST_IDS.gfSection8A,
+      schoolId: TEST_IDS.schGreenfield,
+      classId: TEST_IDS.gfClass8,
+      academicYearId: TEST_IDS.gfYear,
+      name: '8-A',
+      capacity: 35,
+      roomNumber: 'Room 201',
+    },
+  });
+  await prisma.subject.create({
+    data: {
+      id: TEST_IDS.gfSubjMath,
+      schoolId: TEST_IDS.schGreenfield,
+      name: 'Mathematics',
+      code: 'MATH-101',
+      description: 'Foundational Algebra and Geometry',
+      credits: 4.0,
+    },
+  });
+  await prisma.subject.create({
+    data: {
+      id: TEST_IDS.gfSubjSci,
+      schoolId: TEST_IDS.schGreenfield,
+      name: 'General Science',
+      code: 'SCI-101',
+      description: 'Integrated Physics, Chemistry, and Biology',
+      credits: 4.0,
+    },
+  });
+
+  // Academic hierarchy (Highcrest)
+  await prisma.academicYear.create({
+    data: {
+      id: TEST_IDS.hcYear,
+      schoolId: TEST_IDS.schHighcrest,
+      name: '2026-2027',
+      startDate: new Date('2026-06-01'),
+      endDate: new Date('2027-04-30'),
+      status: 'ACTIVE',
+    },
+  });
+  await prisma.class.create({
+    data: {
+      id: TEST_IDS.hcClass9,
+      schoolId: TEST_IDS.schHighcrest,
+      name: 'Grade 9',
+      stage: 'Secondary',
+      sortOrder: 9,
+    },
+  });
+  await prisma.section.create({
+    data: {
+      id: TEST_IDS.hcSection9A,
+      schoolId: TEST_IDS.schHighcrest,
+      classId: TEST_IDS.hcClass9,
+      academicYearId: TEST_IDS.hcYear,
+      name: '9-A',
+      capacity: 30,
+    },
+  });
+  await prisma.subject.create({
+    data: {
+      id: TEST_IDS.hcSubjEng,
+      schoolId: TEST_IDS.schHighcrest,
+      name: 'English Literature',
+      code: 'ENG-101',
+    },
+  });
+}
+
 describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
   beforeAll(async () => {
     await prisma.$connect();
     await resetDatabase();
-    await seedDatabase(prisma);
+    await seedTestData();
   });
 
   afterAll(async () => {
@@ -75,7 +361,7 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     await expect(
       prisma.school.create({
         data: {
-          id: '10000000-0000-4000-8000-000000000001',
+          id: TEST_IDS.schGreenfield,
           name: 'Duplicate PK School',
           code: 'SCH-DUP-PK',
           subdomain: 'dup-pk',
@@ -104,8 +390,8 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     await expect(
       prisma.studentProfile.create({
         data: {
-          schoolId: '10000000-0000-4000-8000-000000000001',
-          userId: '10000000-0000-4000-8000-000000000010',
+          schoolId: TEST_IDS.schGreenfield,
+          userId: TEST_IDS.gfAdmin,
           studentIdNumber: 'GF-STU-2026-001',
           firstName: 'Dup',
           lastName: 'Student',
@@ -118,7 +404,7 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     await expect(
       prisma.academicYear.create({
         data: {
-          schoolId: '10000000-0000-4000-8000-000000000001',
+          schoolId: TEST_IDS.schGreenfield,
           name: '2027-2028',
           startDate: new Date('2027-06-01'),
           endDate: new Date('2028-04-30'),
@@ -133,7 +419,7 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     await expect(
       prisma.academicYear.create({
         data: {
-          schoolId: '10000000-0000-4000-8000-000000000001',
+          schoolId: TEST_IDS.schGreenfield,
           name: 'Invalid-Year',
           startDate: new Date('2027-06-01'),
           endDate: new Date('2027-05-01'),
@@ -158,7 +444,7 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     await expect(
       prisma.user.create({
         data: {
-          schoolId: '10000000-0000-4000-8000-000000000001',
+          schoolId: TEST_IDS.schGreenfield,
           email: 'scoped-super@example.invalid',
           passwordHash: 'SYNTHETIC_DEV_HASH_NOT_FOR_PRODUCTION_USE',
           role: 'SUPER_ADMIN',
@@ -170,8 +456,8 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     await expect(
       prisma.supportFlag.create({
         data: {
-          schoolId: '10000000-0000-4000-8000-000000000001',
-          studentId: '10000000-0000-4000-8000-000000000121',
+          schoolId: TEST_IDS.schGreenfield,
+          studentId: TEST_IDS.gfStudent1Profile,
           flagType: 'ATTENDANCE_RISK',
           severity: 'LOW',
           rationale: 'Test rationale',
@@ -185,8 +471,8 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     await expect(
       prisma.feedback.create({
         data: {
-          schoolId: '10000000-0000-4000-8000-000000000001',
-          authorId: '10000000-0000-4000-8000-000000000011',
+          schoolId: TEST_IDS.schGreenfield,
+          authorId: TEST_IDS.gfTeacher1User,
           comment: 'Orphan feedback',
         },
       }),
@@ -197,23 +483,23 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     // RESTRICT: cannot delete AcademicYear that has Sections
     await expect(
       prisma.academicYear.delete({
-        where: { id: '10000000-0000-4000-8000-000000000201' },
+        where: { id: TEST_IDS.gfYear },
       }),
     ).rejects.toThrow();
 
     // CASCADE: deleting a draft SupportPlan cascades to its SupportPlanActions
     const draftPlan = await prisma.supportPlan.create({
       data: {
-        schoolId: '10000000-0000-4000-8000-000000000001',
-        studentId: '10000000-0000-4000-8000-000000000122',
-        leadTeacherId: '10000000-0000-4000-8000-000000000011',
+        schoolId: TEST_IDS.schGreenfield,
+        studentId: TEST_IDS.gfStudent2Profile,
+        leadTeacherId: TEST_IDS.gfTeacher1User,
         problemSummary: 'Draft problem',
         targetGoal: 'Draft goal',
         reviewDate: new Date('2026-11-30'),
         status: 'DRAFT',
         actionItems: {
           create: {
-            assigneeId: '10000000-0000-4000-8000-000000000011',
+            assigneeId: TEST_IDS.gfTeacher1User,
             description: 'Draft action',
             dueDate: new Date('2026-11-20'),
           },
@@ -233,10 +519,10 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     await expect(
       prisma.enrollment.create({
         data: {
-          schoolId: '10000000-0000-4000-8000-000000000001',
-          studentId: '20000000-0000-4000-8000-000000000121', // Highcrest student!
-          sectionId: '10000000-0000-4000-8000-000000000222', // Greenfield section!
-          academicYearId: '10000000-0000-4000-8000-000000000201',
+          schoolId: TEST_IDS.schGreenfield,
+          studentId: TEST_IDS.hcStudent1Profile,
+          sectionId: TEST_IDS.gfSection8A,
+          academicYearId: TEST_IDS.gfYear,
         },
       }),
     ).rejects.toThrow();
@@ -245,10 +531,10 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     await expect(
       prisma.attendanceRecord.create({
         data: {
-          schoolId: '20000000-0000-4000-8000-000000000001',
-          sectionId: '20000000-0000-4000-8000-000000000221',
-          studentId: '10000000-0000-4000-8000-000000000121', // Greenfield student!
-          recordedById: '20000000-0000-4000-8000-000000000011',
+          schoolId: TEST_IDS.schHighcrest,
+          sectionId: TEST_IDS.hcSection9A,
+          studentId: TEST_IDS.gfStudent1Profile,
+          recordedById: TEST_IDS.hcTeacher1User,
           attendanceDate: new Date('2026-10-15'),
           status: 'PRESENT',
         },
@@ -259,9 +545,9 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
     await expect(
       prisma.supportPlan.create({
         data: {
-          schoolId: '10000000-0000-4000-8000-000000000001',
-          studentId: '20000000-0000-4000-8000-000000000121', // Highcrest student!
-          leadTeacherId: '10000000-0000-4000-8000-000000000011',
+          schoolId: TEST_IDS.schGreenfield,
+          studentId: TEST_IDS.hcStudent1Profile,
+          leadTeacherId: TEST_IDS.gfTeacher1User,
           problemSummary: 'Cross-tenant attempt',
           targetGoal: 'Should fail',
           reviewDate: new Date('2026-11-30'),
@@ -271,9 +557,9 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
   });
 
   it('10. enforces tenant-scoped reads, updates, deletes, and rejects invalid/missing tenant context', async () => {
-    const greenfieldId = '10000000-0000-4000-8000-000000000001';
-    const highcrestId = '20000000-0000-4000-8000-000000000001';
-    const highcrestStudentId = '20000000-0000-4000-8000-000000000121';
+    const greenfieldId = TEST_IDS.schGreenfield;
+    const highcrestId = TEST_IDS.schHighcrest;
+    const highcrestStudentId = TEST_IDS.hcStudent1Profile;
     const invalidSchoolId = '99999999-9999-4000-8000-999999999999';
 
     // Cross-tenant read scoped by schoolId returns null / isolated lists
@@ -284,7 +570,7 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
       where: { schoolId: highcrestId },
     });
     const emptyStudents = await prisma.studentProfile.findMany({
-      where: { schoolId: '30000000-0000-4000-8000-000000000001' },
+      where: { schoolId: TEST_IDS.schEmpty },
     });
     const crossRead = await prisma.studentProfile.findFirst({
       where: { id: highcrestStudentId, schoolId: greenfieldId },
@@ -311,12 +597,12 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
         where: {
           schoolId_studentId_academicYearId: {
             schoolId: greenfieldId,
-            studentId: '10000000-0000-4000-8000-000000000121',
-            academicYearId: '10000000-0000-4000-8000-000000000201',
+            studentId: TEST_IDS.gfStudent1Profile,
+            academicYearId: TEST_IDS.gfYear,
           },
         },
         data: {
-          sectionId: '20000000-0000-4000-8000-000000000221', // Highcrest section!
+          sectionId: TEST_IDS.hcSection9A,
         },
       }),
     ).rejects.toThrow();
@@ -353,7 +639,7 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
       prisma.$transaction(async (tx) => {
         await tx.subject.create({
           data: {
-            schoolId: '10000000-0000-4000-8000-000000000001',
+            schoolId: TEST_IDS.schGreenfield,
             name: 'Rollback Subject',
             code: 'RB-999',
           },
@@ -364,7 +650,7 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
 
     const rolledBack = await prisma.subject.findFirst({
       where: {
-        schoolId: '10000000-0000-4000-8000-000000000001',
+        schoolId: TEST_IDS.schGreenfield,
         code: 'RB-999',
       },
     });
@@ -372,20 +658,19 @@ describe('Phase 5 PostgreSQL & Prisma Integration Suite', () => {
   });
 
   it('12 & 13. verifies deterministic seed idempotency and indexed query behavior', async () => {
-    // Re-running seedDatabase must remain idempotent
+    // Re-running seedDatabase must remain idempotent — only the super admin should exist
     await seedDatabase(prisma);
 
-    const schools = await prisma.school.findMany({ orderBy: { code: 'asc' } });
-    expect(schools.map((s) => s.code)).toEqual(['SCH-EMPTY', 'SCH-GREENFIELD', 'SCH-HIGHCREST']);
-
-    const proposedFlags = await prisma.supportFlag.findMany({
-      where: {
-        schoolId: '10000000-0000-4000-8000-000000000001',
-        status: 'PROPOSED',
-      },
-      orderBy: { createdAt: 'desc' },
+    const superAdmins = await prisma.user.findMany({
+      where: { role: 'SUPER_ADMIN', schoolId: null },
     });
-    expect(proposedFlags).toHaveLength(1);
-    expect(proposedFlags[0]?.flagType).toBe('ACADEMIC_ENGAGEMENT_RISK');
+    expect(superAdmins).toHaveLength(1);
+    expect(superAdmins[0]?.email).toBe('viveksingaraddi@gmail.com');
+
+    const totalUsers = await prisma.user.count();
+    expect(totalUsers).toBe(1);
+
+    const schools = await prisma.school.findMany();
+    expect(schools).toHaveLength(0);
   });
 });

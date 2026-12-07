@@ -74,6 +74,19 @@ cp apps/web/.env.example apps/web/.env
 - **Health Endpoint**: `http://localhost:3001/health`
 - **Readiness Probe**: `http://localhost:3001/api/v1/ready`
 
+> **Vite start-up guard**: `pnpm --filter '@fsd-sdg4/web' dev` now runs
+> `scripts/wait-for-api.mjs` first, which polls `http://localhost:3001/health`
+> for up to 30 seconds. This prevents the dev proxy from flooding the terminal
+> with `ECONNREFUSED` / `http proxy error` stack traces while `tsx watch` is
+> still booting the API.
+>
+> - `pnpm dev` from the repo root starts both processes; the web server waits
+>   for the API automatically.
+> - If you start only the web app and the API never becomes reachable, the
+>   script exits with instructions instead of starting a broken proxy.
+> - Override with `API_WAIT_TIMEOUT_MS` (default `30000`), `API_HEALTH_URL`, or
+>   `ALLOW_MISSING_API=1` (start Vite anyway, for UI-only work).
+
 ### 4.2 Building
 
 ```bash

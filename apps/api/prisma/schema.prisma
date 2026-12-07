@@ -159,34 +159,37 @@ model School {
   updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt    DateTime?    @map("deleted_at") @db.Timestamptz(6)
 
-  users                 User[]
-  sessions              Session[]
-  academicYears         AcademicYear[]
-  classes               Class[]
-  sections              Section[]
-  subjects              Subject[]
-  courseOfferings       CourseOffering[]
-  courseTeachers        CourseTeacher[]
-  teacherProfiles       TeacherProfile[]
-  studentProfiles       StudentProfile[]
-  enrollments           Enrollment[]
-  guardianRelationships GuardianRelationship[]
-  attendanceRecords     AttendanceRecord[]
-  learningResources     LearningResource[]
-  assignments           Assignment[]
-  assignmentSubmissions AssignmentSubmission[]
-  assessments           Assessment[]
-  assessmentResults     AssessmentResult[]
-  feedbacks             Feedback[]
-  progressSnapshots     ProgressSnapshot[]
-  supportFlags          SupportFlag[]
-  supportPlans          SupportPlan[]
-  supportPlanActions    SupportPlanAction[]
-  supportReviews        SupportReview[]
-  auditLogs             AuditLog[]
-  invitations           UserInvitation[]
-  emailOutbox           EmailOutbox[]
-  bulkImportJobs        BulkImportJob[]
+  users                  User[]
+  sessions               Session[]
+  academicYears          AcademicYear[]
+  classes                Class[]
+  sections               Section[]
+  subjects               Subject[]
+  courseOfferings        CourseOffering[]
+  courseTeachers         CourseTeacher[]
+  teacherProfiles        TeacherProfile[]
+  studentProfiles        StudentProfile[]
+  enrollments            Enrollment[]
+  guardianRelationships  GuardianRelationship[]
+  attendanceRecords      AttendanceRecord[]
+  learningResources      LearningResource[]
+  assignments            Assignment[]
+  assignmentSubmissions  AssignmentSubmission[]
+  assessments            Assessment[]
+  assessmentResults      AssessmentResult[]
+  feedbacks              Feedback[]
+  progressSnapshots      ProgressSnapshot[]
+  supportFlags           SupportFlag[]
+  supportPlans           SupportPlan[]
+  supportPlanActions     SupportPlanAction[]
+  supportReviews         SupportReview[]
+  auditLogs              AuditLog[]
+  invitations            UserInvitation[]
+  emailOutbox            EmailOutbox[]
+  bulkImportJobs         BulkImportJob[]
+  institutionApplication InstitutionApplication?
+  aiConversations        AiConversation[]
+  aiActionProposals      AiActionProposal[]
 
   @@index([status])
   @@map("schools")
@@ -204,27 +207,31 @@ model User {
   updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(6)
 
-  school                    School?                @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  sessions                  Session[]
-  passwordResetTokens       PasswordResetToken[]
-  teacherProfile            TeacherProfile?
-  studentProfile            StudentProfile?
-  guardianLinks             GuardianRelationship[]
-  recordedAttendance        AttendanceRecord[]
-  createdResources          LearningResource[]
-  createdAssignments        Assignment[]
-  gradedSubmissions         AssignmentSubmission[]
-  createdAssessments        Assessment[]
-  recordedAssessmentResults AssessmentResult[]
-  authoredFeedbacks         Feedback[]
-  reviewedSupportFlags      SupportFlag[]
-  ledSupportPlans           SupportPlan[]
-  assignedSupportActions    SupportPlanAction[]
-  authoredSupportReviews    SupportReview[]
-  auditLogs                 AuditLog[]
-  invitations               UserInvitation[]       @relation("UserInvitations")
-  sentInvitations           UserInvitation[]       @relation("SentInvitations")
-  initiatedImportJobs       BulkImportJob[]
+  school                            School?                  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  sessions                          Session[]
+  passwordResetTokens               PasswordResetToken[]
+  teacherProfile                    TeacherProfile?
+  studentProfile                    StudentProfile?
+  guardianLinks                     GuardianRelationship[]
+  recordedAttendance                AttendanceRecord[]
+  createdResources                  LearningResource[]
+  createdAssignments                Assignment[]
+  gradedSubmissions                 AssignmentSubmission[]
+  createdAssessments                Assessment[]
+  recordedAssessmentResults         AssessmentResult[]
+  authoredFeedbacks                 Feedback[]
+  reviewedSupportFlags              SupportFlag[]
+  ledSupportPlans                   SupportPlan[]
+  assignedSupportActions            SupportPlanAction[]
+  authoredSupportReviews            SupportReview[]
+  auditLogs                         AuditLog[]
+  invitations                       UserInvitation[]         @relation("UserInvitations")
+  sentInvitations                   UserInvitation[]         @relation("SentInvitations")
+  initiatedImportJobs               BulkImportJob[]
+  reviewedInstitutionApplications   InstitutionApplication[] @relation("ReviewedInstitutionApplications")
+  registeredInstitutionApplications InstitutionApplication[] @relation("RegisteredInstitutionAdmin")
+  aiConversations                   AiConversation[]
+  aiActionProposals                 AiActionProposal[]
 
   @@unique([schoolId, id])
   @@index([schoolId, role, status])
@@ -282,9 +289,9 @@ model UserInvitation {
   createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school         School?        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  user           User           @relation("UserInvitations", fields: [userId], references: [id], onDelete: Cascade)
-  invitedBy      User?          @relation("SentInvitations", fields: [invitedByUserId], references: [id], onDelete: SetNull)
+  school         School?       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  user           User          @relation("UserInvitations", fields: [userId], references: [id], onDelete: Cascade)
+  invitedBy      User?         @relation("SentInvitations", fields: [invitedByUserId], references: [id], onDelete: SetNull)
   outboxMessages EmailOutbox[]
 
   @@index([schoolId, status])
@@ -557,18 +564,21 @@ model GuardianRelationship {
 // ============================================================================
 
 model AttendanceRecord {
-  id              String           @id @default(uuid()) @db.Uuid
-  schoolId        String           @map("school_id") @db.Uuid
-  sectionId       String           @map("section_id") @db.Uuid
-  studentId       String           @map("student_id") @db.Uuid
-  recordedById    String           @map("recorded_by_id") @db.Uuid
-  attendanceDate  DateTime         @map("attendance_date") @db.Date
-  status          AttendanceStatus
-  lateMinutes     Int?             @map("late_minutes")
-  remarks         String?          @db.VarChar(500)
-  amendmentReason String?          @map("amendment_reason") @db.VarChar(500)
-  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                    String           @id @default(uuid()) @db.Uuid
+  schoolId              String           @map("school_id") @db.Uuid
+  sectionId             String           @map("section_id") @db.Uuid
+  studentId             String           @map("student_id") @db.Uuid
+  recordedById          String           @map("recorded_by_id") @db.Uuid
+  attendanceDate        DateTime         @map("attendance_date") @db.Date
+  status                AttendanceStatus
+  lateMinutes           Int?             @map("late_minutes")
+  remarks               String?          @db.VarChar(500)
+  internalNotes         String?          @map("internal_notes") @db.VarChar(500)
+  parentNote            String?          @map("parent_note") @db.VarChar(500)
+  parentNoteSubmittedAt DateTime?        @map("parent_note_submitted_at") @db.Timestamptz(6)
+  amendmentReason       String?          @map("amendment_reason") @db.VarChar(500)
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school     School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   section    Section        @relation(fields: [schoolId, sectionId], references: [schoolId, id], onDelete: Restrict)
@@ -634,19 +644,21 @@ model Assignment {
 }
 
 model AssignmentSubmission {
-  id           String           @id @default(uuid()) @db.Uuid
-  schoolId     String           @map("school_id") @db.Uuid
-  assignmentId String           @map("assignment_id") @db.Uuid
-  studentId    String           @map("student_id") @db.Uuid
-  gradedById   String?          @map("graded_by_id") @db.Uuid
-  status       SubmissionStatus @default(SUBMITTED)
-  content      String?          @db.Text
-  fileKey      String?          @map("file_key") @db.VarChar(512)
-  score        Decimal?         @db.Decimal(6, 2)
-  submittedAt  DateTime         @default(now()) @map("submitted_at") @db.Timestamptz(6)
-  gradedAt     DateTime?        @map("graded_at") @db.Timestamptz(6)
-  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String           @id @default(uuid()) @db.Uuid
+  schoolId      String           @map("school_id") @db.Uuid
+  assignmentId  String           @map("assignment_id") @db.Uuid
+  studentId     String           @map("student_id") @db.Uuid
+  gradedById    String?          @map("graded_by_id") @db.Uuid
+  status        SubmissionStatus @default(SUBMITTED)
+  content       String?          @db.Text
+  fileKey       String?          @map("file_key") @db.VarChar(512)
+  score         Decimal?         @db.Decimal(6, 2)
+  isPublished   Boolean          @default(true) @map("is_published")
+  internalNotes String?          @map("internal_notes") @db.VarChar(500)
+  submittedAt   DateTime         @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  gradedAt      DateTime?        @map("graded_at") @db.Timestamptz(6)
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school     School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   assignment Assignment     @relation(fields: [schoolId, assignmentId], references: [schoolId, id], onDelete: Restrict)
@@ -662,16 +674,19 @@ model AssignmentSubmission {
 }
 
 model Assessment {
-  id               String   @id @default(uuid()) @db.Uuid
-  schoolId         String   @map("school_id") @db.Uuid
-  courseOfferingId String   @map("course_offering_id") @db.Uuid
-  createdById      String   @map("created_by_id") @db.Uuid
-  title            String   @db.VarChar(200)
-  assessmentDate   DateTime @map("assessment_date") @db.Date
-  weightPercentage Decimal  @map("weight_percentage") @db.Decimal(5, 2)
-  maxMarks         Decimal  @map("max_marks") @db.Decimal(6, 2)
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id               String        @id @default(uuid()) @db.Uuid
+  schoolId         String        @map("school_id") @db.Uuid
+  courseOfferingId String        @map("course_offering_id") @db.Uuid
+  createdById      String        @map("created_by_id") @db.Uuid
+  title            String        @db.VarChar(200)
+  term             String        @default("Term 1") @db.VarChar(64)
+  assessmentDate   DateTime      @map("assessment_date") @db.Date
+  weightPercentage Decimal       @map("weight_percentage") @db.Decimal(5, 2)
+  maxMarks         Decimal       @map("max_marks") @db.Decimal(6, 2)
+  status           PublishStatus @default(DRAFT)
+  publishedAt      DateTime?     @map("published_at") @db.Timestamptz(6)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school         School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   courseOffering CourseOffering     @relation(fields: [schoolId, courseOfferingId], references: [schoolId, id], onDelete: Restrict)
@@ -680,21 +695,24 @@ model Assessment {
 
   @@unique([schoolId, id])
   @@index([schoolId, courseOfferingId, assessmentDate])
+  @@index([schoolId, courseOfferingId, status])
   @@index([schoolId, createdById])
   @@map("assessments")
 }
 
 model AssessmentResult {
-  id           String   @id @default(uuid()) @db.Uuid
-  schoolId     String   @map("school_id") @db.Uuid
-  assessmentId String   @map("assessment_id") @db.Uuid
-  studentId    String   @map("student_id") @db.Uuid
-  recordedById String   @map("recorded_by_id") @db.Uuid
-  score        Decimal  @db.Decimal(6, 2)
-  gradeLetter  String?  @map("grade_letter") @db.VarChar(8)
-  notes        String?  @db.VarChar(500)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String   @id @default(uuid()) @db.Uuid
+  schoolId      String   @map("school_id") @db.Uuid
+  assessmentId  String   @map("assessment_id") @db.Uuid
+  studentId     String   @map("student_id") @db.Uuid
+  recordedById  String   @map("recorded_by_id") @db.Uuid
+  score         Decimal  @db.Decimal(6, 2)
+  gradeLetter   String?  @map("grade_letter") @db.VarChar(8)
+  notes         String?  @db.VarChar(500)
+  parentRemarks String?  @map("parent_remarks") @db.VarChar(500)
+  isPublished   Boolean  @default(false) @map("is_published")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school     School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   assessment Assessment     @relation(fields: [schoolId, assessmentId], references: [schoolId, id], onDelete: Restrict)
@@ -716,6 +734,7 @@ model Feedback {
   assessmentResultId String?  @map("assessment_result_id") @db.Uuid
   authorId           String   @map("author_id") @db.Uuid
   comment            String   @db.Text
+  isParentVisible    Boolean  @default(true) @map("is_parent_visible")
   createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -890,6 +909,145 @@ enum BulkImportStatus {
   FAILED
 }
 
+// ============================================================================
+// 9. INSTITUTION SELF-REGISTRATION & ONBOARDING
+// ============================================================================
+
+enum InstitutionType {
+  K12_SCHOOL
+  HIGHER_EDUCATION
+  VOCATIONAL_TRAINING
+  EARLY_CHILDHOOD
+  OTHER
+}
+
+enum InstitutionApplicationStatus {
+  DRAFT
+  EMAIL_VERIFICATION_PENDING
+  SUBMITTED
+  UNDER_REVIEW
+  ADDITIONAL_INFORMATION_REQUIRED
+  APPROVED
+  REJECTED
+}
+
+enum InstitutionDocumentType {
+  REGISTRATION_CERTIFICATE
+  ACCREDITATION_CERTIFICATE
+  GOVERNMENT_ID
+  TAX_CLEARANCE
+  OTHER
+}
+
+enum InstitutionDocumentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum InstitutionEmailTokenPurpose {
+  EMAIL_VERIFICATION
+}
+
+model InstitutionApplication {
+  id        String                       @id @default(uuid()) @db.Uuid
+  reference String                       @unique @db.VarChar(32)
+  status    InstitutionApplicationStatus @default(DRAFT)
+
+  // 1. Institution profile
+  institutionName        String           @map("institution_name") @db.VarChar(200)
+  institutionType        InstitutionType?
+  affiliationBoard       String?          @map("affiliation_board") @db.VarChar(200)
+  establishedYear        Int?             @map("established_year")
+  websiteUrl             String?          @map("website_url") @db.VarChar(255)
+  institutionDescription String?          @map("institution_description") @db.Text
+
+  // 2. Location & contact
+  addressLine1 String? @map("address_line1") @db.VarChar(200)
+  addressLine2 String? @map("address_line2") @db.VarChar(200)
+  city         String? @db.VarChar(100)
+  stateRegion  String? @map("state_region") @db.VarChar(100)
+  postalCode   String? @map("postal_code") @db.VarChar(20)
+  country      String? @db.VarChar(100)
+  contactPhone String? @map("contact_phone") @db.VarChar(32)
+  contactEmail String? @map("contact_email") @db.VarChar(255)
+
+  // 3. Administrator
+  adminFirstName   String? @map("admin_first_name") @db.VarChar(100)
+  adminLastName    String? @map("admin_last_name") @db.VarChar(100)
+  adminEmail       String? @map("admin_email") @db.VarChar(255)
+  adminPhone       String? @map("admin_phone") @db.VarChar(32)
+  adminDesignation String? @map("admin_designation") @db.VarChar(120)
+
+  // Private draft access + lifecycle
+  draftTokenHash      String    @unique @map("draft_token_hash") @db.VarChar(255)
+  draftTokenExpiresAt DateTime  @map("draft_token_expires_at") @db.Timestamptz(6)
+  lastAutosavedAt     DateTime? @map("last_autosaved_at") @db.Timestamptz(6)
+
+  // Verification & review
+  emailVerifiedAt         DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  verificationEmailSentAt DateTime? @map("verification_email_sent_at") @db.Timestamptz(6)
+  submittedAt             DateTime? @map("submitted_at") @db.Timestamptz(6)
+  underReviewAt           DateTime? @map("under_review_at") @db.Timestamptz(6)
+  decisionAt              DateTime? @map("decision_at") @db.Timestamptz(6)
+  reviewMessage           String?   @map("review_message") @db.Text
+  internalNotes           String?   @map("internal_notes") @db.Text
+  reviewedByUserId        String?   @map("reviewed_by_user_id") @db.Uuid
+
+  // Provisioned artifacts (tenant is created only after approval)
+  schoolId    String? @unique @map("school_id") @db.Uuid
+  adminUserId String? @map("admin_user_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  reviewedBy User?   @relation("ReviewedInstitutionApplications", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  school     School? @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  adminUser  User?   @relation("RegisteredInstitutionAdmin", fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  documents   InstitutionApplicationDocument[]
+  emailTokens InstitutionApplicationEmailToken[]
+
+  @@index([status, submittedAt(sort: Desc)])
+  @@index([adminEmail])
+  @@index([institutionName])
+  @@map("institution_applications")
+}
+
+model InstitutionApplicationDocument {
+  id             String                    @id @default(uuid()) @db.Uuid
+  applicationId  String                    @map("application_id") @db.Uuid
+  type           InstitutionDocumentType
+  status         InstitutionDocumentStatus @default(PENDING)
+  fileName       String                    @map("file_name") @db.VarChar(255)
+  storageKey     String                    @unique @map("storage_key") @db.VarChar(255)
+  mimeType       String                    @map("mime_type") @db.VarChar(120)
+  sizeBytes      Int                       @map("size_bytes")
+  checksumSha256 String                    @map("checksum_sha256") @db.VarChar(64)
+  uploadedAt     DateTime                  @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+  reviewedAt     DateTime?                 @map("reviewed_at") @db.Timestamptz(6)
+
+  application InstitutionApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, type])
+  @@map("institution_application_documents")
+}
+
+model InstitutionApplicationEmailToken {
+  id            String                       @id @default(uuid()) @db.Uuid
+  applicationId String                       @map("application_id") @db.Uuid
+  tokenHash     String                       @unique @map("token_hash") @db.VarChar(255)
+  purpose       InstitutionEmailTokenPurpose @default(EMAIL_VERIFICATION)
+  expiresAt     DateTime                     @map("expires_at") @db.Timestamptz(6)
+  usedAt        DateTime?                    @map("used_at") @db.Timestamptz(6)
+  createdAt     DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  application InstitutionApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, purpose, expiresAt])
+  @@map("institution_application_email_tokens")
+}
+
 model BulkImportJob {
   id                 String             @id @default(uuid()) @db.Uuid
   schoolId           String             @map("school_id") @db.Uuid
@@ -920,9 +1078,102 @@ model BulkImportJob {
   school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   actor  User?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
+  @@unique([schoolId, idempotencyKey])
   @@index([schoolId, status])
   @@index([schoolId, category])
   @@index([schoolId, createdAt(sort: Desc)])
-  @@unique([schoolId, idempotencyKey])
   @@map("bulk_import_jobs")
+}
+
+// ============================================================================
+// 10. EDVARQ AI — CONVERSATIONS, MESSAGES & HUMAN-APPROVED ACTIONS
+// ============================================================================
+
+enum AiMessageRole {
+  USER
+  ASSISTANT
+}
+
+enum AiFeedbackRating {
+  UP
+  DOWN
+}
+
+enum AiActionStatus {
+  PENDING
+  EXECUTED
+  REJECTED
+  EXPIRED
+  FAILED
+}
+
+model AiConversation {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  schoolId      String?   @map("school_id") @db.Uuid
+  role          UserRole
+  title         String    @default("New conversation") @db.VarChar(200)
+  lastMessageAt DateTime  @default(now()) @map("last_message_at") @db.Timestamptz(6)
+  archivedAt    DateTime? @map("archived_at") @db.Timestamptz(6)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school   School?            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  messages AiMessage[]
+  actions  AiActionProposal[]
+
+  @@index([userId, deletedAt, lastMessageAt(sort: Desc)])
+  @@index([schoolId, lastMessageAt(sort: Desc)])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String            @id @default(uuid()) @db.Uuid
+  conversationId String            @map("conversation_id") @db.Uuid
+  role           AiMessageRole
+  content        String            @db.Text
+  blocks         Json?
+  toolTrace      Json?             @map("tool_trace")
+  usage          Json?
+  model          String?           @db.VarChar(120)
+  latencyMs      Int?              @map("latency_ms")
+  feedbackRating AiFeedbackRating? @map("feedback_rating")
+  feedbackNote   String?           @map("feedback_note") @db.VarChar(1000)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  conversation AiConversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  actions      AiActionProposal[]
+
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+model AiActionProposal {
+  id             String         @id @default(uuid()) @db.Uuid
+  conversationId String         @map("conversation_id") @db.Uuid
+  messageId      String?        @map("message_id") @db.Uuid
+  userId         String         @map("user_id") @db.Uuid
+  schoolId       String?        @map("school_id") @db.Uuid
+  toolName       String         @map("tool_name") @db.VarChar(120)
+  arguments      Json
+  preview        Json
+  status         AiActionStatus @default(PENDING)
+  expiresAt      DateTime       @map("expires_at") @db.Timestamptz(6)
+  executedAt     DateTime?      @map("executed_at") @db.Timestamptz(6)
+  result         Json?
+  error          String?        @db.Text
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  message      AiMessage?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school       School?        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, status])
+  @@index([userId, status, expiresAt])
+  @@index([schoolId, createdAt(sort: Desc)])
+  @@map("ai_action_proposals")
 }

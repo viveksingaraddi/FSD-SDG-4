@@ -10,6 +10,7 @@ import type {
   ResetPasswordBody,
   SessionIdParams,
   VerifyInvitationQuery,
+  VerifyResetOtpBody,
 } from './auth.schemas.js';
 import * as authService from './auth.service.js';
 import { acceptInvitation, verifyInvitation } from '../invitations/invitation.service.js';
@@ -91,6 +92,25 @@ export async function forgotPasswordController(
   }
 }
 
+export async function verifyResetOtpController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const body = req.validated?.body as VerifyResetOtpBody;
+    const result = await authService.verifyPasswordResetOtp({
+      email: body.email,
+      otp: body.otp,
+      ipAddress: req.ip ?? null,
+    });
+
+    sendSuccess(res, result, 200);
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function resetPasswordController(
   req: Request,
   res: Response,
@@ -98,11 +118,20 @@ export async function resetPasswordController(
 ): Promise<void> {
   try {
     const body = req.validated?.body as ResetPasswordBody;
-    await authService.resetPassword({
-      token: body.token,
-      newPassword: body.newPassword,
-      ipAddress: req.ip ?? null,
-    });
+    if ('otp' in body) {
+      await authService.resetPassword({
+        email: body.email,
+        otp: body.otp,
+        newPassword: body.newPassword,
+        ipAddress: req.ip ?? null,
+      });
+    } else {
+      await authService.resetPassword({
+        token: body.token,
+        newPassword: body.newPassword,
+        ipAddress: req.ip ?? null,
+      });
+    }
 
     res.clearCookie(SESSION_COOKIE_NAME, buildSessionCookieOptions());
     sendSuccess(res, { reset: true }, 200);

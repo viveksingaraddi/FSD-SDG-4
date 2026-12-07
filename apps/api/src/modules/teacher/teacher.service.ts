@@ -2,7 +2,9 @@ import type { AttendanceStatus } from '@prisma/client';
 import type {
   TeacherActivityDto,
   TeacherAssessmentDto,
+  TeacherAssessmentResultsRosterDto,
   TeacherAssignmentDto,
+  TeacherAssignmentSubmissionsRosterDto,
   TeacherAttendanceOverviewDto,
   TeacherAttendanceRosterDto,
   TeacherClassSectionDto,
@@ -19,15 +21,34 @@ import type {
 import type {
   CreateTeacherAssessmentInput,
   CreateTeacherAssignmentInput,
+  GradeAssignmentSubmissionInput,
+  PublishAssessmentInput,
+  SubmitAssessmentResultsInput,
   SubmitAttendanceRosterInput,
 } from '@fsd-sdg4/validation';
 import { prisma } from '../../shared/database/index.js';
-import { ForbiddenError, NotFoundError } from '../../shared/errors/appError.js';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../../shared/errors/appError.js';
 import { recordAuditEvent } from '../audit/audit.service.js';
 import {
   assertTeacherAssignedToCourse,
   assertTeacherAssignedToSection,
 } from '../identity/tenantAuthorization.js';
+
+function parseIsoDateToUtcMidnight(dateStr?: string): Date {
+  const isoDay = dateStr ? dateStr.slice(0, 10) : new Date().toISOString().slice(0, 10);
+  return new Date(`${isoDay}T00:00:00.000Z`);
+}
+
+function computeGradeLetter(score: number, maxMarks: number): string {
+  if (maxMarks <= 0) return 'N/A';
+  const pct = (score / maxMarks) * 100;
+  if (pct >= 90) return 'A+';
+  if (pct >= 80) return 'A';
+  if (pct >= 70) return 'B';
+  if (pct >= 60) return 'C';
+  if (pct >= 50) return 'D';
+  return 'F';
+}
 
 export async function getTeacherProfileByUserId(userId: string, schoolId: string) {
   const teacher = await prisma.teacherProfile.findFirst({
@@ -122,8 +143,7 @@ export async function getTeacherDashboard(
   const totalStudentsCount = allStudentIdsSet.size;
 
   // 2. Attendance stats for today
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = parseIsoDateToUtcMidnight();
 
   const sectionIds = Array.from(sectionMap.keys());
   const todayRecords =
@@ -545,8 +565,7 @@ export async function getAttendanceRoster(
     throw new NotFoundError('Section not found.');
   }
 
-  const targetDate = dateStr ? new Date(dateStr) : new Date();
-  targetDate.setHours(0, 0, 0, 0);
+  const targetDate = parseIsoDateToUtcMidnight(dateStr);
 
   const existingRecords = await prisma.attendanceRecord.findMany({
     where: {
@@ -558,13 +577,23 @@ export async function getAttendanceRoster(
 
   const recordMap = new Map<
     string,
-    { status: AttendanceStatus; lateMinutes: number | null; remarks: string | null }
+    {
+      status: AttendanceStatus;
+      lateMinutes: number | null;
+      remarks: string | null;
+      internalNotes: string | null;
+      parentNote: string | null;
+      parentNoteSubmittedAt: string | null;
+    }
   >();
   for (const r of existingRecords) {
     recordMap.set(r.studentId, {
       status: r.status,
       lateMinutes: r.lateMinutes,
       remarks: r.remarks,
+      internalNotes: r.internalNotes,
+      parentNote: r.parentNote,
+      parentNoteSubmittedAt: r.parentNoteSubmittedAt ? r.parentNoteSubmittedAt.toISOString() : null,
     });
   }
 
@@ -579,6 +608,9 @@ export async function getAttendanceRoster(
       status: existing?.status ?? ('PRESENT' as const),
       lateMinutes: existing?.lateMinutes ?? null,
       remarks: existing?.remarks ?? null,
+      internalNotes: existing?.internalNotes ?? null,
+      parentNote: existing?.parentNote ?? null,
+      parentNoteSubmittedAt: existing?.parentNoteSubmittedAt ?? null,
     };
   });
 
@@ -601,8 +633,7 @@ export async function submitAttendanceRoster(
   await getTeacherProfileByUserId(userId, schoolId);
   await assertTeacherAssignedToSection(userId, schoolId, input.sectionId, ipAddress);
 
-  const targetDate = new Date(input.attendanceDate);
-  targetDate.setHours(0, 0, 0, 0);
+  const targetDate = parseIsoDateToUtcMidnight(input.attendanceDate);
 
   const operations = input.records.map((rec) =>
     prisma.attendanceRecord.upsert({
@@ -616,8 +647,9 @@ export async function submitAttendanceRoster(
       },
       update: {
         status: rec.status,
-        lateMinutes: rec.lateMinutes ?? null,
-        remarks: rec.remarks ?? null,
+        lateMinutes: rec.status === 'LATE' ? (rec.lateMinutes ?? null) : null,
+        ...(rec.remarks !== undefined ? { remarks: rec.remarks || null } : {}),
+        ...(rec.internalNotes !== undefined ? { internalNotes: rec.internalNotes || null } : {}),
         recordedById: actorId,
       },
       create: {
@@ -627,8 +659,9 @@ export async function submitAttendanceRoster(
         recordedById: actorId,
         attendanceDate: targetDate,
         status: rec.status,
-        lateMinutes: rec.lateMinutes ?? null,
-        remarks: rec.remarks ?? null,
+        lateMinutes: rec.status === 'LATE' ? (rec.lateMinutes ?? null) : null,
+        remarks: rec.remarks || null,
+        internalNotes: rec.internalNotes || null,
       },
     }),
   );
@@ -801,14 +834,18 @@ export async function getTeacherAssessments(
     id: asm.id,
     courseOfferingId: asm.courseOfferingId,
     title: asm.title,
+    term: asm.term,
     assessmentDate: asm.assessmentDate.toISOString().slice(0, 10),
     weightPercentage: Number(asm.weightPercentage),
     maxMarks: Number(asm.maxMarks),
+    status: asm.status,
+    publishedAt: asm.publishedAt ? asm.publishedAt.toISOString() : null,
     className: asm.courseOffering.section.class.name,
     sectionName: asm.courseOffering.section.name,
     subjectName: asm.courseOffering.subject.name,
     subjectCode: asm.courseOffering.subject.code,
     recordedResultsCount: asm.results.length,
+    publishedResultsCount: asm.results.filter((r) => r.isPublished).length,
     totalEnrolledCount: asm.courseOffering.section.enrollments.length,
   }));
 }
@@ -823,15 +860,21 @@ export async function createTeacherAssessment(
   await getTeacherProfileByUserId(userId, schoolId);
   await assertTeacherAssignedToCourse(userId, schoolId, input.courseOfferingId, ipAddress);
 
+  const status = input.status ?? 'DRAFT';
+  const publishedAt = status === 'PUBLISHED' ? new Date() : null;
+
   const created = await prisma.assessment.create({
     data: {
       schoolId,
       courseOfferingId: input.courseOfferingId,
       createdById: actorId,
       title: input.title,
-      assessmentDate: new Date(input.assessmentDate),
+      term: input.term ?? 'Term 1',
+      assessmentDate: parseIsoDateToUtcMidnight(input.assessmentDate),
       weightPercentage: input.weightPercentage,
       maxMarks: input.maxMarks,
+      status,
+      publishedAt,
     },
     include: {
       courseOffering: {
@@ -855,7 +898,7 @@ export async function createTeacherAssessment(
     action: 'TEACHER_ASSESSMENT_CREATED',
     entityType: 'Assessment',
     entityId: created.id,
-    delta: { title: created.title, courseOfferingId: created.courseOfferingId },
+    delta: { title: created.title, courseOfferingId: created.courseOfferingId, status },
     ipAddress,
   });
 
@@ -863,15 +906,493 @@ export async function createTeacherAssessment(
     id: created.id,
     courseOfferingId: created.courseOfferingId,
     title: created.title,
+    term: created.term,
     assessmentDate: created.assessmentDate.toISOString().slice(0, 10),
     weightPercentage: Number(created.weightPercentage),
     maxMarks: Number(created.maxMarks),
+    status: created.status,
+    publishedAt: created.publishedAt ? created.publishedAt.toISOString() : null,
     className: created.courseOffering.section.class.name,
     sectionName: created.courseOffering.section.name,
     subjectName: created.courseOffering.subject.name,
     subjectCode: created.courseOffering.subject.code,
     recordedResultsCount: 0,
+    publishedResultsCount: 0,
     totalEnrolledCount: created.courseOffering.section.enrollments.length,
+  };
+}
+
+export async function getAssessmentResultsRoster(
+  userId: string,
+  schoolId: string,
+  assessmentId: string,
+  ipAddress?: string | null,
+): Promise<TeacherAssessmentResultsRosterDto> {
+  await getTeacherProfileByUserId(userId, schoolId);
+
+  const assessment = await prisma.assessment.findFirst({
+    where: { id: assessmentId, schoolId },
+    include: {
+      courseOffering: {
+        include: {
+          subject: true,
+          section: {
+            include: {
+              class: true,
+              enrollments: {
+                where: { schoolId, status: 'ACTIVE' },
+                include: { student: true },
+                orderBy: [{ student: { lastName: 'asc' } }, { student: { firstName: 'asc' } }],
+              },
+            },
+          },
+        },
+      },
+      results: {
+        where: { schoolId },
+        include: {
+          feedbacks: {
+            where: { schoolId },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+          },
+        },
+      },
+    },
+  });
+
+  if (!assessment) {
+    throw new NotFoundError('Assessment not found.');
+  }
+
+  await assertTeacherAssignedToCourse(userId, schoolId, assessment.courseOfferingId, ipAddress);
+
+  const resultMap = new Map(assessment.results.map((r) => [r.studentId, r]));
+
+  return {
+    assessment: {
+      id: assessment.id,
+      courseOfferingId: assessment.courseOfferingId,
+      title: assessment.title,
+      term: assessment.term,
+      assessmentDate: assessment.assessmentDate.toISOString().slice(0, 10),
+      weightPercentage: Number(assessment.weightPercentage),
+      maxMarks: Number(assessment.maxMarks),
+      status: assessment.status,
+      publishedAt: assessment.publishedAt ? assessment.publishedAt.toISOString() : null,
+      className: assessment.courseOffering.section.class.name,
+      sectionName: assessment.courseOffering.section.name,
+      subjectName: assessment.courseOffering.subject.name,
+      subjectCode: assessment.courseOffering.subject.code,
+      recordedResultsCount: assessment.results.length,
+      publishedResultsCount: assessment.results.filter((r) => r.isPublished).length,
+      totalEnrolledCount: assessment.courseOffering.section.enrollments.length,
+    },
+    students: assessment.courseOffering.section.enrollments.map((enr) => {
+      const existing = resultMap.get(enr.student.id);
+      return {
+        studentId: enr.student.id,
+        studentIdNumber: enr.student.studentIdNumber,
+        firstName: enr.student.firstName,
+        lastName: enr.student.lastName,
+        score: existing ? Number(existing.score) : null,
+        gradeLetter: existing?.gradeLetter ?? null,
+        notes: existing?.notes ?? null,
+        parentRemarks: existing?.parentRemarks ?? null,
+        isPublished: existing?.isPublished ?? false,
+        feedback: existing?.feedbacks[0]?.comment ?? null,
+      };
+    }),
+  };
+}
+
+export async function submitAssessmentResults(
+  userId: string,
+  schoolId: string,
+  assessmentId: string,
+  input: SubmitAssessmentResultsInput,
+  actorId: string,
+  ipAddress: string | null,
+): Promise<{ recordedCount: number; published: boolean }> {
+  await getTeacherProfileByUserId(userId, schoolId);
+
+  const assessment = await prisma.assessment.findFirst({
+    where: { id: assessmentId, schoolId },
+  });
+
+  if (!assessment) {
+    throw new NotFoundError('Assessment not found.');
+  }
+
+  await assertTeacherAssignedToCourse(userId, schoolId, assessment.courseOfferingId, ipAddress);
+
+  const maxMarks = Number(assessment.maxMarks);
+  for (const entry of input.results) {
+    if (entry.score < 0 || entry.score > maxMarks) {
+      throw new BadRequestError(`Score must be between 0 and ${maxMarks}.`);
+    }
+  }
+
+  const shouldPublishAssessment = input.publishAssessment === true;
+
+  await prisma.$transaction(async (tx) => {
+    for (const entry of input.results) {
+      const gradeLetter =
+        entry.gradeLetter && entry.gradeLetter.trim().length > 0
+          ? entry.gradeLetter.trim()
+          : computeGradeLetter(entry.score, maxMarks);
+      const resultPublished =
+        entry.isPublished ?? (shouldPublishAssessment || assessment.status === 'PUBLISHED');
+
+      const upserted = await tx.assessmentResult.upsert({
+        where: {
+          schoolId_assessmentId_studentId: {
+            schoolId,
+            assessmentId: assessment.id,
+            studentId: entry.studentId,
+          },
+        },
+        update: {
+          score: entry.score,
+          gradeLetter,
+          ...(entry.notes !== undefined ? { notes: entry.notes || null } : {}),
+          ...(entry.parentRemarks !== undefined
+            ? { parentRemarks: entry.parentRemarks || null }
+            : {}),
+          isPublished: resultPublished,
+          recordedById: actorId,
+        },
+        create: {
+          schoolId,
+          assessmentId: assessment.id,
+          studentId: entry.studentId,
+          recordedById: actorId,
+          score: entry.score,
+          gradeLetter,
+          notes: entry.notes || null,
+          parentRemarks: entry.parentRemarks || null,
+          isPublished: resultPublished,
+        },
+      });
+
+      if (entry.feedback && entry.feedback.trim().length > 0) {
+        const existingFeedback = await tx.feedback.findFirst({
+          where: { schoolId, assessmentResultId: upserted.id },
+          orderBy: { createdAt: 'desc' },
+        });
+        if (existingFeedback) {
+          await tx.feedback.update({
+            where: { id: existingFeedback.id },
+            data: { comment: entry.feedback.trim(), isParentVisible: true, authorId: actorId },
+          });
+        } else {
+          await tx.feedback.create({
+            data: {
+              schoolId,
+              assessmentResultId: upserted.id,
+              authorId: actorId,
+              comment: entry.feedback.trim(),
+              isParentVisible: true,
+            },
+          });
+        }
+      }
+    }
+
+    if (shouldPublishAssessment) {
+      await tx.assessment.update({
+        where: { id: assessment.id },
+        data: {
+          status: 'PUBLISHED',
+          publishedAt: assessment.publishedAt ?? new Date(),
+        },
+      });
+    }
+  });
+
+  await recordAuditEvent({
+    schoolId,
+    actorId,
+    action: 'TEACHER_ASSESSMENT_RESULTS_RECORDED',
+    entityType: 'Assessment',
+    entityId: assessment.id,
+    delta: {
+      recordedCount: input.results.length,
+      published: shouldPublishAssessment || assessment.status === 'PUBLISHED',
+    },
+    ipAddress,
+  });
+
+  return {
+    recordedCount: input.results.length,
+    published: shouldPublishAssessment || assessment.status === 'PUBLISHED',
+  };
+}
+
+export async function publishAssessment(
+  userId: string,
+  schoolId: string,
+  assessmentId: string,
+  input: PublishAssessmentInput,
+  actorId: string,
+  ipAddress: string | null,
+): Promise<{ id: string; status: string; publishedAt: string | null }> {
+  await getTeacherProfileByUserId(userId, schoolId);
+
+  const assessment = await prisma.assessment.findFirst({
+    where: { id: assessmentId, schoolId },
+  });
+
+  if (!assessment) {
+    throw new NotFoundError('Assessment not found.');
+  }
+
+  await assertTeacherAssignedToCourse(userId, schoolId, assessment.courseOfferingId, ipAddress);
+
+  const now = new Date();
+  const updated = await prisma.$transaction(async (tx) => {
+    const asm = await tx.assessment.update({
+      where: { id: assessment.id },
+      data: {
+        status: input.status,
+        publishedAt: input.status === 'PUBLISHED' ? (assessment.publishedAt ?? now) : null,
+      },
+    });
+
+    if (input.status === 'PUBLISHED' && input.publishAllResults) {
+      await tx.assessmentResult.updateMany({
+        where: { schoolId, assessmentId: assessment.id },
+        data: { isPublished: true },
+      });
+    } else if (input.status === 'DRAFT') {
+      await tx.assessmentResult.updateMany({
+        where: { schoolId, assessmentId: assessment.id },
+        data: { isPublished: false },
+      });
+    }
+
+    return asm;
+  });
+
+  await recordAuditEvent({
+    schoolId,
+    actorId,
+    action: 'TEACHER_ASSESSMENT_PUBLISHED',
+    entityType: 'Assessment',
+    entityId: updated.id,
+    delta: { status: updated.status, publishAllResults: input.publishAllResults },
+    ipAddress,
+  });
+
+  return {
+    id: updated.id,
+    status: updated.status,
+    publishedAt: updated.publishedAt ? updated.publishedAt.toISOString() : null,
+  };
+}
+
+export async function getAssignmentSubmissionsRoster(
+  userId: string,
+  schoolId: string,
+  assignmentId: string,
+  ipAddress?: string | null,
+): Promise<TeacherAssignmentSubmissionsRosterDto> {
+  await getTeacherProfileByUserId(userId, schoolId);
+
+  const assignment = await prisma.assignment.findFirst({
+    where: { id: assignmentId, schoolId },
+    include: {
+      courseOffering: {
+        include: {
+          subject: true,
+          section: {
+            include: {
+              class: true,
+              enrollments: {
+                where: { schoolId, status: 'ACTIVE' },
+                include: { student: true },
+                orderBy: [{ student: { lastName: 'asc' } }, { student: { firstName: 'asc' } }],
+              },
+            },
+          },
+        },
+      },
+      submissions: {
+        where: { schoolId },
+        include: {
+          feedbacks: {
+            where: { schoolId },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+          },
+        },
+      },
+    },
+  });
+
+  if (!assignment) {
+    throw new NotFoundError('Assignment not found.');
+  }
+
+  await assertTeacherAssignedToCourse(userId, schoolId, assignment.courseOfferingId, ipAddress);
+
+  const subMap = new Map(assignment.submissions.map((s) => [s.studentId, s]));
+
+  return {
+    assignment: {
+      id: assignment.id,
+      courseOfferingId: assignment.courseOfferingId,
+      title: assignment.title,
+      instructions: assignment.instructions,
+      maxPoints: Number(assignment.maxPoints),
+      dueDate: assignment.dueDate.toISOString(),
+      status: assignment.status,
+      className: assignment.courseOffering.section.class.name,
+      sectionName: assignment.courseOffering.section.name,
+      subjectName: assignment.courseOffering.subject.name,
+      subjectCode: assignment.courseOffering.subject.code,
+      totalSubmissions: assignment.submissions.length,
+      gradedSubmissions: assignment.submissions.filter((s) => s.status === 'GRADED').length,
+      createdAt: assignment.createdAt.toISOString(),
+    },
+    students: assignment.courseOffering.section.enrollments.map((enr) => {
+      const sub = subMap.get(enr.student.id);
+      return {
+        studentId: enr.student.id,
+        studentIdNumber: enr.student.studentIdNumber,
+        firstName: enr.student.firstName,
+        lastName: enr.student.lastName,
+        submissionId: sub?.id ?? null,
+        status: sub?.status ?? 'PENDING',
+        content: sub?.content ?? null,
+        score: sub?.score !== null && sub?.score !== undefined ? Number(sub.score) : null,
+        submittedAt: sub?.submittedAt ? sub.submittedAt.toISOString() : null,
+        gradedAt: sub?.gradedAt ? sub.gradedAt.toISOString() : null,
+        isPublished: sub?.isPublished ?? true,
+        feedback: sub?.feedbacks[0]?.comment ?? null,
+        internalNotes: sub?.internalNotes ?? null,
+      };
+    }),
+  };
+}
+
+export async function gradeAssignmentSubmission(
+  userId: string,
+  schoolId: string,
+  assignmentId: string,
+  input: GradeAssignmentSubmissionInput,
+  actorId: string,
+  ipAddress: string | null,
+): Promise<{ submissionId: string; status: string; score: number; isPublished: boolean }> {
+  await getTeacherProfileByUserId(userId, schoolId);
+
+  const assignment = await prisma.assignment.findFirst({
+    where: { id: assignmentId, schoolId },
+  });
+
+  if (!assignment) {
+    throw new NotFoundError('Assignment not found.');
+  }
+
+  await assertTeacherAssignedToCourse(userId, schoolId, assignment.courseOfferingId, ipAddress);
+
+  const maxPoints = Number(assignment.maxPoints);
+  if (input.score < 0 || input.score > maxPoints) {
+    throw new BadRequestError(`Score must be between 0 and ${maxPoints}.`);
+  }
+
+  // BR-ASN-003: Mandatory Pedagogical Feedback for scores below 50% when publishing
+  if (
+    input.isPublished &&
+    maxPoints > 0 &&
+    input.score / maxPoints < 0.5 &&
+    (!input.feedback || input.feedback.trim().length === 0)
+  ) {
+    throw new BadRequestError(
+      'Constructive feedback is required before publishing an assignment score below 50%.',
+    );
+  }
+
+  const now = new Date();
+  const upserted = await prisma.$transaction(async (tx) => {
+    const sub = await tx.assignmentSubmission.upsert({
+      where: {
+        schoolId_assignmentId_studentId: {
+          schoolId,
+          assignmentId: assignment.id,
+          studentId: input.studentId,
+        },
+      },
+      update: {
+        status: input.status,
+        score: input.score,
+        gradedById: actorId,
+        gradedAt: now,
+        isPublished: input.isPublished,
+        ...(input.internalNotes !== undefined
+          ? { internalNotes: input.internalNotes || null }
+          : {}),
+      },
+      create: {
+        schoolId,
+        assignmentId: assignment.id,
+        studentId: input.studentId,
+        gradedById: actorId,
+        status: input.status,
+        score: input.score,
+        submittedAt: now,
+        gradedAt: now,
+        isPublished: input.isPublished,
+        internalNotes: input.internalNotes || null,
+      },
+    });
+
+    if (input.feedback && input.feedback.trim().length > 0) {
+      const existingFeedback = await tx.feedback.findFirst({
+        where: { schoolId, submissionId: sub.id },
+        orderBy: { createdAt: 'desc' },
+      });
+      if (existingFeedback) {
+        await tx.feedback.update({
+          where: { id: existingFeedback.id },
+          data: { comment: input.feedback.trim(), isParentVisible: true, authorId: actorId },
+        });
+      } else {
+        await tx.feedback.create({
+          data: {
+            schoolId,
+            submissionId: sub.id,
+            authorId: actorId,
+            comment: input.feedback.trim(),
+            isParentVisible: true,
+          },
+        });
+      }
+    }
+
+    return sub;
+  });
+
+  await recordAuditEvent({
+    schoolId,
+    actorId,
+    action: 'TEACHER_ASSIGNMENT_GRADED',
+    entityType: 'AssignmentSubmission',
+    entityId: upserted.id,
+    delta: {
+      assignmentId: assignment.id,
+      studentId: input.studentId,
+      score: input.score,
+      isPublished: input.isPublished,
+    },
+    ipAddress,
+  });
+
+  return {
+    submissionId: upserted.id,
+    status: upserted.status,
+    score: Number(upserted.score ?? input.score),
+    isPublished: upserted.isPublished,
   };
 }
 

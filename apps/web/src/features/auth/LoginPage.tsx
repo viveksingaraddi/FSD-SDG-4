@@ -1,157 +1,55 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { emailSchema, nonEmptyString, z } from '@fsd-sdg4/validation';
-import {
-  Alert,
-  Button,
-  Card,
-  EdvarqMark,
-  FormField,
-  Heading,
-  Input,
-  PasswordInput,
-  Text,
-} from '@/components/ui';
-import { ApiClientError } from '@/lib/apiClient';
-import { createZodResolver } from '@/lib/zodResolver';
+import { Navigate } from 'react-router-dom';
 import { getRoleHomePath, useAuth } from './AuthContext';
+import { LoginForm } from './components/LoginForm';
+import { LoginLayout } from './components/LoginLayout';
+import { VisualPanel } from './components/VisualPanel';
+import { ROLE_CONFIG_MAP, SELECTED_ROLE_STORAGE_KEY, type LoginRoleId } from './loginTokens';
 
-const loginFormSchema = z.object({
-  email: emailSchema,
-  password: nonEmptyString('Password'),
-});
+function readSelectedRole(): LoginRoleId {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return 'SCHOOL_ADMIN';
+    const stored = window.localStorage.getItem(SELECTED_ROLE_STORAGE_KEY);
+    if (stored && stored in ROLE_CONFIG_MAP) {
+      return stored as LoginRoleId;
+    }
+    return 'SCHOOL_ADMIN';
+  } catch {
+    return 'SCHOOL_ADMIN';
+  }
+}
 
-type LoginFormValues = z.infer<typeof loginFormSchema>;
+function writeSelectedRole(role: LoginRoleId): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(SELECTED_ROLE_STORAGE_KEY, role);
+  } catch {
+    // Ignore storage access errors in private/restricted browsers
+  }
+}
 
 export function LoginPage() {
-  const { isAuthenticated, isLoading, user, login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const { isAuthenticated, isLoading, user } = useAuth();
+  const [selectedRole, setSelectedRole] = useState<LoginRoleId>(readSelectedRole);
 
-  const locationState = location.state as {
-    from?: { pathname?: string };
-    email?: string;
-    activated?: boolean;
-  } | null;
+  const hasMultipleRoles = Boolean(user?.roles && user.roles.length > 1);
 
-  const [activationSuccess, setActivationSuccess] = useState<boolean>(
-    Boolean(locationState?.activated),
-  );
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginFormValues>({
-    resolver: createZodResolver(loginFormSchema),
-    defaultValues: {
-      email: locationState?.email ?? '',
-      password: '',
-    },
-  });
-
-  if (!isLoading && isAuthenticated && user) {
+  if (!isLoading && isAuthenticated && user && !hasMultipleRoles) {
+    // Multi-role accounts remain on /login so LoginForm can render the workspace selector.
     return <Navigate to={getRoleHomePath(user.role)} replace />;
   }
 
-  const fromState = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
-
-  const onSubmit = async (values: LoginFormValues) => {
-    setServerError(null);
-    try {
-      const signedInUser = await login(values);
-      const target =
-        fromState && fromState !== '/login' ? fromState : getRoleHomePath(signedInUser.role);
-      navigate(target, { replace: true });
-    } catch (error) {
-      if (error instanceof ApiClientError) {
-        setServerError(error.detail || 'Unable to sign in with those credentials.');
-      } else {
-        setServerError('An unexpected error occurred while signing in. Please try again.');
-      }
-    }
+  const handleSelectRole = (role: LoginRoleId) => {
+    setSelectedRole(role);
+    writeSelectedRole(role);
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[var(--color-surface-canvas)] px-4 py-10">
-      <main id="main-content" tabIndex={-1} className="w-full max-w-md outline-none">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3">
-            <EdvarqMark size={48} />
-          </div>
-          <Heading level={1} size="h1">
-            Sign in to EDVARQ
-          </Heading>
-          <Text variant="small" className="mt-1.5 font-medium text-[var(--color-text-secondary)]">
-            One institution. One connected intelligence platform.
-          </Text>
-          <Text variant="muted" className="mt-0.5 text-xs">
-            Enterprise Education Management &amp; Institutional Intelligence
-          </Text>
-        </div>
-
-        <Card padding="lg">
-          {activationSuccess && !serverError && (
-            <Alert
-              variant="success"
-              title="Account Activated"
-              className="mb-4"
-              onDismiss={() => setActivationSuccess(false)}
-            >
-              Your account has been successfully activated. Sign in below with your new password to
-              access your portal.
-            </Alert>
-          )}
-
-          {serverError && (
-            <Alert
-              variant="danger"
-              title="Sign-in failed"
-              className="mb-4"
-              onDismiss={() => setServerError(null)}
-            >
-              {serverError}
-            </Alert>
-          )}
-
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-            <FormField label="Institutional email" error={errors.email?.message} required>
-              {(controlProps) => (
-                <Input
-                  {...controlProps}
-                  {...register('email')}
-                  type="email"
-                  autoComplete="email"
-                  placeholder="name@school.edu"
-                  hasError={Boolean(errors.email)}
-                />
-              )}
-            </FormField>
-
-            <FormField label="Password" error={errors.password?.message} required>
-              {(controlProps) => (
-                <PasswordInput
-                  {...controlProps}
-                  {...register('password')}
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  hasError={Boolean(errors.password)}
-                />
-              )}
-            </FormField>
-
-            <Button type="submit" fullWidth loading={isSubmitting} className="mt-2">
-              {isSubmitting ? 'Signing in...' : 'Sign in'}
-            </Button>
-          </form>
-        </Card>
-
-        <p className="mt-6 text-center text-[11px] text-[var(--color-text-muted)]">
-          The Edvarq name is a working brand pending trademark and domain clearance.
-        </p>
-      </main>
-    </div>
+    <LoginLayout
+      visualPanel={<VisualPanel selectedRole={selectedRole} onSelectRole={handleSelectRole} />}
+      formPanel={<LoginForm selectedRole={selectedRole} onSelectRole={handleSelectRole} />}
+    />
   );
 }
+
+export default LoginPage;

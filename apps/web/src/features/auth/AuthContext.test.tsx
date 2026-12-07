@@ -265,4 +265,206 @@ describe('AuthContext, LoginPage, and ProtectedRoute', () => {
       unmount();
     }
   });
+
+  it('supports password visibility toggle, remember-me email persistence, and recovery links', async () => {
+    window.localStorage.removeItem('edvarq.auth.rememberedEmail');
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            type: 'https://httpstatuses.com/401',
+            title: 'Unauthorized',
+            status: 401,
+            detail: 'Not authenticated',
+          }),
+          { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /welcome back/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /forgot password\?/i })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
+    expect(screen.getByRole('link', { name: /activate account/i })).toHaveAttribute(
+      'href',
+      '/accept-invitation',
+    );
+
+    const passwordInput = screen.getByPlaceholderText('Enter your password') as HTMLInputElement;
+    expect(passwordInput.type).toBe('password');
+
+    const toggleBtn = screen.getByRole('button', { name: /show password/i });
+    fireEvent.click(toggleBtn);
+    expect(passwordInput.type).toBe('text');
+    expect(screen.getByRole('button', { name: /hide password/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    const rememberCheckbox = screen.getByLabelText(/remember my email/i) as HTMLInputElement;
+    fireEvent.click(rememberCheckbox);
+    fireEvent.change(screen.getByLabelText(/institutional email/i), {
+      target: { value: 'parent1@greenfield.example.invalid' },
+    });
+    fireEvent.change(passwordInput, { target: { value: 'WrongPassword123!' } });
+    fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
+
+    await waitFor(() => {
+      expect(window.localStorage.getItem('edvarq.auth.rememberedEmail')).toBe(
+        'parent1@greenfield.example.invalid',
+      );
+    });
+  });
+
+  it('displays failed login alert, expired session banner, and institution/support modals', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((input: string | Request | URL) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.endsWith('/api/v1/auth/login')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                type: 'https://httpstatuses.com/401',
+                title: 'Unauthorized',
+                status: 401,
+                detail: 'Invalid institutional email or password.',
+              }),
+              { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+            ),
+          );
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              type: 'https://httpstatuses.com/401',
+              title: 'Unauthorized',
+              status: 401,
+              detail: 'Not authenticated',
+            }),
+            { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+          ),
+        );
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/login?session=expired']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Session Expired')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /register your institution/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /activate admin invitation/i })).toHaveAttribute(
+      'href',
+      '/accept-invitation',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^close$/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /support & help/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /got it/i }));
+
+    fireEvent.change(screen.getByLabelText(/institutional email/i), {
+      target: { value: 'teacher@example.edu' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('Enter your password'), {
+      target: { value: 'WrongPassword!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(await screen.findByText('Sign-in failed')).toBeInTheDocument();
+    expect(screen.getByText('Invalid institutional email or password.')).toBeInTheDocument();
+  });
+
+  it('presents a post-authentication workspace selector when backend returns multiple roles', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((input: string | Request | URL) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.endsWith('/api/v1/auth/login')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                user: {
+                  id: 'u-multi',
+                  email: 'multi@example.edu',
+                  role: 'TEACHER',
+                  roles: ['TEACHER', 'PARENT'],
+                  schoolId: 'school-1',
+                  status: 'ACTIVE',
+                  permissions: [],
+                },
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } },
+            ),
+          );
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              type: 'https://httpstatuses.com/401',
+              title: 'Unauthorized',
+              status: 401,
+              detail: 'Not authenticated',
+            }),
+            { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+          ),
+        );
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/teacher" element={<div>Teacher Workspace</div>} />
+            <Route path="/parent" element={<div>Parent Workspace</div>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(await screen.findByLabelText(/institutional email/i), {
+      target: { value: 'multi@example.edu' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('Enter your password'), {
+      target: { value: 'ValidPassword123!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /select your workspace/i }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /parent \/ guardian portal/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Parent Workspace')).toBeInTheDocument();
+    });
+  });
 });

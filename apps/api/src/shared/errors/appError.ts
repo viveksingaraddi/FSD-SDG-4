@@ -75,6 +75,17 @@ export class RateLimitError extends AppError {
   }
 }
 
+export class ServiceUnavailableError extends AppError {
+  constructor(detail = 'The requested service is not available.') {
+    super(
+      503,
+      'Service Unavailable',
+      detail,
+      'https://api.fsd-sdg4.edu/errors/service-unavailable',
+    );
+  }
+}
+
 /**
  * Maps known Prisma client errors to safe, operational AppError instances
  * without exposing internal table names, constraints, or SQL details.

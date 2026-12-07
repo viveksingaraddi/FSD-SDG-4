@@ -1,7 +1,10 @@
 /**
  * Programmatic Design Token Mirror — EDVARQ Enterprise Design System
- * Aligned with apps/web/src/styles/globals.css.
- * Brand direction: Deep midnight navy, refined slate, electric blue accent.
+ * Aligned with apps/web/src/styles/globals.css and landing.css.
+ *
+ * Brand direction: deep midnight navy, electric blue, cyan clarity.
+ * The `landing` branch is the public-marketing palette; the legacy token
+ * branches remain untouched so authenticated portals keep their existing skin.
  */
 export const DESIGN_TOKENS = {
   brand: {
@@ -103,5 +106,77 @@ export const DESIGN_TOKENS = {
     header: 30,
     sidebar: 40,
     toast: 60,
+  },
+
+  /** Public landing-page design system. */
+  landing: {
+    colors: {
+      navy950: '#070D1F',
+      navy900: '#0B1530',
+      navy800: '#13214A',
+      blue500: '#2F6BFF',
+      blue400: '#5B8CFF',
+      blue700: '#1D4ED8',
+      cyan400: '#22D3EE',
+      violet500: '#7C5CFF',
+      violet400: '#A78BFA',
+      emerald500: '#10B981',
+      emerald700: '#047857',
+      emeraldBg: '#ECFDF5',
+      amber500: '#F59E0B',
+      amber700: '#B45309',
+      amberBg: '#FFFBEB',
+      surface50: '#F5F8FF',
+      surface0: '#FFFFFF',
+      ink900: '#0B1530',
+      ink600: '#3F4D6D',
+      borderLight: '#E3E9F6',
+      textOnDark: '#F2F5FF',
+      textMutedOnDark: '#B4C0DC',
+      footerMuted: '#8E9BBA',
+      heroGradient: 'linear-gradient(90deg, #5B8CFF, #22D3EE)',
+    },
+    typography: {
+      display: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+      body: "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      scale: {
+        h1: 'clamp(2.75rem, 6vw, 4.75rem)',
+        h2: 'clamp(2rem, 4vw, 3rem)',
+        h3: '1.25rem',
+        body: '1rem',
+        small: '0.875rem',
+        eyebrow: '0.75rem',
+        button: '0.9375rem',
+      },
+      lineHeight: {
+        heading: '1.1',
+        body: '1.6',
+      },
+      letterSpacing: {
+        heading: '-0.025em',
+        eyebrow: '0.12em',
+      },
+    },
+    spacing: {
+      grid: '8px',
+      sectionDesktop: '112px',
+      sectionMobile: '72px',
+      container: '1200px',
+    },
+    radius: {
+      card: '20px',
+      button: '12px',
+    },
+    shadows: {
+      cardLight: '0 10px 30px rgba(11, 21, 48, 0.08)',
+      cardLightHover: '0 20px 50px rgba(11, 21, 48, 0.14)',
+      buttonGlow: '0 12px 32px rgba(47, 107, 255, 0.32)',
+    },
+    motion: {
+      easeOut: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      hover: '200ms',
+      reveal: '700ms',
+      stagger: '80ms',
+    },
   },
 } as const;

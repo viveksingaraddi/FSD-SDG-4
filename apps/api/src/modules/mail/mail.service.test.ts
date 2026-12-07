@@ -2,13 +2,14 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { Transporter } from 'nodemailer';
 import {
   dispatchInvitationEmail,
+  dispatchPasswordResetOtpEmail,
   getMailTransporter,
   isMailConfigured,
   sendMail,
   setMailTransporterForTesting,
   verifyMailConnection,
 } from './mail.service.js';
-import { renderInvitationEmail } from './mail.templates.js';
+import { renderInvitationEmail, renderPasswordResetOtpEmail } from './mail.templates.js';
 import { prisma } from '../../shared/db/prisma.js';
 
 vi.mock('../../shared/db/prisma.js', () => ({
@@ -323,6 +324,48 @@ describe('Mail Service & Gmail SMTP Integration', () => {
         data: expect.objectContaining({
           deliveryStatus: 'FAILED',
           deliveryError: '535 5.7.8 Bad credentials',
+        }),
+      });
+    });
+
+    it('renders and dispatches 6-digit password reset OTP email without logging raw OTP in outbox subject', async () => {
+      const rendered = renderPasswordResetOtpEmail({
+        recipientEmail: 'parent1@greenfield.example.invalid',
+        role: 'PARENT',
+        schoolName: 'Greenfield Primary School',
+        otp: '654321',
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      });
+
+      expect(rendered.subject).not.toContain('654321');
+      expect(rendered.html).toContain('654321');
+      expect(rendered.text).toContain('6 5 4 3 2 1');
+
+      const mockTransporter = {
+        sendMail: vi.fn().mockResolvedValue({ messageId: '<otp-msg-1@gmail.com>' }),
+      } as unknown as Transporter;
+      setMailTransporterForTesting(mockTransporter);
+
+      vi.mocked(prisma.emailOutbox.create).mockResolvedValue({
+        id: 'outbox-otp-uuid',
+        recipientEmail: 'parent1@greenfield.example.invalid',
+        status: 'PENDING',
+      } as never);
+
+      const res = await dispatchPasswordResetOtpEmail({
+        recipientEmail: 'parent1@greenfield.example.invalid',
+        role: 'PARENT',
+        schoolId: 'school-uuid-1',
+        schoolName: 'Greenfield Primary School',
+        otp: '654321',
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      });
+
+      expect(res.delivered).toBe(true);
+      expect(prisma.emailOutbox.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          templateName: 'PASSWORD_RESET_OTP',
+          subject: 'EDVARQ — Password Reset Verification OTP',
         }),
       });
     });

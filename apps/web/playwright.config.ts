@@ -25,5 +25,8 @@ export default defineConfig({
     command: 'pnpm dev',
     url: 'http://localhost:5173',
     reuseExistingServer: !process.env['CI'],
+    // E2E specs cover public shell routes that do not call the API, so the
+    // web dev server must not block on the backend being up.
+    env: { ALLOW_MISSING_API: '1' },
   },
 });

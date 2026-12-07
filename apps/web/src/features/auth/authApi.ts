@@ -5,6 +5,7 @@ export interface AuthUser {
   id: string;
   email: string;
   role: UserRole;
+  roles?: UserRole[];
   schoolId: string | null;
   status: string;
   permissions: string[];
@@ -31,4 +32,25 @@ export async function loginRequest(credentials: LoginCredentials): Promise<AuthU
 
 export async function logoutRequest(): Promise<void> {
   await apiPost<unknown>(API_ROUTES.AUTH.LOGOUT);
+}
+
+export async function requestPasswordResetOtp(email: string): Promise<{ message: string }> {
+  return apiPost<{ message: string }>(API_ROUTES.AUTH.FORGOT_PASSWORD, { email });
+}
+
+export async function verifyPasswordResetOtp(payload: {
+  email: string;
+  otp: string;
+}): Promise<{ verified: boolean; resetToken: string; email: string }> {
+  return apiPost<{ verified: boolean; resetToken: string; email: string }>(
+    API_ROUTES.AUTH.VERIFY_RESET_OTP,
+    payload,
+  );
+}
+
+export async function resetPasswordWithToken(payload: {
+  token: string;
+  newPassword: string;
+}): Promise<{ reset: boolean }> {
+  return apiPost<{ reset: boolean }>(API_ROUTES.AUTH.RESET_PASSWORD, payload);
 }

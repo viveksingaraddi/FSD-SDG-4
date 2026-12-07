@@ -47,11 +47,11 @@ describe('App — shared frontend foundation', () => {
     expect(skipLink).toHaveAttribute('href', '#main-content');
   });
 
-  it('redirects unauthenticated root requests to the login page', async () => {
+  it('renders the public landing page for unauthenticated root requests', async () => {
     renderWithProviders('/');
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', { level: 1, name: /sign in to edvarq/i }),
+        screen.getByRole('heading', { level: 1, name: /education, connected/i }),
       ).toBeInTheDocument();
     });
   });

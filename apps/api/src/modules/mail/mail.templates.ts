@@ -280,6 +280,332 @@ The Edvarq name is a working brand pending trademark and domain clearance.
   return { subject, html, text };
 }
 
+export interface PasswordResetOtpEmailTemplateParams {
+  recipientEmail: string;
+  role: UserRole;
+  schoolName?: string | null | undefined;
+  otp: string;
+  expiresAt: Date;
+  supportEmail?: string | undefined;
+}
+
+export function renderPasswordResetOtpEmail(
+  params: PasswordResetOtpEmailTemplateParams,
+): RenderedEmail {
+  const {
+    recipientEmail,
+    role,
+    schoolName = 'EDVARQ Institutional Intelligence',
+    otp,
+    expiresAt,
+    supportEmail = 'support@fsd-sdg4.edu',
+  } = params;
+
+  const roleLabel = getRoleLabel(role);
+  const targetSchool = schoolName || 'EDVARQ Institutional Intelligence';
+  const formattedExpiry = expiresAt.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
+
+  const subject = `[EDVARQ Security] Your Password Reset Verification Code`;
+  const spacedOtp = otp.split('').join(' ');
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(subject)}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #F8FAFC; padding: 32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1px solid #E2E8F0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+          <tr>
+            <td style="background-color: #0F172A; padding: 28px 32px; text-align: left;">
+              <span style="display: inline-block; background-color: #2563EB; color: #FFFFFF; font-weight: 700; font-size: 11px; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 6px; text-transform: uppercase;">
+                EDVARQ SECURITY VERIFICATION
+              </span>
+              <h1 style="margin: 12px 0 0 0; color: #FFFFFF; font-size: 22px; font-weight: 700; line-height: 1.3;">
+                Password Reset Verification Code
+              </h1>
+              <p style="margin: 4px 0 0 0; color: #94A3B8; font-size: 13px;">
+                One institution. One connected intelligence platform.
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 32px;">
+              <p style="margin: 0 0 16px 0; color: #1E293B; font-size: 14px; line-height: 1.6;">
+                Hello <strong>${escapeHtml(recipientEmail)}</strong>,
+              </p>
+              <p style="margin: 0 0 20px 0; color: #334155; font-size: 14px; line-height: 1.6;">
+                We received a request to reset the password for your <strong>${escapeHtml(roleLabel)}</strong> account associated with <strong>${escapeHtml(targetSchool)}</strong>. Enter the 6-digit verification OTP below to continue resetting your password.
+              </p>
+
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #EFF6FF; border: 2px solid #2563EB; border-radius: 10px; margin-bottom: 24px;">
+                <tr>
+                  <td align="center" style="padding: 24px 16px;">
+                    <p style="margin: 0 0 8px 0; color: #1E40AF; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">
+                      One-Time Verification Code
+                    </p>
+                    <div style="font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; font-size: 34px; font-weight: 700; letter-spacing: 8px; color: #0F172A;">
+                      ${escapeHtml(otp)}
+                    </div>
+                    <p style="margin: 10px 0 0 0; color: #475569; font-size: 12px;">
+                      Valid for 10 minutes (expires at ${escapeHtml(formattedExpiry)})
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-left: 3px solid #EAB308; background-color: #FEFCE8; border-radius: 0 6px 6px 0; margin-bottom: 24px;">
+                <tr>
+                  <td style="padding: 12px 16px;">
+                    <p style="margin: 0; color: #713F12; font-size: 12px; line-height: 1.5;">
+                      <strong>Security Warning:</strong> Never share this verification code with anyone, including school staff or administrators. If you did not request a password reset, you can safely ignore this email—your existing password remains unchanged.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 0; color: #64748B; font-size: 12px; line-height: 1.5;">
+                Need help? Contact your institution administrator or email <a href="mailto:${supportEmail}" style="color: #2563EB; text-decoration: none;">${escapeHtml(supportEmail)}</a>.
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="background-color: #F8FAFC; padding: 20px 32px; border-top: 1px solid #E2E8F0; text-align: center;">
+              <p style="margin: 0 0 4px 0; color: #64748B; font-size: 12px; font-weight: 600;">
+                EDVARQ &bull; Institutional Security
+              </p>
+              <p style="margin: 0; color: #94A3B8; font-size: 10px;">
+                The Edvarq name is a working brand pending trademark and domain clearance.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const text = `=======================================================
+EDVARQ — PASSWORD RESET VERIFICATION OTP
+=======================================================
+
+Hello ${recipientEmail},
+
+We received a password reset request for your ${roleLabel} account at ${targetSchool}.
+
+YOUR 6-DIGIT VERIFICATION OTP: ${spacedOtp}
+
+This code is valid for 10 minutes (expires at ${formattedExpiry}).
+
+SECURITY WARNING:
+Never share this OTP with anyone. If you did not request a password reset, please ignore this email.
+
+Need help? Contact ${supportEmail}.
+`;
+
+  return { subject, html, text };
+}
+
+export type InstitutionEmailTemplateType =
+  'VERIFICATION' | 'SUBMITTED' | 'INFO_REQUIRED' | 'APPROVED' | 'REJECTED';
+
+export interface InstitutionEmailTemplateParams {
+  type: InstitutionEmailTemplateType;
+  recipientEmail: string;
+  recipientName?: string | null | undefined;
+  institutionName: string;
+  reference: string;
+  actionUrl?: string | undefined;
+  message?: string | null | undefined;
+  expiresAt?: Date | undefined;
+  supportEmail?: string | undefined;
+}
+
+const INSTITUTION_EMAIL_COPY: Record<
+  InstitutionEmailTemplateType,
+  { subject: string; eyebrow: string; heading: string; intro: string; cta: string | null }
+> = {
+  VERIFICATION: {
+    subject: 'Verify your institution email — EDVARQ application',
+    eyebrow: 'APPLICATION EMAIL VERIFICATION',
+    heading: 'Confirm your institution email',
+    intro:
+      'Your institution application has been prepared. Verify the administrator email address to submit it for platform review.',
+    cta: 'Verify email & submit application',
+  },
+  SUBMITTED: {
+    subject: 'Your EDVARQ institution application was submitted',
+    eyebrow: 'APPLICATION SUBMITTED',
+    heading: 'Your application is in the review queue',
+    intro:
+      'Thank you. Your institution application has been submitted successfully and is now awaiting review by the EDVARQ platform team.',
+    cta: 'Track application status',
+  },
+  INFO_REQUIRED: {
+    subject: 'Additional information required — EDVARQ application',
+    eyebrow: 'ACTION REQUIRED',
+    heading: 'We need a little more information',
+    intro:
+      'The platform review team has requested additional information before your institution application can proceed.',
+    cta: 'Review the request',
+  },
+  APPROVED: {
+    subject: 'Your institution has been approved — EDVARQ',
+    eyebrow: 'APPLICATION APPROVED',
+    heading: 'Welcome to EDVARQ',
+    intro:
+      'Your institution application has been approved and your isolated tenant workspace has been provisioned.',
+    cta: 'Open your workspace',
+  },
+  REJECTED: {
+    subject: 'Update on your EDVARQ institution application',
+    eyebrow: 'APPLICATION DECISION',
+    heading: 'An update on your application',
+    intro:
+      'After careful review, the platform team is unable to approve your institution application at this time.',
+    cta: 'View application status',
+  },
+};
+
+export function renderInstitutionEmail(params: InstitutionEmailTemplateParams): RenderedEmail {
+  const copy = INSTITUTION_EMAIL_COPY[params.type];
+  const supportEmail = params.supportEmail ?? 'support@fsd-sdg4.edu';
+  const recipientName = params.recipientName?.trim() || 'Institution Administrator';
+  const actionUrl = params.actionUrl;
+  const message = params.message?.trim();
+  const formattedExpiry = params.expiresAt
+    ? params.expiresAt.toLocaleString('en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      })
+    : null;
+
+  const ctaBlock =
+    actionUrl !== undefined
+      ? `<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 8px 0 24px 0;">
+                <tr>
+                  <td align="left">
+                    <a href="${escapeHtml(actionUrl)}" style="display: inline-block; background-color: #2457E6; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 700; padding: 14px 22px; border-radius: 10px;">
+                      ${escapeHtml(copy.cta ?? 'Open EDVARQ')}
+                    </a>
+                  </td>
+                </tr>
+              </table>`
+      : '';
+
+  const messageBlock = message
+    ? `<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #EFF6FF; border-left: 3px solid #2F6BFF; border-radius: 0 8px 8px 0; margin-bottom: 24px;">
+                <tr>
+                  <td style="padding: 14px 18px;">
+                    <p style="margin: 0 0 4px 0; color: #1E40AF; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;">Message from the review team</p>
+                    <p style="margin: 0; color: #1E293B; font-size: 13px; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(message)}</p>
+                  </td>
+                </tr>
+              </table>`
+    : '';
+
+  const expiryBlock = formattedExpiry
+    ? `<p style="margin: 0 0 16px 0; color: #64748B; font-size: 12px;">This secure link expires on <strong>${escapeHtml(formattedExpiry)}</strong>.</p>`
+    : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(copy.subject)}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #F5F8FF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #F5F8FF; padding: 32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #FFFFFF; border-radius: 14px; overflow: hidden; border: 1px solid #DDE5F4; box-shadow: 0 10px 30px -12px rgba(11, 21, 48, 0.18);">
+          <tr>
+            <td style="background-color: #070D1F; padding: 28px 32px;">
+              <span style="display: inline-block; background-color: #2F6BFF; color: #FFFFFF; font-weight: 700; font-size: 10px; letter-spacing: 1px; padding: 4px 10px; border-radius: 6px; text-transform: uppercase;">
+                ${escapeHtml(copy.eyebrow)}
+              </span>
+              <h1 style="margin: 14px 0 0 0; color: #FFFFFF; font-size: 22px; font-weight: 800; line-height: 1.3;">
+                ${escapeHtml(copy.heading)}
+              </h1>
+              <p style="margin: 6px 0 0 0; color: #B4C0DC; font-size: 13px;">
+                One institution. One connected intelligence platform.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 32px;">
+              <p style="margin: 0 0 14px 0; color: #1E293B; font-size: 14px; line-height: 1.6;">
+                Hello <strong>${escapeHtml(recipientName)}</strong>,
+              </p>
+              <p style="margin: 0 0 20px 0; color: #334155; font-size: 14px; line-height: 1.6;">
+                ${escapeHtml(copy.intro)}
+              </p>
+
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; margin-bottom: 24px;">
+                <tr>
+                  <td style="padding: 16px 18px;">
+                    <p style="margin: 0 0 6px 0; color: #64748B; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;">Institution</p>
+                    <p style="margin: 0 0 12px 0; color: #0F172A; font-size: 15px; font-weight: 700;">${escapeHtml(params.institutionName)}</p>
+                    <p style="margin: 0 0 6px 0; color: #64748B; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;">Application reference</p>
+                    <p style="margin: 0; color: #0F172A; font-size: 14px; font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; font-weight: 700; letter-spacing: 0.5px;">${escapeHtml(params.reference)}</p>
+                  </td>
+                </tr>
+              </table>
+
+              ${messageBlock}
+              ${expiryBlock}
+              ${ctaBlock}
+
+              <p style="margin: 0; color: #64748B; font-size: 12px; line-height: 1.6;">
+                If you did not request this application, you can safely ignore this email or contact
+                <a href="mailto:${escapeHtml(supportEmail)}" style="color: #2457E6; text-decoration: none;">${escapeHtml(supportEmail)}</a>.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #F8FAFC; padding: 20px 32px; border-top: 1px solid #E2E8F0; text-align: center;">
+              <p style="margin: 0 0 4px 0; color: #64748B; font-size: 12px; font-weight: 600;">EDVARQ &bull; Institutional Onboarding</p>
+              <p style="margin: 0; color: #94A3B8; font-size: 10px;">The Edvarq name is a working brand pending trademark and domain clearance.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const text = `EDVARQ — ${copy.eyebrow}
+
+${copy.heading}
+
+Hello ${recipientName},
+
+${copy.intro}
+
+Institution: ${params.institutionName}
+Application reference: ${params.reference}
+${message ? `\nMessage from the review team:\n${message}\n` : ''}
+${actionUrl ? `\n${copy.cta ?? 'Open EDVARQ'}: ${actionUrl}\n` : ''}
+${formattedExpiry ? `\nThis secure link expires on ${formattedExpiry}.\n` : ''}
+If you did not request this application, contact ${supportEmail}.
+`;
+
+  return { subject: copy.subject, html, text };
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')

@@ -5,7 +5,7 @@
   "description": "FSD-SDG-4 React SPA — mobile-first, WCAG 2.2 AA, Vite + Tailwind",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node ../../scripts/wait-for-api.mjs && vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
@@ -20,6 +20,7 @@
     "@fsd-sdg4/validation": "workspace:*",
     "@tanstack/react-query": "5.106.0",
     "@tanstack/react-query-devtools": "5.106.0",
+    "framer-motion": "^15.0.1",
     "lucide-react": "^1.72.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
