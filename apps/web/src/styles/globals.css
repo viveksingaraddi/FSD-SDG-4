@@ -246,62 +246,263 @@ dialog::backdrop {
   }
 }
 
-/* ─── EDVARQ Landing Page — premium motion utilities ───
-   All motion honours the prefers-reduced-motion rule above. ─── */
+/* ─── EDVARQ Landing Page — premium design system extensions ───
+   Gradient environments, glass surfaces, noise textures, radial glows,
+   mesh backgrounds, and motion utilities. All motion honours
+   prefers-reduced-motion. ─── */
 
-@keyframes edv-float {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-10px) scale(1.02); }
+/* ── Premium colour environment tokens ── */
+:root {
+  --color-env-dark: #020617;
+  --color-env-dark-secondary: #0f172a;
+  --color-env-card-dark: rgba(15, 23, 42, 0.6);
+  --color-env-card-light: rgba(255, 255, 255, 0.7);
+  --color-glow-blue: rgba(37, 99, 235, 0.35);
+  --color-glow-navy: rgba(15, 23, 42, 0.25);
+  --color-glow-cyan: rgba(56, 189, 248, 0.25);
+  --color-border-glass: rgba(255, 255, 255, 0.35);
+  --color-border-glass-dark: rgba(255, 255, 255, 0.08);
+  --color-gradient-start: #0f172a;
+  --color-gradient-mid: #1e3a8a;
+  --color-gradient-end: #2563eb;
+
+  --radius-3xl: 32px;
+  --transition-premium: 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  --transition-spring: 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes edv-float-slow {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-16px) scale(1.03); }
+/* ── Noise / grain texture overlay ── */
+.noise-grain {
+  position: relative;
+  overflow: hidden;
+}
+.noise-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
 }
 
-@keyframes edv-slide-up {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
+/* ── Gradient mesh environments ── */
+.env-light {
+  background: var(--color-surface-canvas);
+}
+.env-dark {
+  background: var(--color-env-dark);
+}
+.env-dark-secondary {
+  background: var(--color-env-dark-secondary);
+}
+.env-mesh-light {
+  background: var(--color-surface-canvas);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(37, 99, 235, 0.06)),
+    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(15, 23, 42, 0.04)),
+    radial-gradient(ellipse 70% 70% at 0% 100%, rgba(37, 99, 235, 0.03));
+}
+.env-mesh-dark {
+  background: var(--color-env-dark);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(37, 99, 235, 0.10)),
+    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(15, 23, 42, 0.90)),
+    radial-gradient(ellipse 70% 70% at 0% 100%, rgba(37, 99, 235, 0.06));
+}
+.env-mesh-dark-secondary {
+  background: var(--color-env-dark-secondary);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(37, 99, 235, 0.08)),
+    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(15, 23, 42, 0.70)),
+    radial-gradient(ellipse 70% 70% at 0% 100%, rgba(37, 99, 235, 0.04));
 }
 
-@keyframes edv-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* ── Glass surfaces ── */
+.glass-light {
+  background: var(--color-env-card-light);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--color-border-glass);
+}
+.glass-dark {
+  background: var(--color-env-card-dark);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--color-border-glass-dark);
 }
 
-@keyframes edv-gradient-x {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+/* ── Gradient text ── */
+.text-gradient {
+  background: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-brand-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.text-gradient-blue {
+  background: linear-gradient(135deg, var(--color-brand-accent) 0%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-@keyframes edv-blob {
-  0% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(34px, -44px) scale(1.12); }
-  66% { transform: translate(-18px, 28px) scale(0.92); }
-  100% { transform: translate(0, 0) scale(1); }
+/* ── Radial glows ── */
+.glow-blue {
+  box-shadow: 0 0 0 rgba(37, 99, 235, 0);
+}
+.glow-blue::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.35) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity var(--transition-premium);
+  z-index: -1;
+  pointer-events: none;
+}
+.glow-blue:hover::after {
+  opacity: 1;
+}
+.glow-navy {
+  box-shadow: 0 0 0 rgba(15, 23, 42, 0);
+}
+.glow-navy::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.35) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity var(--transition-premium);
+  z-index: -1;
+  pointer-events: none;
+}
+.glow-navy:hover::after {
+  opacity: 1;
 }
 
-@keyframes edv-count-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+/* ── Animated gradient orb ── */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: -1;
+  animation: edv-orb-drift 20s ease-in-out infinite;
+}
+@keyframes edv-orb-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(40px, -50px) scale(1.1); }
+  50% { transform: translate(-20px, 30px) scale(0.95); }
+  75% { transform: translate(10px, -20px) scale(1.05); }
 }
 
-.animate-edv-float {
-  animation: edv-float 6s ease-in-out infinite;
+/* ── Liquid wave button animation ── */
+@keyframes edv-liquid-wave {
+  0% { transform: translateX(-110%) skewX(-12deg); opacity: 0.7; }
+  50% { opacity: 1; }
+  100% { transform: translateX(110%) skewX(-12deg); opacity: 0.7; }
+}
+.liquid-wave {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.5) 35%,
+    rgba(255, 255, 255, 0.9) 50%,
+    rgba(255, 255, 255, 0.5) 65%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity var(--transition-base) ease-out;
+}
+.wavy-button-premium:hover .liquid-wave {
+  opacity: 1;
+  animation: edv-liquid-wave 2.2s ease-in-out infinite;
+}
+
+/* ── Premium entrance ── */
+@keyframes edv-slide-up-premium {
+  from { opacity: 0; transform: translateY(32px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-edv-slide-up-premium {
+  animation: edv-slide-up-premium 0.8s var(--transition-spring) both;
+}
+@keyframes edv-fade-scale {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-edv-fade-scale {
+  animation: edv-fade-scale 0.6s var(--transition-base) both;
+}
+
+/* ── Parallax layer ── */
+.parallax-layer {
+  will-change: transform;
+}
+
+/* ── Connected line for workflow ── */
+.connected-line {
+  position: relative;
+}
+.connected-line::after {
+  content: "";
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--color-brand-accent), transparent);
+  transform: translateX(-50%);
+  opacity: 0.6;
+}
+.connected-line:last-child::after {
+  display: none;
+}
+
+/* ── Gradient border card ── */
+.card-gradient-border {
+  position: relative;
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+}
+.card-gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--color-brand-accent), #38bdf8);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+.card-gradient-border:hover::before {
+  opacity: 1;
+}
+
+/* ── Magnetic hover support ── */
+.magnetic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Gentle floating micro-animations (respects prefers-reduced-motion) ── */
+@keyframes edv-float-gentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.animate-edv-float-gentle {
+  animation: edv-float-gentle 5.5s ease-in-out infinite;
 }
 .animate-edv-float-slow {
-  animation: edv-float-slow 8s ease-in-out infinite;
-}
-.animate-edv-slide-up {
-  animation: edv-slide-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.animate-edv-fade-in {
-  animation: edv-fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.animate-edv-gradient {
-  background-size: 200% 200%;
-  animation: edv-gradient-x 7s ease infinite;
-}
-.animate-edv-blob {
-  animation: edv-blob 10s ease-in-out infinite;
+  animation: edv-float-gentle 7.5s ease-in-out infinite;
 }

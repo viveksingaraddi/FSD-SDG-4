@@ -49,6 +49,10 @@ Thumbs.db
 
 # Prisma local dev artifacts (migrations are version-controlled)
 
+# Locally stored institution verification documents (private uploads)
+apps/api/storage/
+storage/
+
 # Temporary
 tmp/
 .tmp/

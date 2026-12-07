@@ -1,14 +1,17 @@
 import { useEffect } from 'react';
+import '../styles/landing.css';
 import {
   Navbar,
   Hero,
-  TwoWayGallery,
-  PlatformCapabilities,
-  HowItWorks,
-  RoleCards,
-  ImpactSection,
-  FinalCta,
+  FeatureGrid,
+  BentoFeatures,
+  Stepper,
+  RolePortals,
+  InsightStats,
+  FinalCTA,
   Footer,
+  CursorGlow,
+  SectionDivider,
 } from '@/components/landing';
 
 /**
@@ -17,6 +20,10 @@ import {
  * Rendered at the root route for unauthenticated visitors. Authenticated users
  * are redirected to their role dashboard by App's RootRedirect. All auth,
  * protected-route and dashboard behaviour is left untouched.
+ *
+ * The page alternates light and dark environments deliberately, with SVG
+ * seams between them, so each section keeps its own character while the whole
+ * experience stays one connected product story.
  */
 export default function LandingPage() {
   useEffect(() => {
@@ -48,16 +55,31 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="bg-[var(--color-surface-canvas)] text-[var(--color-text-primary)]">
+    <div className="edv-landing">
+      <CursorGlow />
       <Navbar />
+
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero />
-        <TwoWayGallery />
-        <PlatformCapabilities />
-        <HowItWorks />
-        <RoleCards />
-        <ImpactSection />
-        <FinalCta />
+
+        <SectionDivider from="#070D1F" to="#F5F8FF" variant="curve" />
+        <FeatureGrid />
+
+        <SectionDivider from="#F5F8FF" to="#0B1530" variant="diagonal" flip />
+        <BentoFeatures />
+
+        <SectionDivider from="#0B1530" to="#F5F8FF" variant="curve" flip />
+        <Stepper />
+
+        <SectionDivider from="#F5F8FF" to="#070D1F" variant="diagonal" />
+        <RolePortals />
+
+        <SectionDivider from="#070D1F" to="#F5F8FF" variant="curve" />
+        <InsightStats />
+
+        <SectionDivider from="#F5F8FF" to="#070D1F" variant="curve" flip />
+        <FinalCTA />
+
         <Footer />
       </main>
     </div>

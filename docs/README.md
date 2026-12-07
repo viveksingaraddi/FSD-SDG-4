@@ -16,7 +16,7 @@ docs/
 ├── 00-project-governance/            # Charters, scope boundaries, metrics, team ownership, roadmap, DoR/DoD
 ├── 01-product/                       # Requirements validation, acceptance criteria, support rules, scope decisions
 ├── 02-architecture/                  # C4 architecture models, ADRs, security threat models, deployment topology
-│   ├── decisions/                    # Formal Architecture Decision Records (ADR-0001 to ADR-0006)
+│   ├── decisions/                    # Formal Architecture Decision Records (ADR-0001 to ADR-0008)
 │   └── diagrams/                     # Mermaid architectural diagrams (.mmd)
 ├── 03-data/                          # Conceptual & logical models, entity inventory, tenant ownership, ERD
 ├── 04-api/                           # REST standards, resource inventory, versioning, pagination, contracts
@@ -67,7 +67,8 @@ Detailed educational product requirements, personas, validated acceptance criter
 Comprehensive system architecture, C4 diagrams, and architecture decisions:
 
 - Architecture narratives covering system context, containers, modules, frontend/backend architecture, security threat models, and observability.
-- Formal Architecture Decision Records ([`decisions/`](file:///Users/viveksantoshkumarsingaraddi/FSD-SDG-4/docs/02-architecture/decisions/README.md)): ADR-0001 through ADR-0006.
+- [Edvarq AI Assistant architecture](file:///Users/viveksantoshkumarsingaraddi/FSD-SDG-4/docs/02-architecture/ai-assistant-architecture.md): provider-agnostic, permission-scoped assistant with an allowlisted tool registry and human-confirmed writes.
+- Formal Architecture Decision Records ([`decisions/`](file:///Users/viveksantoshkumarsingaraddi/FSD-SDG-4/docs/02-architecture/decisions/README.md)): ADR-0001 through ADR-0008.
 - Architecture diagrams ([`diagrams/`](file:///Users/viveksantoshkumarsingaraddi/FSD-SDG-4/docs/02-architecture/diagrams/system-context.mmd)): System context, containers, backend modules, auth flow, tenant isolation, and deployment topology in Mermaid format.
 
 ### [03 - Data Architecture](file:///Users/viveksantoshkumarsingaraddi/FSD-SDG-4/docs/03-data/data-architecture.md)
@@ -85,6 +86,7 @@ RESTful API contracts, versioning conventions, and resource definitions:
 - Endpoint standards for `/api/v1` with RFC 7807/9457 error schemas.
 - Resource catalog for auth, schools, users, courses, attendance, assignments, and support interventions.
 - Pagination, sorting, filtering, and OpenAPI contract templates.
+- [`institution-self-registration.md`](file:///Users/viveksantoshkumarsingaraddi/FSD-SDG-4/docs/04-api/institution-self-registration.md): Public institution application lifecycle, draft-token authorization, document storage, Super Admin review, and tenant provisioning.
 
 ### [05 - UX & Frontend Planning](file:///Users/viveksantoshkumarsingaraddi/FSD-SDG-4/docs/05-ux-and-frontend-planning/information-architecture.md)
 

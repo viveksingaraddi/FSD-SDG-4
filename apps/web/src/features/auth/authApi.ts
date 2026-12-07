@@ -5,6 +5,7 @@ export interface AuthUser {
   id: string;
   email: string;
   role: UserRole;
+  roles?: UserRole[];
   schoolId: string | null;
   status: string;
   permissions: string[];

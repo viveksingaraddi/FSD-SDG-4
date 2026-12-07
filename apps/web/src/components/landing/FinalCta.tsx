@@ -1,63 +1,62 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { SectionReveal } from './SectionReveal';
-import { WavyButton } from './WavyButton';
+import { Check } from 'lucide-react';
+import { CtaShapes } from './CtaShapes';
+import { Button } from './ui/Button';
+import { Reveal } from './ui/Reveal';
+
+const TRUST_POINTS = ['Secure by design', 'Human-reviewed student support', 'WCAG 2.2 AA'];
 
 /**
- * Final CTA — visually powerful closing section with an animated gradient
- * lighting effect behind it.
+ * Final CTA — its own padded section with clear top/bottom boundaries, a
+ * navy-to-blue gradient and slow-floating low-poly glass objects.
  */
-export function FinalCta() {
+export function FinalCTA() {
   return (
     <section
       id="final-cta"
-      className="relative px-4 sm:px-6 lg:px-8 py-24 lg:py-32 overflow-hidden"
+      className="edv-cta"
+      aria-labelledby="final-cta-title"
+      data-cursor-glow
     >
-      {/* Animated gradient lighting behind the CTA */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
-        <div
-          className="absolute top-[-10%] left-[-10%] w-[700px] h-[700px] rounded-full bg-[#2563eb]/20 blur-[140px] animate-edv-blob"
-        />
-        <div
-          className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[#0f172a]/15 blur-[120px] animate-edv-blob"
-          style={{ animationDelay: '-3s' }}
-        />
-        <div
-          className="absolute top-[40%] left-[20%] w-[400px] h-[400px] rounded-full bg-[#1d4ed8]/15 blur-[110px] animate-edv-blob"
-          style={{ animationDelay: '-6s' }}
-        />
-      </div>
+      <CtaShapes />
 
-      <div className="mx-auto max-w-[920px]">
-        <div
-          className="relative rounded-[var(--radius-2xl)] border border-[var(--color-border-default)] bg-white/90 backdrop-blur-md shadow-2xl p-8 sm:p-12 lg:p-16 text-center"
-        >
-          <div className="absolute inset-0 -z-10 rounded-[var(--radius-2xl)] bg-gradient-to-tr from-[var(--color-brand-accent-subtle)] to-transparent opacity-60 blur-[80px]" />
+      <div className="edv-container">
+        <div className="edv-cta-inner">
+          <Reveal>
+            <p className="edv-eyebrow edv-eyebrow--dark">
+              <span className="edv-eyebrow-dot" aria-hidden="true" />
+              Ready when you are
+            </p>
+            <h2 id="final-cta-title">Build a Better Connected Learning Experience.</h2>
+          </Reveal>
 
-          <SectionReveal>
-            <h2 className="text-[1.75rem] lg:text-[2.75rem] font-bold tracking-[-0.02em] text-[var(--color-text-primary)] mb-4">
-              Build a Better Connected Learning Experience.
-            </h2>
-          </SectionReveal>
-
-          <SectionReveal delay={0.1}>
-            <p className="mb-8 text-lg text-[var(--color-text-secondary)] leading-relaxed max-w-2xl mx-auto">
+          <Reveal delay={90}>
+            <p>
               Bring your entire educational ecosystem together with Edvarq — one intelligent
               platform for operations, learning, progress and family engagement.
             </p>
-          </SectionReveal>
+          </Reveal>
 
-          <SectionReveal delay={0.2} className="flex flex-col sm:flex-row gap-4 justify-center">
-            <WavyButton href="/login">
-              Get Started <ArrowRight className="h-4 w-4 shrink-0" />
-            </WavyButton>
-            <Link
-              to="#platform-capabilities"
-              className="inline-flex min-h-[48px] items-center justify-center rounded-[var(--radius-xl)] border border-[var(--color-border-default)] bg-white px-6 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-colors duration-[var(--transition-base)] hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-brand-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)]"
-            >
-              Explore the Platform
-            </Link>
-          </SectionReveal>
+          <Reveal delay={160}>
+            <div className="edv-cta-actions">
+              <Button to="/login" size="lg" arrow>
+                Get Started
+              </Button>
+              <Button href="#platform-capabilities" variant="secondary" size="lg">
+                Explore the Platform
+              </Button>
+            </div>
+          </Reveal>
+
+          <Reveal delay={220}>
+            <ul className="edv-cta-trust">
+              {TRUST_POINTS.map((point) => (
+                <li key={point}>
+                  <Check size={14} aria-hidden="true" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </div>
     </section>

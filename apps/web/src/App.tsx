@@ -6,6 +6,7 @@ import { Skeleton, ToastProvider } from '@/components/ui';
 import { AuthProvider, getRoleHomePath, useAuth } from '@/features/auth/AuthContext';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
+import { AssistantHost } from '@/features/ai/AssistantHost';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { UnauthorizedPage } from '@/pages/UnauthorizedPage';
 import LandingPage from '@/pages/LandingPage';
@@ -18,6 +19,9 @@ const SchoolInspectionPage = lazy(() => import('@/features/super-admin/SchoolIns
 const PlatformGovernancePage = lazy(() => import('@/features/super-admin/PlatformGovernancePage'));
 const PlatformSettingsPage = lazy(() => import('@/features/super-admin/PlatformSettingsPage'));
 const PlatformUsersPage = lazy(() => import('@/features/super-admin/PlatformUsersPage'));
+const InstitutionRequestsPage = lazy(
+  () => import('@/features/super-admin/InstitutionRequestsPage'),
+);
 const SchoolAdminDashboardPage = lazy(() => import('@/features/admin/SchoolAdminDashboardPage'));
 const AcademicSetupPage = lazy(() => import('@/features/admin/AcademicSetupPage'));
 const StaffDirectoryPage = lazy(() => import('@/features/admin/StaffDirectoryPage'));
@@ -42,6 +46,25 @@ const BulkImportPage = lazy(() =>
 const SchoolOnboardingPage = lazy(() => import('@/features/admin/SchoolOnboardingPage'));
 const AcceptInvitationPage = lazy(() => import('@/features/auth/AcceptInvitationPage'));
 const ForgotPasswordPage = lazy(() => import('@/features/auth/ForgotPasswordPage'));
+const StaffLoginPage = lazy(() => import('@/features/auth/StaffLoginPage'));
+const RegistrationWizardPage = lazy(() =>
+  import('@/features/registration/RegistrationWizardPage').then((m) => ({
+    default: m.RegistrationWizardPage,
+  })),
+);
+const VerifyRegistrationEmailPage = lazy(() =>
+  import('@/features/registration/VerifyRegistrationEmailPage').then((m) => ({
+    default: m.VerifyRegistrationEmailPage,
+  })),
+);
+const RegistrationStatusPage = lazy(() =>
+  import('@/features/registration/RegistrationStatusPage').then((m) => ({
+    default: m.RegistrationStatusPage,
+  })),
+);
+const AssistantPage = lazy(() =>
+  import('@/features/ai/AssistantPage').then((m) => ({ default: m.AssistantPage })),
+);
 
 const TeacherDashboardPage = lazy(() => import('@/features/teacher/TeacherDashboardPage'));
 const TeacherClassesPage = lazy(() => import('@/features/teacher/TeacherClassesPage'));
@@ -162,9 +185,27 @@ export function App() {
             <Routes>
               <Route path="/" element={<RootRedirect />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/staff/login" element={<StaffLoginPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
-              <Route path="/unauthorized" element={<UnauthorizedPage />} />
+              <Route path="/register" element={<RegistrationWizardPage />} />
+              <Route path="/register/verify" element={<VerifyRegistrationEmailPage />} />
+              <Route path="/register/status" element={<RegistrationStatusPage />} />
+              <Route path="/register/status/:reference" element={<RegistrationStatusPage />} />
+              <Route
+                path="/unauthorized"
+                element={<UnauthorizedPage />}
+              />
+              <Route
+                path="/assistant"
+                element={
+                  <ProtectedRoute
+                    allowedRoles={['SUPER_ADMIN', 'SCHOOL_ADMIN', 'TEACHER', 'STUDENT', 'PARENT']}
+                  >
+                    <AssistantPage />
+                  </ProtectedRoute>
+                }
+              />
 
               <Route
                 path="/super-admin"
@@ -195,6 +236,14 @@ export function App() {
                 element={
                   <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
                     <PlatformUsersPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/super-admin/institution-requests"
+                element={
+                  <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
+                    <InstitutionRequestsPage />
                   </ProtectedRoute>
                 }
               />
@@ -630,6 +679,7 @@ export function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
+          <AssistantHost />
         </AuthProvider>
       </ToastProvider>
     </ErrorBoundary>

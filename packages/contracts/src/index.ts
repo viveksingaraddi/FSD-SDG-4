@@ -8,7 +8,7 @@
  * MUST NOT import backend-only packages.
  */
 
-import type { AttendanceStatus } from '@fsd-sdg4/shared-types';
+import type { AttendanceStatus, UserRole } from '@fsd-sdg4/shared-types';
 
 export type {
   ApiSuccessResponse,
@@ -59,6 +59,18 @@ export const API_ROUTES = {
     INVITATIONS: '/api/v1/super-admin/invitations',
     SETTINGS: '/api/v1/super-admin/settings',
     USERS: '/api/v1/super-admin/users',
+    INSTITUTION_APPLICATIONS: '/api/v1/super-admin/institution-applications',
+  },
+  // Public institution self-registration (Phase 15)
+  INSTITUTION_REGISTRATION: {
+    APPLICATIONS: '/api/v1/institution-registration/applications',
+    APPLICATION: '/api/v1/institution-registration/applications/:reference',
+    DOCUMENTS: '/api/v1/institution-registration/applications/:reference/documents',
+    DOCUMENT: '/api/v1/institution-registration/applications/:reference/documents/:documentId',
+    SUBMIT: '/api/v1/institution-registration/applications/:reference/submit',
+    VERIFY_EMAIL: '/api/v1/institution-registration/verify-email',
+    RESEND_VERIFICATION: '/api/v1/institution-registration/resend-verification',
+    STATUS: '/api/v1/institution-registration/status/:reference',
   },
   // School admin (Phase 10)
   SCHOOL: {
@@ -134,6 +146,19 @@ export const API_ROUTES = {
     SUPPORT_MESSAGES: '/api/v1/student/support/messages',
     SUPPORT_ISSUES: '/api/v1/student/support/issues',
     SEARCH: '/api/v1/student/search',
+  },
+  // Edvarq AI — role-aware, permission-scoped assistant
+  AI: {
+    STATUS: '/api/v1/ai/status',
+    SUGGESTIONS: '/api/v1/ai/suggestions',
+    CONVERSATIONS: '/api/v1/ai/conversations',
+    CONVERSATION: '/api/v1/ai/conversations/:conversationId',
+    MESSAGES: '/api/v1/ai/conversations/:conversationId/messages',
+    REGENERATE: '/api/v1/ai/conversations/:conversationId/regenerate',
+    MESSAGE_FEEDBACK: '/api/v1/ai/conversations/:conversationId/messages/:messageId/feedback',
+    ACTION_CONFIRM: '/api/v1/ai/conversations/:conversationId/actions/:actionId/confirm',
+    ACTION_REJECT: '/api/v1/ai/conversations/:conversationId/actions/:actionId/reject',
+    USAGE: '/api/v1/ai/usage',
   },
 } as const;
 
@@ -1139,3 +1164,267 @@ export interface ChildAssignmentsResponseDto {
   studentName: string;
   assignments: ParentAssignmentItemDto[];
 }
+
+// ─── Institution Self-Registration DTOs (Phase 15) ──────────────────────────
+
+export type InstitutionType =
+  'K12_SCHOOL' | 'HIGHER_EDUCATION' | 'VOCATIONAL_TRAINING' | 'EARLY_CHILDHOOD' | 'OTHER';
+
+export type InstitutionApplicationStatus =
+  | 'DRAFT'
+  | 'EMAIL_VERIFICATION_PENDING'
+  | 'SUBMITTED'
+  | 'UNDER_REVIEW'
+  | 'ADDITIONAL_INFORMATION_REQUIRED'
+  | 'APPROVED'
+  | 'REJECTED';
+
+export type InstitutionDocumentType =
+  | 'REGISTRATION_CERTIFICATE'
+  | 'ACCREDITATION_CERTIFICATE'
+  | 'GOVERNMENT_ID'
+  | 'TAX_CLEARANCE'
+  | 'OTHER';
+
+export type InstitutionDocumentStatus = 'PENDING' | 'VERIFIED' | 'REJECTED';
+
+export interface InstitutionApplicationDocumentDto {
+  id: string;
+  type: InstitutionDocumentType;
+  status: InstitutionDocumentStatus;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+}
+
+export interface InstitutionApplicationDto {
+  id: string;
+  reference: string;
+  status: InstitutionApplicationStatus;
+  institutionName: string;
+  institutionType: InstitutionType | null;
+  affiliationBoard: string | null;
+  establishedYear: number | null;
+  websiteUrl: string | null;
+  institutionDescription: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  stateRegion: string | null;
+  postalCode: string | null;
+  country: string | null;
+  contactPhone: string | null;
+  contactEmail: string | null;
+  adminFirstName: string | null;
+  adminLastName: string | null;
+  adminEmail: string | null;
+  adminPhone: string | null;
+  adminDesignation: string | null;
+  emailVerified: boolean;
+  emailVerifiedAt: string | null;
+  verificationEmailSentAt: string | null;
+  submittedAt: string | null;
+  underReviewAt: string | null;
+  decisionAt: string | null;
+  reviewMessage: string | null;
+  lastAutosavedAt: string | null;
+  schoolId: string | null;
+  adminUserId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  documents: InstitutionApplicationDocumentDto[];
+}
+
+export interface InstitutionApplicationSummaryDto {
+  id: string;
+  reference: string;
+  status: InstitutionApplicationStatus;
+  institutionName: string;
+  institutionType: InstitutionType | null;
+  contactEmail: string | null;
+  adminFirstName: string | null;
+  adminLastName: string | null;
+  adminEmail: string | null;
+  adminDesignation: string | null;
+  city: string | null;
+  country: string | null;
+  emailVerified: boolean;
+  emailVerifiedAt: string | null;
+  submittedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  documentsCount: number;
+  schoolId: string | null;
+}
+
+export interface InstitutionApplicationTimelineEntryDto {
+  status: InstitutionApplicationStatus;
+  label: string;
+  description: string;
+  at: string | null;
+}
+
+export interface InstitutionApplicationStatusDto {
+  reference: string;
+  status: InstitutionApplicationStatus;
+  institutionName: string;
+  submittedAt: string | null;
+  updatedAt: string;
+  decisionAt: string | null;
+  reviewMessage: string | null;
+  emailVerified: boolean;
+  documentsCount: number;
+  timeline: InstitutionApplicationTimelineEntryDto[];
+}
+
+export interface CreateInstitutionApplicationResultDto {
+  id: string;
+  reference: string;
+  draftToken: string;
+  draftTokenExpiresAt: string;
+  application: InstitutionApplicationDto;
+}
+
+export interface SubmitInstitutionApplicationResultDto {
+  reference: string;
+  status: InstitutionApplicationStatus;
+  verificationRequired: boolean;
+  submittedAt: string | null;
+  verificationExpiresAt: string | null;
+  /**
+   * Development-only convenience value. Production responses never include the
+   * raw verification URL or token.
+   */
+  verificationUrl?: string;
+}
+
+export interface VerifyInstitutionEmailResultDto {
+  reference: string;
+  status: InstitutionApplicationStatus;
+  institutionName: string;
+  submittedAt: string | null;
+}
+
+export interface ApproveInstitutionApplicationResultDto {
+  application: InstitutionApplicationDto;
+  schoolId: string;
+  adminUserId: string;
+  invitationId: string | null;
+  invitationUrl: string | null;
+  emailDelivered: boolean;
+  emailError: string | null;
+}
+
+// ─── Edvarq AI DTOs ─────────────────────────────────────────────────────────
+
+export type AiMessageRole = 'USER' | 'ASSISTANT';
+export type AiFeedbackRating = 'UP' | 'DOWN';
+export type AiActionStatus = 'PENDING' | 'EXECUTED' | 'REJECTED' | 'EXPIRED' | 'FAILED';
+export type AiMetricTone = 'default' | 'positive' | 'warning' | 'critical';
+
+export interface AiSourceDto {
+  tool: string;
+  label: string;
+  dataAsOf: string;
+}
+
+export interface AiMetricDto {
+  label: string;
+  value: string;
+  hint?: string;
+  tone?: AiMetricTone;
+}
+
+export interface AiTableDto {
+  title?: string;
+  columns: string[];
+  rows: string[][];
+}
+
+export interface AiChartPointDto {
+  label: string;
+  value: number;
+}
+
+export interface AiChartDto {
+  type: 'bar';
+  title: string;
+  unit?: string;
+  series: AiChartPointDto[];
+}
+
+export interface AiActionPreviewDto {
+  id: string;
+  toolName: string;
+  title: string;
+  summary: string;
+  changes: Array<{ label: string; value: string }>;
+  status: AiActionStatus;
+  expiresAt: string;
+}
+
+export interface AiMessageDto {
+  id: string;
+  role: AiMessageRole;
+  content: string;
+  createdAt: string;
+  metrics?: AiMetricDto[];
+  tables?: AiTableDto[];
+  charts?: AiChartDto[];
+  sources?: AiSourceDto[];
+  action?: AiActionPreviewDto;
+  model?: string;
+  feedbackRating?: AiFeedbackRating;
+}
+
+export interface AiConversationSummaryDto {
+  id: string;
+  title: string;
+  role: UserRole;
+  lastMessageAt: string;
+  createdAt: string;
+  messageCount: number;
+}
+
+export interface AiConversationDto extends AiConversationSummaryDto {
+  messages: AiMessageDto[];
+}
+
+export interface AiSuggestedPromptDto {
+  id: string;
+  label: string;
+  prompt: string;
+}
+
+export interface AiStatusDto {
+  enabled: boolean;
+  provider: string;
+  model: string | null;
+  streaming: boolean;
+  retentionDays: number;
+}
+
+export interface AiSendMessageResultDto {
+  conversationId: string;
+  userMessage: AiMessageDto;
+  assistantMessage: AiMessageDto;
+}
+
+export interface AiUsageSummaryDto {
+  periodDays: number;
+  conversations: number;
+  messages: number;
+  toolInvocations: number;
+  pendingActions: number;
+  promptTokens: number;
+  completionTokens: number;
+  lastRequestAt: string | null;
+}
+
+export type AiStreamEvent =
+  | { type: 'meta'; conversationId: string; messageId: string }
+  | { type: 'delta'; text: string }
+  | { type: 'tool'; name: string; status: 'started' | 'completed' }
+  | { type: 'done'; message: AiMessageDto }
+  | { type: 'error'; detail: string };

@@ -713,7 +713,11 @@ export const updateStudentProfilePatchSchema = z.object({
 });
 
 export const submitStudentAssignmentSchema = z.object({
-  responseText: z.string().trim().min(15, 'Please write at least 15 characters in your response.').max(10000),
+  responseText: z
+    .string()
+    .trim()
+    .min(15, 'Please write at least 15 characters in your response.')
+    .max(10000),
   fileName: z.string().trim().max(255).optional(),
   fileSizeLabel: z.string().trim().max(64).optional(),
 });
@@ -766,3 +770,285 @@ export const resetPasswordWithOtpOrTokenSchema = z.union([
 export type ForgotPasswordRequestInput = z.infer<typeof forgotPasswordRequestSchema>;
 export type VerifyResetOtpInput = z.infer<typeof verifyResetOtpSchema>;
 export type ResetPasswordWithOtpOrTokenInput = z.infer<typeof resetPasswordWithOtpOrTokenSchema>;
+
+// ─── Institution Self-Registration Schemas ──────────────────────────────────
+
+export const institutionTypeSchema = z.enum([
+  'K12_SCHOOL',
+  'HIGHER_EDUCATION',
+  'VOCATIONAL_TRAINING',
+  'EARLY_CHILDHOOD',
+  'OTHER',
+]);
+
+export const institutionApplicationStatusSchema = z.enum([
+  'DRAFT',
+  'EMAIL_VERIFICATION_PENDING',
+  'SUBMITTED',
+  'UNDER_REVIEW',
+  'ADDITIONAL_INFORMATION_REQUIRED',
+  'APPROVED',
+  'REJECTED',
+]);
+
+export const institutionDocumentTypeSchema = z.enum([
+  'REGISTRATION_CERTIFICATE',
+  'ACCREDITATION_CERTIFICATE',
+  'GOVERNMENT_ID',
+  'TAX_CLEARANCE',
+  'OTHER',
+]);
+
+export const institutionApplicationReferenceSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^EDV-\d{4}-[A-Z0-9]{6,10}$/, {
+    message: 'Application reference must look like EDV-2026-AB12CD',
+  });
+
+export const registrationDraftTokenSchema = z
+  .string()
+  .trim()
+  .regex(/^[a-f0-9]{64}$/, { message: 'Invalid registration access token' });
+
+const optionalTrimmedText = (max: number, message?: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, message)
+    .optional()
+    .transform((value) => (value === undefined || value === '' ? undefined : value));
+
+const optionalWebsiteSchema = z
+  .string()
+  .trim()
+  .max(255)
+  .optional()
+  .transform((value) => (value === undefined || value === '' ? undefined : value))
+  .refine(
+    (value) => value === undefined || /^https?:\/\/[^\s]+$/i.test(value),
+    'Website must start with http:// or https://',
+  );
+
+const phoneNumberSchema = z
+  .string()
+  .trim()
+  .min(7, 'Please enter a valid contact number')
+  .max(32, 'Contact number is too long')
+  .regex(/^[+()\d\s.-]+$/, 'Contact number contains unsupported characters');
+
+const optionalPhoneNumberSchema = z
+  .string()
+  .trim()
+  .max(32)
+  .optional()
+  .transform((value) => (value === undefined || value === '' ? undefined : value))
+  .refine(
+    (value) => value === undefined || /^[+()\d\s.-]{7,32}$/.test(value),
+    'Please enter a valid phone number',
+  );
+
+export const institutionProfileStepSchema = z.object({
+  institutionName: nonEmptyString('Institution name').max(200, 'Institution name is too long'),
+  institutionType: institutionTypeSchema,
+  affiliationBoard: optionalTrimmedText(200),
+  establishedYear: z.preprocess(
+    (value) => (value === '' || value === null || value === undefined ? undefined : value),
+    z.coerce
+      .number()
+      .int()
+      .min(1800, 'Established year must be after 1800')
+      .max(new Date().getFullYear(), 'Established year cannot be in the future')
+      .optional(),
+  ),
+  websiteUrl: optionalWebsiteSchema,
+  institutionDescription: optionalTrimmedText(2000),
+});
+
+export const institutionLocationStepSchema = z.object({
+  addressLine1: nonEmptyString('Address line 1').max(200),
+  addressLine2: optionalTrimmedText(200),
+  city: nonEmptyString('City').max(100),
+  stateRegion: nonEmptyString('State / region').max(100),
+  postalCode: nonEmptyString('Postal code').max(20),
+  country: nonEmptyString('Country').max(100),
+  contactPhone: phoneNumberSchema,
+  contactEmail: emailSchema,
+});
+
+export const institutionAdministratorStepSchema = z.object({
+  adminFirstName: nonEmptyString('First name').max(100),
+  adminLastName: nonEmptyString('Last name').max(100),
+  adminEmail: emailSchema,
+  adminPhone: optionalPhoneNumberSchema,
+  adminDesignation: nonEmptyString('Designation').max(120),
+});
+
+export const createInstitutionApplicationSchema = z.object({
+  institutionName: nonEmptyString('Institution name').max(200, 'Institution name is too long'),
+});
+
+export const updateInstitutionApplicationSchema = z
+  .object({
+    ...institutionProfileStepSchema.shape,
+    ...institutionLocationStepSchema.shape,
+    ...institutionAdministratorStepSchema.shape,
+  })
+  .partial();
+
+export const submitInstitutionApplicationSchema = z
+  .object({
+    ...institutionProfileStepSchema.shape,
+    ...institutionLocationStepSchema.shape,
+    ...institutionAdministratorStepSchema.shape,
+    termsAccepted: z.literal(true, {
+      message: 'You must accept the terms of service',
+    }),
+    declarationAccepted: z.literal(true, {
+      message: 'You must confirm the information is accurate',
+    }),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.websiteUrl && data.institutionType === undefined) {
+      return;
+    }
+    if (data.establishedYear !== undefined && data.establishedYear > new Date().getFullYear()) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['establishedYear'],
+        message: 'Established year cannot be in the future',
+      });
+    }
+  });
+
+export const institutionApplicationReferenceParamSchema = z.object({
+  reference: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^EDV-\d{4}-[A-Z0-9]{6,10}$/, { message: 'Invalid application reference' }),
+});
+
+export const verifyInstitutionEmailSchema = z.object({
+  token: z.string().trim().min(32, 'Verification token is required').max(256),
+});
+
+export const resendInstitutionVerificationSchema = z.object({
+  reference: institutionApplicationReferenceSchema,
+});
+
+export const institutionApplicationFilterQuerySchema = paginationSchema.extend({
+  status: institutionApplicationStatusSchema.optional(),
+  search: searchQuerySchema,
+});
+
+export const approveInstitutionApplicationSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(2)
+    .max(64)
+    .regex(/^[A-Z0-9_-]+$/, 'Code may contain letters, numbers, hyphens, and underscores')
+    .optional(),
+  subdomain: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(2)
+    .max(64)
+    .regex(/^[a-z0-9-]+$/, 'Subdomain may contain lowercase letters, numbers, and hyphens')
+    .optional(),
+  message: optionalTrimmedText(1000),
+});
+
+export const rejectInstitutionApplicationSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(10, 'Please provide a clear rejection reason (at least 10 characters)')
+    .max(2000),
+});
+
+export const requestInstitutionInformationSchema = z.object({
+  message: z
+    .string()
+    .trim()
+    .min(10, 'Please describe the additional information required (at least 10 characters)')
+    .max(2000),
+});
+
+export type InstitutionTypeInput = z.infer<typeof institutionTypeSchema>;
+export type InstitutionApplicationStatusValue = z.infer<typeof institutionApplicationStatusSchema>;
+export type InstitutionDocumentTypeInput = z.infer<typeof institutionDocumentTypeSchema>;
+export type InstitutionProfileStepInput = z.infer<typeof institutionProfileStepSchema>;
+export type InstitutionLocationStepInput = z.infer<typeof institutionLocationStepSchema>;
+export type InstitutionAdministratorStepInput = z.infer<typeof institutionAdministratorStepSchema>;
+export type CreateInstitutionApplicationInput = z.infer<typeof createInstitutionApplicationSchema>;
+export type UpdateInstitutionApplicationInput = z.infer<typeof updateInstitutionApplicationSchema>;
+export type SubmitInstitutionApplicationInput = z.infer<typeof submitInstitutionApplicationSchema>;
+export type InstitutionApplicationFilterQuery = z.infer<
+  typeof institutionApplicationFilterQuerySchema
+>;
+export type ApproveInstitutionApplicationInput = z.infer<
+  typeof approveInstitutionApplicationSchema
+>;
+export type RejectInstitutionApplicationInput = z.infer<typeof rejectInstitutionApplicationSchema>;
+export type RequestInstitutionInformationInput = z.infer<
+  typeof requestInstitutionInformationSchema
+>;
+
+// ─── Edvarq AI ──────────────────────────────────────────────────────────────
+
+export const aiConversationIdParamsSchema = z.object({
+  conversationId: uuidSchema,
+});
+
+export const aiMessageParamsSchema = z.object({
+  conversationId: uuidSchema,
+  messageId: uuidSchema,
+});
+
+export const aiActionParamsSchema = z.object({
+  conversationId: uuidSchema,
+  actionId: uuidSchema,
+});
+
+export const createAiConversationSchema = z.object({
+  title: z.string().trim().min(1).max(200).optional(),
+});
+
+export const sendAiMessageSchema = z.object({
+  content: z
+    .string()
+    .trim()
+    .min(1, 'Message cannot be empty')
+    .max(4000, 'Message must be 4000 characters or fewer'),
+  stream: z.boolean().default(false),
+  conversationId: uuidSchema.optional(),
+});
+
+export const aiMessageFeedbackSchema = z.object({
+  rating: z.enum(['UP', 'DOWN']),
+  note: z.string().trim().max(1000).optional(),
+});
+
+export const aiConversationsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+  cursor: z.string().uuid().optional(),
+});
+
+export const aiUsageQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(90).default(30),
+});
+
+export const aiSuggestionsQuerySchema = z.object({
+  path: z.string().trim().max(200).optional(),
+});
+
+export type SendAiMessageInput = z.infer<typeof sendAiMessageSchema>;
+export type AiMessageFeedbackInput = z.infer<typeof aiMessageFeedbackSchema>;
+export type AiConversationsQuery = z.infer<typeof aiConversationsQuerySchema>;
+export type AiUsageQuery = z.infer<typeof aiUsageQuerySchema>;
+export type AiSuggestionsQuery = z.infer<typeof aiSuggestionsQuerySchema>;

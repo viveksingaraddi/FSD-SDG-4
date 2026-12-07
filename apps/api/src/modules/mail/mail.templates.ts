@@ -417,6 +417,201 @@ Need help? Contact ${supportEmail}.
   return { subject, html, text };
 }
 
+export type InstitutionEmailTemplateType =
+  | 'VERIFICATION'
+  | 'SUBMITTED'
+  | 'INFO_REQUIRED'
+  | 'APPROVED'
+  | 'REJECTED';
+
+export interface InstitutionEmailTemplateParams {
+  type: InstitutionEmailTemplateType;
+  recipientEmail: string;
+  recipientName?: string | null | undefined;
+  institutionName: string;
+  reference: string;
+  actionUrl?: string | undefined;
+  message?: string | null | undefined;
+  expiresAt?: Date | undefined;
+  supportEmail?: string | undefined;
+}
+
+const INSTITUTION_EMAIL_COPY: Record<
+  InstitutionEmailTemplateType,
+  { subject: string; eyebrow: string; heading: string; intro: string; cta: string | null }
+> = {
+  VERIFICATION: {
+    subject: 'Verify your institution email — EDVARQ application',
+    eyebrow: 'APPLICATION EMAIL VERIFICATION',
+    heading: 'Confirm your institution email',
+    intro:
+      'Your institution application has been prepared. Verify the administrator email address to submit it for platform review.',
+    cta: 'Verify email & submit application',
+  },
+  SUBMITTED: {
+    subject: 'Your EDVARQ institution application was submitted',
+    eyebrow: 'APPLICATION SUBMITTED',
+    heading: 'Your application is in the review queue',
+    intro:
+      'Thank you. Your institution application has been submitted successfully and is now awaiting review by the EDVARQ platform team.',
+    cta: 'Track application status',
+  },
+  INFO_REQUIRED: {
+    subject: 'Additional information required — EDVARQ application',
+    eyebrow: 'ACTION REQUIRED',
+    heading: 'We need a little more information',
+    intro:
+      'The platform review team has requested additional information before your institution application can proceed.',
+    cta: 'Review the request',
+  },
+  APPROVED: {
+    subject: 'Your institution has been approved — EDVARQ',
+    eyebrow: 'APPLICATION APPROVED',
+    heading: 'Welcome to EDVARQ',
+    intro:
+      'Your institution application has been approved and your isolated tenant workspace has been provisioned.',
+    cta: 'Open your workspace',
+  },
+  REJECTED: {
+    subject: 'Update on your EDVARQ institution application',
+    eyebrow: 'APPLICATION DECISION',
+    heading: 'An update on your application',
+    intro:
+      'After careful review, the platform team is unable to approve your institution application at this time.',
+    cta: 'View application status',
+  },
+};
+
+export function renderInstitutionEmail(
+  params: InstitutionEmailTemplateParams,
+): RenderedEmail {
+  const copy = INSTITUTION_EMAIL_COPY[params.type];
+  const supportEmail = params.supportEmail ?? 'support@fsd-sdg4.edu';
+  const recipientName = params.recipientName?.trim() || 'Institution Administrator';
+  const actionUrl = params.actionUrl;
+  const message = params.message?.trim();
+  const formattedExpiry = params.expiresAt
+    ? params.expiresAt.toLocaleString('en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      })
+    : null;
+
+  const ctaBlock =
+    actionUrl !== undefined
+      ? `<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 8px 0 24px 0;">
+                <tr>
+                  <td align="left">
+                    <a href="${escapeHtml(actionUrl)}" style="display: inline-block; background-color: #2457E6; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 700; padding: 14px 22px; border-radius: 10px;">
+                      ${escapeHtml(copy.cta ?? 'Open EDVARQ')}
+                    </a>
+                  </td>
+                </tr>
+              </table>`
+      : '';
+
+  const messageBlock = message
+    ? `<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #EFF6FF; border-left: 3px solid #2F6BFF; border-radius: 0 8px 8px 0; margin-bottom: 24px;">
+                <tr>
+                  <td style="padding: 14px 18px;">
+                    <p style="margin: 0 0 4px 0; color: #1E40AF; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;">Message from the review team</p>
+                    <p style="margin: 0; color: #1E293B; font-size: 13px; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(message)}</p>
+                  </td>
+                </tr>
+              </table>`
+    : '';
+
+  const expiryBlock = formattedExpiry
+    ? `<p style="margin: 0 0 16px 0; color: #64748B; font-size: 12px;">This secure link expires on <strong>${escapeHtml(formattedExpiry)}</strong>.</p>`
+    : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(copy.subject)}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #F5F8FF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #F5F8FF; padding: 32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #FFFFFF; border-radius: 14px; overflow: hidden; border: 1px solid #DDE5F4; box-shadow: 0 10px 30px -12px rgba(11, 21, 48, 0.18);">
+          <tr>
+            <td style="background-color: #070D1F; padding: 28px 32px;">
+              <span style="display: inline-block; background-color: #2F6BFF; color: #FFFFFF; font-weight: 700; font-size: 10px; letter-spacing: 1px; padding: 4px 10px; border-radius: 6px; text-transform: uppercase;">
+                ${escapeHtml(copy.eyebrow)}
+              </span>
+              <h1 style="margin: 14px 0 0 0; color: #FFFFFF; font-size: 22px; font-weight: 800; line-height: 1.3;">
+                ${escapeHtml(copy.heading)}
+              </h1>
+              <p style="margin: 6px 0 0 0; color: #B4C0DC; font-size: 13px;">
+                One institution. One connected intelligence platform.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 32px;">
+              <p style="margin: 0 0 14px 0; color: #1E293B; font-size: 14px; line-height: 1.6;">
+                Hello <strong>${escapeHtml(recipientName)}</strong>,
+              </p>
+              <p style="margin: 0 0 20px 0; color: #334155; font-size: 14px; line-height: 1.6;">
+                ${escapeHtml(copy.intro)}
+              </p>
+
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; margin-bottom: 24px;">
+                <tr>
+                  <td style="padding: 16px 18px;">
+                    <p style="margin: 0 0 6px 0; color: #64748B; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;">Institution</p>
+                    <p style="margin: 0 0 12px 0; color: #0F172A; font-size: 15px; font-weight: 700;">${escapeHtml(params.institutionName)}</p>
+                    <p style="margin: 0 0 6px 0; color: #64748B; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;">Application reference</p>
+                    <p style="margin: 0; color: #0F172A; font-size: 14px; font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; font-weight: 700; letter-spacing: 0.5px;">${escapeHtml(params.reference)}</p>
+                  </td>
+                </tr>
+              </table>
+
+              ${messageBlock}
+              ${expiryBlock}
+              ${ctaBlock}
+
+              <p style="margin: 0; color: #64748B; font-size: 12px; line-height: 1.6;">
+                If you did not request this application, you can safely ignore this email or contact
+                <a href="mailto:${escapeHtml(supportEmail)}" style="color: #2457E6; text-decoration: none;">${escapeHtml(supportEmail)}</a>.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #F8FAFC; padding: 20px 32px; border-top: 1px solid #E2E8F0; text-align: center;">
+              <p style="margin: 0 0 4px 0; color: #64748B; font-size: 12px; font-weight: 600;">EDVARQ &bull; Institutional Onboarding</p>
+              <p style="margin: 0; color: #94A3B8; font-size: 10px;">The Edvarq name is a working brand pending trademark and domain clearance.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const text = `EDVARQ — ${copy.eyebrow}
+
+${copy.heading}
+
+Hello ${recipientName},
+
+${copy.intro}
+
+Institution: ${params.institutionName}
+Application reference: ${params.reference}
+${message ? `\nMessage from the review team:\n${message}\n` : ''}
+${actionUrl ? `\n${copy.cta ?? 'Open EDVARQ'}: ${actionUrl}\n` : ''}
+${formattedExpiry ? `\nThis secure link expires on ${formattedExpiry}.\n` : ''}
+If you did not request this application, contact ${supportEmail}.
+`;
+
+  return { subject: copy.subject, html, text };
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')

@@ -41,7 +41,7 @@ describe('Super Admin Portal', () => {
               data: {
                 user: {
                   id: 'sup-1',
-                  email: 'superadmin@example.edu',
+                  email: 'viveksingaraddi@gmail.com',
                   role: 'SUPER_ADMIN',
                   schoolId: null,
                   status: 'ACTIVE',
@@ -88,7 +88,7 @@ describe('Super Admin Portal', () => {
               data: {
                 user: {
                   id: 'sup-1',
-                  email: 'superadmin@example.edu',
+                  email: 'viveksingaraddi@gmail.com',
                   role: 'SUPER_ADMIN',
                   schoolId: null,
                   status: 'ACTIVE',
@@ -190,7 +190,7 @@ describe('Super Admin Portal', () => {
               data: {
                 user: {
                   id: 'sup-1',
-                  email: 'superadmin@example.edu',
+                  email: 'viveksingaraddi@gmail.com',
                   role: 'SUPER_ADMIN',
                   schoolId: null,
                   status: 'ACTIVE',
@@ -254,7 +254,7 @@ describe('Super Admin Portal', () => {
               data: {
                 user: {
                   id: 'sup-1',
-                  email: 'superadmin@example.edu',
+                  email: 'viveksingaraddi@gmail.com',
                   role: 'SUPER_ADMIN',
                   schoolId: null,
                   status: 'ACTIVE',
@@ -309,7 +309,7 @@ describe('Super Admin Portal', () => {
               data: {
                 user: {
                   id: 'sup-1',
-                  email: 'superadmin@example.edu',
+                  email: 'viveksingaraddi@gmail.com',
                   role: 'SUPER_ADMIN',
                   schoolId: null,
                   status: 'ACTIVE',
@@ -399,7 +399,7 @@ describe('Super Admin Portal', () => {
               data: {
                 user: {
                   id: 'sup-1',
-                  email: 'superadmin@example.edu',
+                  email: 'viveksingaraddi@gmail.com',
                   role: 'SUPER_ADMIN',
                   schoolId: null,
                   status: 'ACTIVE',
@@ -497,7 +497,7 @@ describe('Super Admin Portal', () => {
               data: {
                 user: {
                   id: 'sup-1',
-                  email: 'superadmin@example.edu',
+                  email: 'viveksingaraddi@gmail.com',
                   role: 'SUPER_ADMIN',
                   schoolId: null,
                   status: 'ACTIVE',
@@ -578,7 +578,7 @@ describe('Super Admin Portal', () => {
               data: {
                 user: {
                   id: 'sup-1',
-                  email: 'superadmin@example.edu',
+                  email: 'viveksingaraddi@gmail.com',
                   role: 'SUPER_ADMIN',
                   schoolId: null,
                   status: 'ACTIVE',
@@ -598,7 +598,7 @@ describe('Super Admin Portal', () => {
                 id: 'log-1',
                 schoolId: null,
                 actorId: 'sup-1',
-                actorEmail: 'superadmin@example.edu',
+                actorEmail: 'viveksingaraddi@gmail.com',
                 action: 'PLATFORM_TENANT_PROVISIONED',
                 entityType: 'School',
                 entityId: 'sch-1',

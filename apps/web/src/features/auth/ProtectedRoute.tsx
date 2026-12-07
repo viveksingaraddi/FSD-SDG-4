@@ -32,7 +32,9 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
+  const authorizedRoles = user.roles && user.roles.length > 0 ? user.roles : [user.role];
+
+  if (allowedRoles && !allowedRoles.some((r) => authorizedRoles.includes(r))) {
     return <Navigate to="/unauthorized" replace />;
   }
 

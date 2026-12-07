@@ -5,9 +5,11 @@ import { env } from '../../config/env.js';
 import { logger } from '../../lib/logger.js';
 import { prisma } from '../../shared/db/prisma.js';
 import {
+  renderInstitutionEmail,
   renderInvitationEmail,
   renderPasswordResetOtpEmail,
   type EmailTemplateType,
+  type InstitutionEmailTemplateType,
   type RenderedEmail,
 } from './mail.templates.js';
 
@@ -265,6 +267,88 @@ export async function dispatchInvitationEmail(
 
     return { delivered: false, error: errorMsg, outboxId: outbox.id };
   }
+}
+
+export interface DispatchInstitutionEmailOptions {
+  type: InstitutionEmailTemplateType;
+  recipientEmail: string;
+  recipientName?: string | null | undefined;
+  institutionName: string;
+  reference: string;
+  actionUrl?: string | undefined;
+  message?: string | null | undefined;
+  expiresAt?: Date | undefined;
+}
+
+/**
+ * Dispatches institution self-registration lifecycle emails and records an
+ * EmailOutbox telemetry row. Raw verification tokens are never stored in the
+ * outbox metadata or logs.
+ */
+export async function dispatchInstitutionEmail(
+  options: DispatchInstitutionEmailOptions,
+): Promise<{ delivered: boolean; error?: string; outboxId: string }> {
+  const rendered = renderInstitutionEmail({
+    type: options.type,
+    recipientEmail: options.recipientEmail,
+    recipientName: options.recipientName,
+    institutionName: options.institutionName,
+    reference: options.reference,
+    actionUrl: options.actionUrl,
+    message: options.message,
+    expiresAt: options.expiresAt,
+  });
+
+  const outbox = await prisma.emailOutbox.create({
+    data: {
+      schoolId: null,
+      invitationId: null,
+      recipientEmail: options.recipientEmail.toLowerCase().trim(),
+      templateName: `INSTITUTION_${options.type}`,
+      subject: rendered.subject,
+      status: 'PENDING',
+      attempts: 0,
+      metadata: {
+        reference: options.reference,
+        institutionName: options.institutionName,
+      },
+    },
+  });
+
+  const sendResult = await sendMail({
+    to: options.recipientEmail,
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text,
+  });
+
+  const now = new Date();
+
+  if (sendResult.success) {
+    await prisma.emailOutbox.update({
+      where: { id: outbox.id },
+      data: {
+        status: 'SENT',
+        sentAt: now,
+        messageId: sendResult.messageId ?? null,
+        attempts: { increment: 1 },
+        lastError: null,
+      },
+    });
+    return { delivered: true, outboxId: outbox.id };
+  }
+
+  const errorMsg = sendResult.error || 'SMTP delivery failed';
+  await prisma.emailOutbox.update({
+    where: { id: outbox.id },
+    data: {
+      status: 'FAILED',
+      attempts: { increment: 1 },
+      lastError: errorMsg,
+    },
+  });
+
+  return { delivered: false, error: errorMsg, outboxId: outbox.id };
 }
 
 export interface DispatchPasswordResetOtpOptions {
