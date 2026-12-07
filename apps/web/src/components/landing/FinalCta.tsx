@@ -11,12 +11,7 @@ const TRUST_POINTS = ['Secure by design', 'Human-reviewed student support', 'WCA
  */
 export function FinalCTA() {
   return (
-    <section
-      id="final-cta"
-      className="edv-cta"
-      aria-labelledby="final-cta-title"
-      data-cursor-glow
-    >
+    <section id="final-cta" className="edv-cta" aria-labelledby="final-cta-title" data-cursor-glow>
       <CtaShapes />
 
       <div className="edv-container">

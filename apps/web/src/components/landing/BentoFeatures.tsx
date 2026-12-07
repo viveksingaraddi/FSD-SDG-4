@@ -146,10 +146,7 @@ function BentoTileCard({ tile, index }: { tile: BentoTile; index: number }) {
   const Icon = tile.icon;
 
   return (
-    <Reveal
-      delay={index * 70}
-      className={`edv-bento-card-wrap edv-bento-card--${tile.size}`}
-    >
+    <Reveal delay={index * 70} className={`edv-bento-card-wrap edv-bento-card--${tile.size}`}>
       <Card
         to="/login"
         tone="dark"
@@ -197,7 +194,6 @@ export function BentoFeatures() {
 
         <div className="edv-bento">
           <Reveal className="edv-bento-featured-wrap">
-
             <Card tone="dark" accent="#2F6BFF" className="edv-bento-featured" interactive>
               <div className="edv-bento-featured-copy">
                 <div className="edv-bento-head">

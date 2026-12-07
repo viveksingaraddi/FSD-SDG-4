@@ -97,13 +97,7 @@ export function EcosystemIllustration() {
             strokeWidth="1"
             strokeDasharray="4 5"
           />
-          <circle
-            cx="242"
-            cy="115"
-            r="52"
-            stroke="rgba(56, 189, 248, 0.25)"
-            strokeWidth="1.25"
-          />
+          <circle cx="242" cy="115" r="52" stroke="rgba(56, 189, 248, 0.25)" strokeWidth="1.25" />
 
           {/* Vector connections from central hub (242,115) to each of the 5 role nodes */}
           {/* Super Admin (top-left) */}
@@ -144,7 +138,15 @@ export function EcosystemIllustration() {
 
           {/* Subtle floating academic sparkline bars inside right orbital arc */}
           <g opacity="0.72">
-            <rect x="330" y="96" width="84" height="38" rx="8" fill="rgba(15, 23, 42, 0.78)" stroke="rgba(148, 163, 184, 0.22)" />
+            <rect
+              x="330"
+              y="96"
+              width="84"
+              height="38"
+              rx="8"
+              fill="rgba(15, 23, 42, 0.78)"
+              stroke="rgba(148, 163, 184, 0.22)"
+            />
             <rect x="340" y="116" width="7" height="10" rx="2" fill="#38BDF8" opacity="0.55" />
             <rect x="351" y="111" width="7" height="15" rx="2" fill="#38BDF8" opacity="0.75" />
             <rect x="362" y="106" width="7" height="20" rx="2" fill="#22D3EE" />
@@ -188,10 +190,7 @@ export function EcosystemIllustration() {
  */
 export function CompactEcosystemStrip() {
   return (
-    <div
-      aria-hidden="true"
-      className="flex flex-wrap items-center gap-1.5 pt-1 md:hidden"
-    >
+    <div aria-hidden="true" className="flex flex-wrap items-center gap-1.5 pt-1 md:hidden">
       {ROLE_NODES.map((node) => {
         const Icon = node.icon;
         return (

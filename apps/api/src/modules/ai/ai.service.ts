@@ -816,19 +816,13 @@ async function runAssistantTurn(
   let content = redactSensitiveOutput(accumulated).trim();
   if (content.length === 0) {
     if (primaryAction) {
-      content = 'The action is ready for your review. Confirm it below to apply the change, or cancel it.';
-    } else if (
-      metrics.length > 0 ||
-      tables.length > 0 ||
-      charts.length > 0 ||
-      sources.length > 0
-    ) {
+      content =
+        'The action is ready for your review. Confirm it below to apply the change, or cancel it.';
+    } else if (metrics.length > 0 || tables.length > 0 || charts.length > 0 || sources.length > 0) {
       // Provide a summary of available data from tool results
       const dataParts: string[] = [];
       if (metrics.length > 0) {
-        const metricSummaries = metrics
-          .map((m) => `${m.label}: ${m.value}`)
-          .join(', ');
+        const metricSummaries = metrics.map((m) => `${m.label}: ${m.value}`).join(', ');
         dataParts.push(`Key metrics: ${metricSummaries}`);
       }
       if (tables.length > 0) {

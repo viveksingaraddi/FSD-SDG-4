@@ -1,20 +1,8 @@
 import { useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  Info,
-  WifiOff,
-  X,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, Info, WifiOff, X } from 'lucide-react';
 
 export type StatusVariant =
-  | 'error'
-  | 'locked'
-  | 'success'
-  | 'warning'
-  | 'offline'
-  | 'invite-expired';
+  'error' | 'locked' | 'success' | 'warning' | 'offline' | 'invite-expired';
 
 export interface StatusMessageProps {
   variant: StatusVariant;

@@ -278,8 +278,7 @@ export const studentService = {
         message: `${a.subjectName} · ${a.dueLabel}`,
         timeAgo: a.dueDate,
         category: (a.status === 'REVIEWED' ? 'feedback' : 'assignment') as
-          | 'feedback'
-          | 'assignment',
+          'feedback' | 'assignment',
         isRead: readIds.has(`notif-asg-${a.id}`),
         linkTo: `/student/assignments/${a.id}`,
       })),

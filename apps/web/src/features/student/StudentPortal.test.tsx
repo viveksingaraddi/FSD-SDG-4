@@ -20,7 +20,11 @@ import {
   TIMETABLE_DATA,
 } from './data/studentMockData.js';
 import { studentService } from './services/studentService.js';
-import type { AssignmentStatus, StudentPreferences, StudentProfile } from './types/student.types.js';
+import type {
+  AssignmentStatus,
+  StudentPreferences,
+  StudentProfile,
+} from './types/student.types.js';
 
 function createTestState() {
   return structuredClone({
@@ -181,14 +185,16 @@ function setupStudentServiceMocks() {
   vi.spyOn(studentService, 'getAnnouncements').mockImplementation(async () =>
     structuredClone(testState.announcements),
   );
-  vi.spyOn(studentService, 'toggleAnnouncementRead').mockImplementation(async (id: string, isRead) => {
-    const idx = testState.announcements.findIndex((a) => a.id === id);
-    testState.announcements[idx] = {
-      ...testState.announcements[idx]!,
-      isRead: isRead ?? !testState.announcements[idx]!.isRead,
-    };
-    return structuredClone(testState.announcements[idx]!);
-  });
+  vi.spyOn(studentService, 'toggleAnnouncementRead').mockImplementation(
+    async (id: string, isRead) => {
+      const idx = testState.announcements.findIndex((a) => a.id === id);
+      testState.announcements[idx] = {
+        ...testState.announcements[idx]!,
+        isRead: isRead ?? !testState.announcements[idx]!.isRead,
+      };
+      return structuredClone(testState.announcements[idx]!);
+    },
+  );
   vi.spyOn(studentService, 'markAllAnnouncementsRead').mockImplementation(async () => {
     testState.announcements = testState.announcements.map((a) => ({ ...a, isRead: true }));
     return structuredClone(testState.announcements);

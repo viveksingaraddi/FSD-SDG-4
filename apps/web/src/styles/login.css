@@ -1,28 +1,28 @@
 /* Edvarq Login Design System CSS Variables & Reduced-Motion Utilities */
 
 :root {
-  --navy-950: #070D1F;
-  --navy-900: #0B1530;
-  --navy-800: #13214A;
-  --blue-600: #2457E6;
-  --blue-500: #2F6BFF;
-  --cyan-400: #22D3EE;
-  --surface-50: #F5F8FF;
-  --surface-0: #FFFFFF;
-  --border: #DDE5F4;
-  --ink-900: #0B1530;
-  --ink-600: #3F4D6D;
-  --ink-500: #5B6B8C;
-  --ink-on-dark: #B4C0DC;
-  --danger: #D92D20;
-  --success: #12B76A;
-  --warning: #F79009;
+  --navy-950: #070d1f;
+  --navy-900: #0b1530;
+  --navy-800: #13214a;
+  --blue-600: #2457e6;
+  --blue-500: #2f6bff;
+  --cyan-400: #22d3ee;
+  --surface-50: #f5f8ff;
+  --surface-0: #ffffff;
+  --border: #dde5f4;
+  --ink-900: #0b1530;
+  --ink-600: #3f4d6d;
+  --ink-500: #5b6b8c;
+  --ink-on-dark: #b4c0dc;
+  --danger: #d92d20;
+  --success: #12b76a;
+  --warning: #f79009;
 
-  --role-super-admin: #7C5CFF;
-  --role-school-admin: #2F6BFF;
-  --role-teacher: #22D3EE;
-  --role-student: #F59E0B;
-  --role-parent: #10B981;
+  --role-super-admin: #7c5cff;
+  --role-school-admin: #2f6bff;
+  --role-teacher: #22d3ee;
+  --role-student: #f59e0b;
+  --role-parent: #10b981;
 }
 
 .font-heading-jakarta {
@@ -74,7 +74,8 @@
 }
 
 @keyframes edv-chip-float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {

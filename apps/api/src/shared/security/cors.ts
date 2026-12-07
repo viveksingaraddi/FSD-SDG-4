@@ -14,9 +14,7 @@ function matchesWildcardPattern(pattern: string, origin: string): boolean {
   if (pattern === '*') return true;
   if (!pattern.includes('*')) return false;
 
-  const escaped = pattern
-    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/\*/g, '.*');
+  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
   const regex = new RegExp(`^${escaped}$`, 'i');
   return regex.test(origin);
 }
@@ -96,9 +94,7 @@ export function isOriginAllowed(origin: string | undefined, allowedOrigins: stri
   return false;
 }
 
-export function createCorsMiddleware(
-  allowedOrigins = getAllowedOrigins(),
-): RequestHandler {
+export function createCorsMiddleware(allowedOrigins = getAllowedOrigins()): RequestHandler {
   return cors({
     origin: (origin, callback) => {
       if (isOriginAllowed(origin, allowedOrigins)) {

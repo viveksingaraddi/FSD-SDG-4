@@ -164,10 +164,18 @@ export function StudentLayout({ breadcrumbs, children }: StudentLayoutProps) {
             Signed in as <span className="font-semibold">{profile.fullName}</span> ({profile.email})
           </div>
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setLogoutModalOpen(false)} disabled={isLoggingOut}>
+            <Button
+              variant="outline"
+              onClick={() => setLogoutModalOpen(false)}
+              disabled={isLoggingOut}
+            >
               Stay signed in
             </Button>
-            <Button variant="danger" onClick={() => void handleConfirmLogout()} disabled={isLoggingOut}>
+            <Button
+              variant="danger"
+              onClick={() => void handleConfirmLogout()}
+              disabled={isLoggingOut}
+            >
               {isLoggingOut ? 'Signing out...' : 'Confirm sign out'}
             </Button>
           </div>

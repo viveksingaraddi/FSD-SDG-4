@@ -1,14 +1,7 @@
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { emailSchema, otpCodeSchema } from '@fsd-sdg4/validation';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  KeyRound,
-  Mail,
-  RefreshCw,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Mail, RefreshCw, ShieldCheck } from 'lucide-react';
 import {
   Alert,
   Button,
@@ -21,11 +14,7 @@ import {
   Text,
 } from '@/components/ui';
 import { ApiClientError } from '@/lib/apiClient';
-import {
-  requestPasswordResetOtp,
-  resetPasswordWithToken,
-  verifyPasswordResetOtp,
-} from './authApi';
+import { requestPasswordResetOtp, resetPasswordWithToken, verifyPasswordResetOtp } from './authApi';
 
 type RecoveryStep = 'EMAIL' | 'OTP' | 'RESET';
 
@@ -269,7 +258,11 @@ export function ForgotPasswordPage() {
           )}
 
           {step === 'EMAIL' && (
-            <form onSubmit={(e) => void handleRequestOtp(e)} noValidate className="flex flex-col gap-4">
+            <form
+              onSubmit={(e) => void handleRequestOtp(e)}
+              noValidate
+              className="flex flex-col gap-4"
+            >
               <div className="flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)]">
                 <Mail className="h-4 w-4 text-[var(--color-brand-accent)]" aria-hidden="true" />
                 <span>Enter your registered institutional or parent email</span>
@@ -295,7 +288,11 @@ export function ForgotPasswordPage() {
           )}
 
           {step === 'OTP' && (
-            <form onSubmit={(e) => void handleVerifyOtp(e)} noValidate className="flex flex-col gap-4">
+            <form
+              onSubmit={(e) => void handleVerifyOtp(e)}
+              noValidate
+              className="flex flex-col gap-4"
+            >
               <div className="flex items-center gap-2 text-sm font-medium text-[var(--color-text-primary)]">
                 <ShieldCheck
                   className="h-4 w-4 text-[var(--color-brand-accent)]"
@@ -303,7 +300,9 @@ export function ForgotPasswordPage() {
                 />
                 <span>
                   Enter the 6-digit OTP sent to{' '}
-                  <strong className="font-semibold text-[var(--color-text-primary)]">{email}</strong>
+                  <strong className="font-semibold text-[var(--color-text-primary)]">
+                    {email}
+                  </strong>
                 </span>
               </div>
 
@@ -312,7 +311,10 @@ export function ForgotPasswordPage() {
                   htmlFor={otpInputId}
                   className="text-sm font-medium text-[var(--color-text-primary)]"
                 >
-                  6-Digit Verification OTP <span aria-hidden="true" className="text-[var(--color-semantic-danger-fg)]">*</span>
+                  6-Digit Verification OTP{' '}
+                  <span aria-hidden="true" className="text-[var(--color-semantic-danger-fg)]">
+                    *
+                  </span>
                 </label>
                 <Input
                   id={otpInputId}

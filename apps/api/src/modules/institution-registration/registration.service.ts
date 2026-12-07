@@ -1059,9 +1059,7 @@ export async function getPublicApplicationStatus(
   };
 }
 
-export async function listApplicationsForReview(
-  query: InstitutionApplicationFilterQuery,
-): Promise<{
+export async function listApplicationsForReview(query: InstitutionApplicationFilterQuery): Promise<{
   items: InstitutionApplicationSummaryDto[];
   total: number;
   page: number;

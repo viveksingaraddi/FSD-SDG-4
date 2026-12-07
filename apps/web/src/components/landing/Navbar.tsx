@@ -29,7 +29,15 @@ export function Navbar() {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const sectionIds = useMemo(
-    () => ['hero', 'two-way-gallery', 'platform-capabilities', 'how-it-works', 'roles', 'impact', 'final-cta'],
+    () => [
+      'hero',
+      'two-way-gallery',
+      'platform-capabilities',
+      'how-it-works',
+      'roles',
+      'impact',
+      'final-cta',
+    ],
     [],
   );
   const activeSection = useActiveSection(sectionIds);
@@ -142,7 +150,11 @@ export function Navbar() {
             </div>
 
             <div className="edv-mobile-drawer-footer">
-              <a href="/login" className="edv-mobile-drawer-link" onClick={() => setMobileOpen(false)}>
+              <a
+                href="/login"
+                className="edv-mobile-drawer-link"
+                onClick={() => setMobileOpen(false)}
+              >
                 Login
                 <ChevronRight size={16} aria-hidden="true" />
               </a>

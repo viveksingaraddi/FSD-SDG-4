@@ -212,8 +212,7 @@ export async function forgotPassword(input: {
 
   const isSchoolActive =
     user !== null &&
-    (user.role === 'SUPER_ADMIN' ||
-      (user.schoolId !== null && user.school?.status === 'ACTIVE'));
+    (user.role === 'SUPER_ADMIN' || (user.schoolId !== null && user.school?.status === 'ACTIVE'));
 
   if (user === null || user.status !== 'ACTIVE' || user.deletedAt !== null || !isSchoolActive) {
     await recordAuditEvent({
@@ -293,8 +292,7 @@ export async function verifyPasswordResetOtp(input: {
 
   const isSchoolActive =
     user !== null &&
-    (user.role === 'SUPER_ADMIN' ||
-      (user.schoolId !== null && user.school?.status === 'ACTIVE'));
+    (user.role === 'SUPER_ADMIN' || (user.schoolId !== null && user.school?.status === 'ACTIVE'));
 
   if (user === null || user.status !== 'ACTIVE' || user.deletedAt !== null || !isSchoolActive) {
     throw new BadRequestError('Verification OTP is invalid or has expired.');

@@ -13,12 +13,7 @@ export interface SectionDividerProps {
  * Decorative curved or diagonal seam between light and dark sections.
  * Keeps the page rhythm deliberate without adding layout overlap.
  */
-export function SectionDivider({
-  from,
-  to,
-  variant = 'curve',
-  flip = false,
-}: SectionDividerProps) {
+export function SectionDivider({ from, to, variant = 'curve', flip = false }: SectionDividerProps) {
   const path =
     variant === 'curve'
       ? 'M0,80 L0,34 C 360,84 1080,0 1440,32 L1440,80 Z'

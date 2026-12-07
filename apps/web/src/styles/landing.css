@@ -316,7 +316,12 @@
   position: absolute;
   inset: -60% -20%;
   z-index: 0;
-  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  background: linear-gradient(
+    100deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 65%
+  );
   transform: translateX(-70%) skewX(-14deg);
   transition: transform 600ms var(--edv-ease);
   pointer-events: none;
@@ -1406,8 +1411,7 @@
   padding: 12px 12px 0;
   border-radius: 12px;
   background:
-    linear-gradient(180deg, rgba(47, 107, 255, 0.06), transparent 80%),
-    rgba(255, 255, 255, 0.025);
+    linear-gradient(180deg, rgba(47, 107, 255, 0.06), transparent 80%), rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
@@ -1907,7 +1911,11 @@
 .edv-mini-bars > span {
   flex: 1;
   border-radius: 4px 4px 1px 1px;
-  background: linear-gradient(180deg, var(--stat-accent, var(--blue-500)), color-mix(in srgb, var(--stat-accent, var(--blue-500)) 55%, white));
+  background: linear-gradient(
+    180deg,
+    var(--stat-accent, var(--blue-500)),
+    color-mix(in srgb, var(--stat-accent, var(--blue-500)) 55%, white)
+  );
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 800ms var(--edv-ease);
@@ -2371,7 +2379,12 @@
   height: 460px;
   margin: -230px 0 0 -230px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(91, 140, 255, 0.16), rgba(34, 211, 238, 0.05) 40%, transparent 68%);
+  background: radial-gradient(
+    circle,
+    rgba(91, 140, 255, 0.16),
+    rgba(34, 211, 238, 0.05) 40%,
+    transparent 68%
+  );
   opacity: 0;
   pointer-events: none;
   transform: translate3d(var(--x, 0px), var(--y, 0px), 0);

@@ -9,7 +9,14 @@ import {
   VideoIcon,
 } from '../../../components/icons/Icons.js';
 import { EmptyState, LoadingState, StudentLayout } from '../../../components/student/index.js';
-import { Badge, Button, Card, Modal, Tabs, useToast } from '../../../components/student/ui/index.js';
+import {
+  Badge,
+  Button,
+  Card,
+  Modal,
+  Tabs,
+  useToast,
+} from '../../../components/student/ui/index.js';
 import {
   useMarkResourceAccessed,
   useStudentResources,
@@ -208,10 +215,11 @@ export function LearningResourcesPage() {
                       onClick={() => handleToggleSave(res)}
                       aria-label={res.saved ? `Unsave ${res.title}` : `Save ${res.title}`}
                       aria-pressed={res.saved}
-                      className={`inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] transition-colors cursor-pointer ${res.saved
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] transition-colors cursor-pointer ${
+                        res.saved
                           ? 'bg-[var(--color-brand-primary-subtle)] text-[var(--color-brand-primary)]'
                           : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-raised)]'
-                        }`}
+                      }`}
                     >
                       <BookmarkIcon filled={res.saved} className="h-4 w-4" />
                     </button>

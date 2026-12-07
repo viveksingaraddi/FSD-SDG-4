@@ -104,10 +104,7 @@ function HeroChartView({ metric }: { metric: HeroMetric }) {
     return (
       <div className="edv-micro-bars" aria-hidden="true">
         {BAR_HEIGHTS.map((height, index) => (
-          <span
-            key={height}
-            style={{ height: `${height}%`, ['--i' as string]: `${index}` }}
-          />
+          <span key={height} style={{ height: `${height}%`, ['--i' as string]: `${index}` }} />
         ))}
       </div>
     );

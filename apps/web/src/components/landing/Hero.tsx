@@ -27,12 +27,7 @@ export function Hero() {
   const showInteractiveScene = isDesktop && !reducedMotion;
 
   return (
-    <section
-      id="hero"
-      className="edv-hero"
-      aria-labelledby="hero-title"
-      data-cursor-glow
-    >
+    <section id="hero" className="edv-hero" aria-labelledby="hero-title" data-cursor-glow>
       <div className="edv-hero-glow edv-hero-glow--blue" aria-hidden="true" />
       <div className="edv-hero-glow edv-hero-glow--cyan" aria-hidden="true" />
       <div className="edv-hero-glow edv-hero-glow--violet" aria-hidden="true" />
@@ -94,8 +89,8 @@ export function Hero() {
 
         <div className="edv-hero-visual">
           <p className="sr-only">
-            Dashboard preview showing 94% attendance, 8.7 out of 10 average performance, 142
-            active classes and 3.2k messages this month.
+            Dashboard preview showing 94% attendance, 8.7 out of 10 average performance, 142 active
+            classes and 3.2k messages this month.
           </p>
           {showInteractiveScene ? (
             <Suspense fallback={<HeroSceneFallback />}>

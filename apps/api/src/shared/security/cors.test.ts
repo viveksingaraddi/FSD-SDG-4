@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { isOriginAllowed, parseAllowedOrigins } from './cors.js';
 
 describe('CORS Origin Validation', () => {
-  const allowed = parseAllowedOrigins('http://localhost:5173,https://app.fsd-sdg4.edu,https://*.example.com');
+  const allowed = parseAllowedOrigins(
+    'http://localhost:5173,https://app.fsd-sdg4.edu,https://*.example.com',
+  );
 
   it('allows undefined origin (server-to-server / non-browser / same-origin curl)', () => {
     expect(isOriginAllowed(undefined, allowed)).toBe(true);

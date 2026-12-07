@@ -54,10 +54,7 @@ vi.mock('../audit/audit.service.js', async (importOriginal) => {
   };
 });
 
-import {
-  getStudentProgress,
-  submitStudentAssignment,
-} from './student.service.js';
+import { getStudentProgress, submitStudentAssignment } from './student.service.js';
 
 function makeStudentContext(submissions: Array<Record<string, unknown>> = []) {
   return {

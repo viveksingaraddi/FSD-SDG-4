@@ -54,10 +54,11 @@ export function TimetablePage() {
                 setMode('weekly');
               }}
               aria-pressed={mode === 'weekly'}
-              className={`min-h-[36px] rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors cursor-pointer ${mode === 'weekly'
+              className={`min-h-[36px] rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                mode === 'weekly'
                   ? 'bg-[var(--color-brand-primary)] text-white'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-                }`}
+              }`}
             >
               Weekly Grid
             </button>
@@ -68,10 +69,11 @@ export function TimetablePage() {
                 setMode('daily');
               }}
               aria-pressed={mode === 'daily'}
-              className={`min-h-[36px] rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors cursor-pointer ${mode === 'daily'
+              className={`min-h-[36px] rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                mode === 'daily'
                   ? 'bg-[var(--color-brand-primary)] text-white'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-                }`}
+              }`}
             >
               Daily Schedule
             </button>

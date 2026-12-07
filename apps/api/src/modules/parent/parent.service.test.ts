@@ -287,13 +287,9 @@ describe('Parent Service — Data Integrity & Tenant Security', () => {
       completedAt: now,
     });
 
-    const updated = await updateChildSupportAction(
-      PARENT_USER_ID,
-      SCHOOL_A,
-      STUDENT_1,
-      ACTION_1,
-      { status: 'COMPLETED' },
-    );
+    const updated = await updateChildSupportAction(PARENT_USER_ID, SCHOOL_A, STUDENT_1, ACTION_1, {
+      status: 'COMPLETED',
+    });
 
     expect(updated.status).toBe('COMPLETED');
     expect(updated.completedAt).toBe(now.toISOString());

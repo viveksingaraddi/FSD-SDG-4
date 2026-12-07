@@ -119,12 +119,7 @@ function Sparkline({ data, color }: { data: number[]; color: string }) {
       <line x1="0" y1="18" x2={width} y2="18" stroke="#E3E9F6" strokeWidth="1" />
       <line x1="0" y1="37" x2={width} y2="37" stroke="#E3E9F6" strokeWidth="1" />
       <polygon points={`0,${height} ${points} ${width},${height}`} fill={`url(#${gradientId})`} />
-      <polyline
-        className="edv-sparkline-line"
-        points={points}
-        stroke={color}
-        pathLength={1}
-      />
+      <polyline className="edv-sparkline-line" points={points} stroke={color} pathLength={1} />
     </svg>
   );
 }

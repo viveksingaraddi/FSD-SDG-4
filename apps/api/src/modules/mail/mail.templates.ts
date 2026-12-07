@@ -418,11 +418,7 @@ Need help? Contact ${supportEmail}.
 }
 
 export type InstitutionEmailTemplateType =
-  | 'VERIFICATION'
-  | 'SUBMITTED'
-  | 'INFO_REQUIRED'
-  | 'APPROVED'
-  | 'REJECTED';
+  'VERIFICATION' | 'SUBMITTED' | 'INFO_REQUIRED' | 'APPROVED' | 'REJECTED';
 
 export interface InstitutionEmailTemplateParams {
   type: InstitutionEmailTemplateType;
@@ -482,9 +478,7 @@ const INSTITUTION_EMAIL_COPY: Record<
   },
 };
 
-export function renderInstitutionEmail(
-  params: InstitutionEmailTemplateParams,
-): RenderedEmail {
+export function renderInstitutionEmail(params: InstitutionEmailTemplateParams): RenderedEmail {
   const copy = INSTITUTION_EMAIL_COPY[params.type];
   const supportEmail = params.supportEmail ?? 'support@fsd-sdg4.edu';
   const recipientName = params.recipientName?.trim() || 'Institution Administrator';

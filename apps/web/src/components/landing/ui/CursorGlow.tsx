@@ -45,8 +45,7 @@ export function CursorGlow() {
       y = event.clientY;
 
       const target = event.target;
-      const isDark =
-        target instanceof Element && target.closest('[data-cursor-glow]') !== null;
+      const isDark = target instanceof Element && target.closest('[data-cursor-glow]') !== null;
       glow.dataset['active'] = isDark ? 'true' : 'false';
 
       if (frame === 0) {

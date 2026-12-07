@@ -41,8 +41,9 @@ export function Drawer({ open, onClose, title, side = 'left', children }: Drawer
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`flex h-full w-full max-w-xs flex-col bg-[var(--color-surface-card)] shadow-2xl outline-none ${side === 'right' ? 'ml-auto border-l' : 'mr-auto border-r'
-          } border-[var(--color-border-subtle)]`}
+        className={`flex h-full w-full max-w-xs flex-col bg-[var(--color-surface-card)] shadow-2xl outline-none ${
+          side === 'right' ? 'ml-auto border-l' : 'mr-auto border-r'
+        } border-[var(--color-border-subtle)]`}
       >
         <div className="flex h-16 items-center justify-between border-b border-[var(--color-border-subtle)] px-4">
           <span className="text-base font-semibold text-[var(--color-text-primary)]">{title}</span>

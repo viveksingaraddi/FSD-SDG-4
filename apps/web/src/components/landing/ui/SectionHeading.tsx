@@ -21,10 +21,10 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <Reveal>
-      <div
-        className={`edv-heading-block ${align === 'center' ? 'edv-heading-block--center' : ''}`}
-      >
-        <p className={`edv-eyebrow ${tone === 'dark' ? 'edv-eyebrow--dark' : 'edv-eyebrow--light'}`}>
+      <div className={`edv-heading-block ${align === 'center' ? 'edv-heading-block--center' : ''}`}>
+        <p
+          className={`edv-eyebrow ${tone === 'dark' ? 'edv-eyebrow--dark' : 'edv-eyebrow--light'}`}
+        >
           <span className="edv-eyebrow-dot" aria-hidden="true" />
           {eyebrow}
         </p>

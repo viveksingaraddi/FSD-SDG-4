@@ -193,9 +193,7 @@ export function Footer() {
                     <a
                       href={link.href}
                       className="edv-footer-link"
-                      onClick={
-                        link.placeholder ? (event) => event.preventDefault() : undefined
-                      }
+                      onClick={link.placeholder ? (event) => event.preventDefault() : undefined}
                     >
                       {link.label}
                     </a>

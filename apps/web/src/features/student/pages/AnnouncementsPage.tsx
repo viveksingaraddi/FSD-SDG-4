@@ -7,7 +7,14 @@ import {
   LoadingState,
   StudentLayout,
 } from '../../../components/student/index.js';
-import { Badge, Button, Card, Modal, Tabs, useToast } from '../../../components/student/ui/index.js';
+import {
+  Badge,
+  Button,
+  Card,
+  Modal,
+  Tabs,
+  useToast,
+} from '../../../components/student/ui/index.js';
 import {
   useMarkAllAnnouncementsRead,
   useStudentAnnouncements,

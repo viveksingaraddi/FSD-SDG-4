@@ -277,7 +277,7 @@ dialog::backdrop {
   overflow: hidden;
 }
 .noise-grain::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   opacity: 0.04;
@@ -306,15 +306,15 @@ dialog::backdrop {
 .env-mesh-dark {
   background: var(--color-env-dark);
   background-image:
-    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(37, 99, 235, 0.10)),
-    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(15, 23, 42, 0.90)),
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(37, 99, 235, 0.1)),
+    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(15, 23, 42, 0.9)),
     radial-gradient(ellipse 70% 70% at 0% 100%, rgba(37, 99, 235, 0.06));
 }
 .env-mesh-dark-secondary {
   background: var(--color-env-dark-secondary);
   background-image:
     radial-gradient(ellipse 70% 50% at 50% -10%, rgba(37, 99, 235, 0.08)),
-    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(15, 23, 42, 0.70)),
+    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(15, 23, 42, 0.7)),
     radial-gradient(ellipse 70% 70% at 0% 100%, rgba(37, 99, 235, 0.04));
 }
 
@@ -334,7 +334,11 @@ dialog::backdrop {
 
 /* ── Gradient text ── */
 .text-gradient {
-  background: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-brand-accent) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-primary) 0%,
+    var(--color-brand-accent) 100%
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -351,7 +355,7 @@ dialog::backdrop {
   box-shadow: 0 0 0 rgba(37, 99, 235, 0);
 }
 .glow-blue::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -40%;
   border-radius: 50%;
@@ -368,7 +372,7 @@ dialog::backdrop {
   box-shadow: 0 0 0 rgba(15, 23, 42, 0);
 }
 .glow-navy::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -40%;
   border-radius: 50%;
@@ -393,17 +397,34 @@ dialog::backdrop {
   animation: edv-orb-drift 20s ease-in-out infinite;
 }
 @keyframes edv-orb-drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(40px, -50px) scale(1.1); }
-  50% { transform: translate(-20px, 30px) scale(0.95); }
-  75% { transform: translate(10px, -20px) scale(1.05); }
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(40px, -50px) scale(1.1);
+  }
+  50% {
+    transform: translate(-20px, 30px) scale(0.95);
+  }
+  75% {
+    transform: translate(10px, -20px) scale(1.05);
+  }
 }
 
 /* ── Liquid wave button animation ── */
 @keyframes edv-liquid-wave {
-  0% { transform: translateX(-110%) skewX(-12deg); opacity: 0.7; }
-  50% { opacity: 1; }
-  100% { transform: translateX(110%) skewX(-12deg); opacity: 0.7; }
+  0% {
+    transform: translateX(-110%) skewX(-12deg);
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(110%) skewX(-12deg);
+    opacity: 0.7;
+  }
 }
 .liquid-wave {
   position: absolute;
@@ -427,15 +448,27 @@ dialog::backdrop {
 
 /* ── Premium entrance ── */
 @keyframes edv-slide-up-premium {
-  from { opacity: 0; transform: translateY(32px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 .animate-edv-slide-up-premium {
   animation: edv-slide-up-premium 0.8s var(--transition-spring) both;
 }
 @keyframes edv-fade-scale {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 .animate-edv-fade-scale {
   animation: edv-fade-scale 0.6s var(--transition-base) both;
@@ -451,7 +484,7 @@ dialog::backdrop {
   position: relative;
 }
 .connected-line::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 48px;
   left: 50%;
@@ -472,13 +505,15 @@ dialog::backdrop {
   overflow: hidden;
 }
 .card-gradient-border::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   padding: 1px;
   border-radius: inherit;
   background: linear-gradient(135deg, var(--color-brand-accent), #38bdf8);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   -webkit-mask-composite: destination-out;
   mask-composite: exclude;
   opacity: 0;
@@ -497,8 +532,13 @@ dialog::backdrop {
 
 /* ── Gentle floating micro-animations (respects prefers-reduced-motion) ── */
 @keyframes edv-float-gentle {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 .animate-edv-float-gentle {
   animation: edv-float-gentle 5.5s ease-in-out infinite;

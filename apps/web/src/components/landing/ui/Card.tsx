@@ -20,10 +20,7 @@ export interface CardProps {
   id?: string | undefined;
 }
 
-function buildStyle(
-  accent: string | undefined,
-  style: CSSProperties | undefined,
-): CSSProperties {
+function buildStyle(accent: string | undefined, style: CSSProperties | undefined): CSSProperties {
   const custom = { ...style } as CSSProperties & Record<string, string>;
   if (accent) {
     custom['--card-accent'] = accent;

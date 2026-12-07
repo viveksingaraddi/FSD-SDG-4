@@ -416,10 +416,11 @@ export function AssignmentDetailPage() {
                         onDragOver={handleDragOver}
                         onDragLeave={handleDragLeave}
                         onDrop={handleDrop}
-                        className={`mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-[var(--radius-lg)] border-2 border-dashed px-4 py-6 text-center transition-colors ${isDragging
+                        className={`mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-[var(--radius-lg)] border-2 border-dashed px-4 py-6 text-center transition-colors ${
+                          isDragging
                             ? 'border-[var(--color-brand-primary)] bg-blue-50/50'
                             : 'border-[var(--color-border-default)] bg-[var(--color-surface-canvas)] hover:border-[var(--color-brand-primary)] hover:bg-blue-50/30'
-                          }`}
+                        }`}
                       >
                         <UploadCloudIcon className="h-7 w-7 text-[var(--color-brand-primary)]" />
                         <span className="mt-2 text-sm font-medium text-[var(--color-text-primary)]">

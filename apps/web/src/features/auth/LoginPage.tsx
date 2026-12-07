@@ -4,11 +4,7 @@ import { getRoleHomePath, useAuth } from './AuthContext';
 import { LoginForm } from './components/LoginForm';
 import { LoginLayout } from './components/LoginLayout';
 import { VisualPanel } from './components/VisualPanel';
-import {
-  ROLE_CONFIG_MAP,
-  SELECTED_ROLE_STORAGE_KEY,
-  type LoginRoleId,
-} from './loginTokens';
+import { ROLE_CONFIG_MAP, SELECTED_ROLE_STORAGE_KEY, type LoginRoleId } from './loginTokens';
 
 function readSelectedRole(): LoginRoleId {
   try {

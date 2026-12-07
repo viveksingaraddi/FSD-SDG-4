@@ -72,12 +72,7 @@ export function createStudentRouter(): ExpressRouter {
     async (req, res) => {
       const schoolId = await resolveTenantSchoolId(req);
       const body = req.validated!.body as { studyFocus?: string; bio?: string };
-      const updated = await updateStudentProfile(
-        req.auth!.userId,
-        schoolId,
-        body,
-        req.ip ?? null,
-      );
+      const updated = await updateStudentProfile(req.auth!.userId, schoolId, body, req.ip ?? null);
       sendSuccess(res, updated);
     },
   );

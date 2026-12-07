@@ -125,13 +125,7 @@ function RoleCard({ role }: { role: RolePortal }) {
 
   return (
     <div ref={tiltRef} className="edv-tilt">
-      <Card
-        as="article"
-        tone="dark"
-        accent={role.accent}
-        className="edv-role-card"
-        interactive
-      >
+      <Card as="article" tone="dark" accent={role.accent} className="edv-role-card" interactive>
         <div className="edv-role-card-head">
           <span className="edv-icon-tile">
             <Icon size={21} aria-hidden="true" />

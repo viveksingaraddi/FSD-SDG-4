@@ -27,8 +27,7 @@ import {
  */
 export default function LandingPage() {
   useEffect(() => {
-    document.title =
-      'EDVARQ — Intelligent Education Management & Student Success Platform';
+    document.title = 'EDVARQ — Intelligent Education Management & Student Success Platform';
 
     const description =
       'One intelligent platform connecting school operations, classroom learning, student progress and family engagement.';

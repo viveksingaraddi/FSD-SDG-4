@@ -331,9 +331,7 @@ function inferSubjectCategory(name: string): StudentCoursePayload['category'] {
   return 'STEM';
 }
 
-function mapResourceFormat(
-  resourceType: string,
-): StudentResourcePayload['format'] {
+function mapResourceFormat(resourceType: string): StudentResourcePayload['format'] {
   switch (resourceType) {
     case 'EXTERNAL_LINK':
       return 'External Link';
@@ -459,10 +457,9 @@ export async function getStudentProfile(
     select: { delta: true },
   });
 
-  const delta = (prefLog?.delta && typeof prefLog.delta === 'object' ? prefLog.delta : {}) as Record<
-    string,
-    unknown
-  >;
+  const delta = (
+    prefLog?.delta && typeof prefLog.delta === 'object' ? prefLog.delta : {}
+  ) as Record<string, unknown>;
 
   return {
     id: student.id,
@@ -474,7 +471,9 @@ export async function getStudentProfile(
     schoolName: student.school.name,
     schoolCode: student.school.code,
     gradeName: activeEnrollment?.section.class.name ?? 'Unassigned Grade',
-    sectionName: activeEnrollment ? `${activeEnrollment.section.class.name} - ${activeEnrollment.section.name}` : 'Unassigned Section',
+    sectionName: activeEnrollment
+      ? `${activeEnrollment.section.class.name} - ${activeEnrollment.section.name}`
+      : 'Unassigned Section',
     academicYear: activeEnrollment?.academicYear.name ?? 'Current Year',
     rollNumber: student.studentIdNumber,
     advisorName,
@@ -662,7 +661,9 @@ export async function getStudentAssignments(
           .map((line) => line.trim())
           .filter(Boolean),
         dueDate: dueDateIso,
-        dueLabel: sub ? `Submitted · ${sub.submittedAt.toISOString().slice(0, 10)}` : `Due ${dueDateIso}`,
+        dueLabel: sub
+          ? `Submitted · ${sub.submittedAt.toISOString().slice(0, 10)}`
+          : `Due ${dueDateIso}`,
         maxMarks: Number(assignment.maxPoints),
         status,
         estimatedMinutes: 45,
@@ -677,7 +678,9 @@ export async function getStudentAssignments(
               },
             }
           : {}),
-        ...(sub?.score !== null && sub?.score !== undefined ? { marksObtained: Number(sub.score) } : {}),
+        ...(sub?.score !== null && sub?.score !== undefined
+          ? { marksObtained: Number(sub.score) }
+          : {}),
         ...(latestFeedback ? { teacherFeedback: latestFeedback.comment } : {}),
       });
     }
@@ -982,7 +985,9 @@ export async function getStudentProgress(
         completedAssignments++;
         subjectDone++;
         if (sub.score !== null && Number(assignment.maxPoints) > 0) {
-          scorePercentages.push(Math.round((Number(sub.score) / Number(assignment.maxPoints)) * 100));
+          scorePercentages.push(
+            Math.round((Number(sub.score) / Number(assignment.maxPoints)) * 100),
+          );
         }
         const fb = sub.feedbacks[0];
         if (fb) {
@@ -1047,7 +1052,8 @@ export async function getStudentProgress(
   const scoredSubjects = subjectProgress.filter((s) => s.currentScore > 0);
   const latestSnapshot = snapshots[0];
   const overallScore =
-    latestSnapshot?.weightedAverageScore !== null && latestSnapshot?.weightedAverageScore !== undefined
+    latestSnapshot?.weightedAverageScore !== null &&
+    latestSnapshot?.weightedAverageScore !== undefined
       ? Math.round(Number(latestSnapshot.weightedAverageScore))
       : scoredSubjects.length > 0
         ? Math.round(
@@ -1055,18 +1061,16 @@ export async function getStudentProgress(
           )
         : 0;
 
-  const assignmentCompletionRate =
-    latestSnapshot
-      ? Math.round(Number(latestSnapshot.assignmentCompletionRate))
-      : totalAssignments > 0
-        ? Math.round((completedAssignments / totalAssignments) * 100)
-        : 100;
+  const assignmentCompletionRate = latestSnapshot
+    ? Math.round(Number(latestSnapshot.assignmentCompletionRate))
+    : totalAssignments > 0
+      ? Math.round((completedAssignments / totalAssignments) * 100)
+      : 100;
 
   const areasOfGrowth: StudentProgressPayload['areasOfGrowth'] = activeSupportPlans.map((plan) => {
     const doneActions = plan.actionItems.filter((a) => a.status === 'COMPLETED').length;
     const totalActions = plan.actionItems.length;
-    const progressPercent =
-      totalActions > 0 ? Math.round((doneActions / totalActions) * 100) : 0;
+    const progressPercent = totalActions > 0 ? Math.round((doneActions / totalActions) * 100) : 0;
     const leadName = plan.leadTeacher.teacherProfile
       ? `${plan.leadTeacher.teacherProfile.firstName} ${plan.leadTeacher.teacherProfile.lastName}`
       : plan.leadTeacher.email;
@@ -1339,17 +1343,25 @@ export async function getStudentDashboardData(
   userId: string,
   schoolId: string,
 ): Promise<StudentDashboardPayload> {
-  const [profile, courses, assignments, assessments, attendance, progress, announcements, timetable] =
-    await Promise.all([
-      getStudentProfile(userId, schoolId),
-      getStudentCourses(userId, schoolId),
-      getStudentAssignments(userId, schoolId),
-      getStudentAssessments(userId, schoolId),
-      getStudentAttendance(userId, schoolId),
-      getStudentProgress(userId, schoolId),
-      getStudentAnnouncements(userId, schoolId),
-      getStudentTimetable(userId, schoolId),
-    ]);
+  const [
+    profile,
+    courses,
+    assignments,
+    assessments,
+    attendance,
+    progress,
+    announcements,
+    timetable,
+  ] = await Promise.all([
+    getStudentProfile(userId, schoolId),
+    getStudentCourses(userId, schoolId),
+    getStudentAssignments(userId, schoolId),
+    getStudentAssessments(userId, schoolId),
+    getStudentAttendance(userId, schoolId),
+    getStudentProgress(userId, schoolId),
+    getStudentAnnouncements(userId, schoolId),
+    getStudentTimetable(userId, schoolId),
+  ]);
 
   const pendingAssignments = assignments.filter(
     (a) => a.status === 'NOT_STARTED' || a.status === 'IN_PROGRESS',

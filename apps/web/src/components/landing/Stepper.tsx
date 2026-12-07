@@ -75,11 +75,7 @@ export function Stepper() {
             {STAGES.map((stage, index) => {
               const Icon = stage.icon;
               return (
-                <li
-                  className="edv-step"
-                  key={stage.id}
-                  style={{ ['--i' as string]: `${index}` }}
-                >
+                <li className="edv-step" key={stage.id} style={{ ['--i' as string]: `${index}` }}>
                   <div className="edv-step-node">
                     <Icon size={24} aria-hidden="true" />
                     <span className="edv-step-node-number" aria-hidden="true">

@@ -516,7 +516,8 @@
 
 .edv-reg-select {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, #64748b 50%),
+  background-image:
+    linear-gradient(45deg, transparent 50%, #64748b 50%),
     linear-gradient(135deg, #64748b 50%, transparent 50%);
   background-position:
     calc(100% - 18px) calc(50% - 2px),
@@ -581,8 +582,7 @@
   border-radius: 16px;
   border: 1.5px dashed #b8ccef;
   background:
-    radial-gradient(320px 160px at 50% 0%, rgba(47, 107, 255, 0.08), transparent 70%),
-    #f8fbff;
+    radial-gradient(320px 160px at 50% 0%, rgba(47, 107, 255, 0.08), transparent 70%), #f8fbff;
   padding: 22px 18px;
   text-align: center;
   transition:

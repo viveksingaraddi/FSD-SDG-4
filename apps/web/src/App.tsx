@@ -192,10 +192,7 @@ export function App() {
               <Route path="/register/verify" element={<VerifyRegistrationEmailPage />} />
               <Route path="/register/status" element={<RegistrationStatusPage />} />
               <Route path="/register/status/:reference" element={<RegistrationStatusPage />} />
-              <Route
-                path="/unauthorized"
-                element={<UnauthorizedPage />}
-              />
+              <Route path="/unauthorized" element={<UnauthorizedPage />} />
               <Route
                 path="/assistant"
                 element={

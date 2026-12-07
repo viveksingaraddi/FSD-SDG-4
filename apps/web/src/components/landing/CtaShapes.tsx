@@ -45,7 +45,11 @@ export function CtaShapes() {
             </linearGradient>
           </defs>
           <path d="M64 18 L116 44 L64 70 L12 44 Z" fill={`url(#${capId}-top)`} />
-          <path d="M34 54 L34 78 C34 78 46 92 64 92 C82 92 94 78 94 78 L94 54 L64 68 Z" fill="#5B8CFF" fillOpacity="0.32" />
+          <path
+            d="M34 54 L34 78 C34 78 46 92 64 92 C82 92 94 78 94 78 L94 54 L64 68 Z"
+            fill="#5B8CFF"
+            fillOpacity="0.32"
+          />
           <path d="M64 70 L116 44 L116 48 L64 74 Z" fill="#22D3EE" fillOpacity="0.45" />
           <path d="M104 48 L104 78" stroke="#F2F5FF" strokeOpacity="0.5" strokeWidth="2" />
           <circle cx="104" cy="82" r="4" fill="#22D3EE" />
@@ -62,7 +66,11 @@ export function CtaShapes() {
           </defs>
           <path d="M22 46 L42 36 L42 94 L22 104 Z" fill={`url(#${barsId}-bar)`} />
           <path d="M22 46 L42 36 L54 42 L34 52 Z" fill="#F2F5FF" fillOpacity="0.4" />
-          <path d="M52 32 L72 22 L72 92 L52 102 Z" fill={`url(#${barsId}-bar)`} fillOpacity="0.82" />
+          <path
+            d="M52 32 L72 22 L72 92 L52 102 Z"
+            fill={`url(#${barsId}-bar)`}
+            fillOpacity="0.82"
+          />
           <path d="M52 32 L72 22 L84 28 L64 38 Z" fill="#F2F5FF" fillOpacity="0.4" />
           <path d="M82 18 L102 8 L102 88 L82 98 Z" fill={`url(#${barsId}-bar)`} />
           <path d="M82 18 L102 8 L114 14 L94 24 Z" fill="#F2F5FF" fillOpacity="0.4" />
