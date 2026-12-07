@@ -6,6 +6,7 @@ import { ForbiddenError, UnauthorizedError } from '../../shared/errors/appError.
 import { getPermissionsForRole } from '../identity/permissions.js';
 import * as tenantAuth from '../identity/tenantAuthorization.js';
 import * as parentService from './parent.service.js';
+import { prisma } from '../../shared/db/prisma.js';
 
 vi.mock('../../middleware/authenticate.js', () => ({
   authenticate: (req: Request, _res: Response, next: NextFunction): void => {
@@ -57,9 +58,7 @@ describe('Parent Portal API routes', () => {
   });
 
   it('rejects unverified guardian access to child attendance with 403', async () => {
-    vi.spyOn(tenantAuth, 'assertVerifiedGuardian').mockRejectedValueOnce(
-      new ForbiddenError('Access requires a verified guardian-student relationship.'),
-    );
+    vi.spyOn(prisma.guardianRelationship, 'findFirst').mockResolvedValueOnce(null);
 
     const url = API_ROUTES.PARENT.CHILD_ATTENDANCE.replace(':studentId', VALID_STUDENT_ID);
     const res = await request(app).get(url).set('x-test-role', 'PARENT');
@@ -67,9 +66,7 @@ describe('Parent Portal API routes', () => {
   });
 
   it('rejects unverified guardian access to child assignments with 403', async () => {
-    vi.spyOn(tenantAuth, 'assertVerifiedGuardian').mockRejectedValueOnce(
-      new ForbiddenError('Access requires a verified guardian-student relationship.'),
-    );
+    vi.spyOn(prisma.guardianRelationship, 'findFirst').mockResolvedValueOnce(null);
 
     const url = API_ROUTES.PARENT.CHILD_ASSIGNMENTS.replace(':studentId', VALID_STUDENT_ID);
     const res = await request(app).get(url).set('x-test-role', 'PARENT');
@@ -108,6 +105,7 @@ describe('Parent Portal API routes', () => {
   });
 
   it('validates absence explanation body and requires CSRF header', async () => {
+    vi.spyOn(prisma.guardianRelationship, 'findFirst').mockResolvedValueOnce(null);
     const url = API_ROUTES.PARENT.ABSENCE_NOTES.replace(':studentId', VALID_STUDENT_ID);
     const noCsrf = await request(app)
       .post(url)

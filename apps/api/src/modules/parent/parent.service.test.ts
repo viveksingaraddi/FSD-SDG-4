@@ -83,6 +83,8 @@ describe('Parent Service unit tests', () => {
         ] as never)
         .mockResolvedValueOnce([{ attendanceDate: new Date('2026-10-14T00:00:00.000Z') }] as never);
 
+      vi.spyOn(prisma.auditLog, 'findMany').mockResolvedValueOnce([] as never);
+
       const summary = await getChildAttendance(GUARDIAN_ID, SCHOOL_ID, STUDENT_ID, '2026-10', 2026);
 
       // Verify Prisma query select never requests internalNotes

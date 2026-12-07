@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "node ../../scripts/wait-for-api.mjs && vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "pnpm --filter @fsd-sdg4/contracts --filter @fsd-sdg4/shared-types --filter @fsd-sdg4/validation build && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --testTimeout=15000",
