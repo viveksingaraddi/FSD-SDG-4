@@ -22,15 +22,15 @@ DRAFT ──submit──▶ EMAIL_VERIFICATION_PENDING ──verify email──�
                       APPROVED                 REJECTED      DRAFT-style editing + resubmit
 ```
 
-| Status                          | Editable | Visible to Super Admin | Meaning                                                          |
-| :------------------------------ | :------: | :--------------------: | :--------------------------------------------------------------- |
-| `DRAFT`                         |    ✓     |          No            | Application created; private draft token required.               |
-| `EMAIL_VERIFICATION_PENDING`    |    ✓     |          No            | Submitted for verification; 48-hour email token issued.          |
-| `SUBMITTED`                     |    —     |          Yes           | Email verified; waiting in the review queue.                     |
-| `UNDER_REVIEW`                  |    —     |          Yes           | Reviewer has started the review.                                 |
-| `ADDITIONAL_INFORMATION_REQUIRED` |  ✓     |          Yes           | Reviewer needs more detail; resume token rotated and emailed.    |
-| `APPROVED`                      |    —     |          Yes           | Tenant provisioned, administrator account created, invite sent. |
-| `REJECTED`                      |    —     |          Yes           | Final decision; no tenant is created.                            |
+| Status                            | Editable | Visible to Super Admin | Meaning                                                         |
+| :-------------------------------- | :------: | :--------------------: | :-------------------------------------------------------------- |
+| `DRAFT`                           |    ✓     |           No           | Application created; private draft token required.              |
+| `EMAIL_VERIFICATION_PENDING`      |    ✓     |           No           | Submitted for verification; 48-hour email token issued.         |
+| `SUBMITTED`                       |    —     |          Yes           | Email verified; waiting in the review queue.                    |
+| `UNDER_REVIEW`                    |    —     |          Yes           | Reviewer has started the review.                                |
+| `ADDITIONAL_INFORMATION_REQUIRED` |    ✓     |          Yes           | Reviewer needs more detail; resume token rotated and emailed.   |
+| `APPROVED`                        |    —     |          Yes           | Tenant provisioned, administrator account created, invite sent. |
+| `REJECTED`                        |    —     |          Yes           | Final decision; no tenant is created.                           |
 
 A draft is never submitted until the administrator email is verified. The tenant, administrator account, and invitation are created **only** by the approval transaction.
 
@@ -55,17 +55,17 @@ Draft tokens and verification tokens are generated with 32 bytes of cryptographi
 
 Base path: `/api/v1/institution-registration`
 
-| Method | Path                              | Auth               | Notes                                                      |
-| :----- | :-------------------------------- | :----------------- | :--------------------------------------------------------- |
-| POST   | `/applications`                   | Public + rate limit | Creates draft; returns `reference`, `draftToken` once.     |
-| GET    | `/applications/:reference`        | `X-Registration-Token` | Resumes a private draft.                               |
-| PATCH  | `/applications/:reference`        | `X-Registration-Token` | Autosaves fields; extends draft expiry by 30 days.     |
-| POST   | `/applications/:reference/documents` | `X-Registration-Token` | Multipart upload; PDF/PNG/JPEG/WEBP.                  |
-| DELETE | `/applications/:reference/documents/:documentId` | `X-Registration-Token` | Removes an upload while editable.       |
-| POST   | `/applications/:reference/submit` | `X-Registration-Token` | Validates completeness; sends verification email.      |
-| POST   | `/verify-email`                   | Public token       | Marks email verified and submits the application.          |
-| POST   | `/resend-verification`            | `X-Registration-Token` | Rotates the verification token and re-sends.           |
-| GET    | `/status/:reference`              | Public             | Status timeline; never exposes admin contact or documents. |
+| Method | Path                                             | Auth                   | Notes                                                      |
+| :----- | :----------------------------------------------- | :--------------------- | :--------------------------------------------------------- |
+| POST   | `/applications`                                  | Public + rate limit    | Creates draft; returns `reference`, `draftToken` once.     |
+| GET    | `/applications/:reference`                       | `X-Registration-Token` | Resumes a private draft.                                   |
+| PATCH  | `/applications/:reference`                       | `X-Registration-Token` | Autosaves fields; extends draft expiry by 30 days.         |
+| POST   | `/applications/:reference/documents`             | `X-Registration-Token` | Multipart upload; PDF/PNG/JPEG/WEBP.                       |
+| DELETE | `/applications/:reference/documents/:documentId` | `X-Registration-Token` | Removes an upload while editable.                          |
+| POST   | `/applications/:reference/submit`                | `X-Registration-Token` | Validates completeness; sends verification email.          |
+| POST   | `/verify-email`                                  | Public token           | Marks email verified and submits the application.          |
+| POST   | `/resend-verification`                           | `X-Registration-Token` | Rotates the verification token and re-sends.               |
+| GET    | `/status/:reference`                             | Public                 | Status timeline; never exposes admin contact or documents. |
 
 CSRF: public endpoints accept JSON with `X-Requested-With: XMLHttpRequest` (standard client behavior). They are protected by strict rate limits and per-application tokens.
 
@@ -76,15 +76,15 @@ CSRF: public endpoints accept JSON with `X-Requested-With: XMLHttpRequest` (stan
 Base path: `/api/v1/super-admin/institution-applications`
 Required permissions: `PLATFORM_REGISTRATIONS_READ`, `PLATFORM_REGISTRATIONS_REVIEW`, `PLATFORM_REGISTRATIONS_DOCUMENTS_READ` (granted to `SUPER_ADMIN`).
 
-| Method | Path                        | Purpose                                                        |
-| :----- | :-------------------------- | :------------------------------------------------------------- |
-| GET    | `/`                         | Paginated/filterable review queue (verified applications only). |
-| GET    | `/:id`                      | Full detail with documents and administrator data.             |
-| POST   | `/:id/start-review`         | `SUBMITTED → UNDER_REVIEW`.                                    |
-| POST   | `/:id/approve`              | Transactionally provisions tenant + invitation.                |
-| POST   | `/:id/reject`               | Final rejection with reason; sends email.                      |
-| POST   | `/:id/request-info`         | Requests more detail, rotates resume token, emails link.       |
-| GET    | `/:id/documents/:documentId`| Authenticated attachment download (`nosniff`, private cache).  |
+| Method | Path                         | Purpose                                                         |
+| :----- | :--------------------------- | :-------------------------------------------------------------- |
+| GET    | `/`                          | Paginated/filterable review queue (verified applications only). |
+| GET    | `/:id`                       | Full detail with documents and administrator data.              |
+| POST   | `/:id/start-review`          | `SUBMITTED → UNDER_REVIEW`.                                     |
+| POST   | `/:id/approve`               | Transactionally provisions tenant + invitation.                 |
+| POST   | `/:id/reject`                | Final rejection with reason; sends email.                       |
+| POST   | `/:id/request-info`          | Requests more detail, rotates resume token, emails link.        |
+| GET    | `/:id/documents/:documentId` | Authenticated attachment download (`nosniff`, private cache).   |
 
 All state-changing routes require the standard CSRF header check and `SUPER_ADMIN` role.
 
@@ -123,12 +123,12 @@ In non-production environments the submit and resend responses include a `verifi
 
 ## 7. Frontend routes
 
-| Route                         | Component                        | Notes                                              |
-| :---------------------------- | :------------------------------- | :------------------------------------------------- |
-| `/register`                   | `RegistrationWizardPage`         | 5-step wizard, autosave, resume via `?ref=&token=`. |
-| `/register/verify?token=…`    | `VerifyRegistrationEmailPage`    | One-time verification landing.                     |
-| `/register/status/:reference` | `RegistrationStatusPage`         | Public timeline, resend, resume.                   |
-| `/super-admin/institution-requests` | `InstitutionRequestsPage`  | Review queue, detail modal, approve/reject/info.   |
+| Route                               | Component                     | Notes                                               |
+| :---------------------------------- | :---------------------------- | :-------------------------------------------------- |
+| `/register`                         | `RegistrationWizardPage`      | 5-step wizard, autosave, resume via `?ref=&token=`. |
+| `/register/verify?token=…`          | `VerifyRegistrationEmailPage` | One-time verification landing.                      |
+| `/register/status/:reference`       | `RegistrationStatusPage`      | Public timeline, resend, resume.                    |
+| `/super-admin/institution-requests` | `InstitutionRequestsPage`     | Review queue, detail modal, approve/reject/info.    |
 
 The login page's registration modal links to `/register` and keeps the existing invitation activation path intact.
 

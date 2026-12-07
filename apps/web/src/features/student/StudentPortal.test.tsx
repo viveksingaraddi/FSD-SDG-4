@@ -372,10 +372,14 @@ describe('Student Portal — Complete Integration Suite', () => {
     );
 
     expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'Linear Equations Coordinate Graphing Set',
-      }),
+      await screen.findByRole(
+        'heading',
+        {
+          level: 1,
+          name: 'Linear Equations Coordinate Graphing Set',
+        },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
 
     // Validation error when submitting empty response

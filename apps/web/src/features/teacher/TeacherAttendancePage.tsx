@@ -48,7 +48,7 @@ export function TeacherAttendancePage() {
     enabled: Boolean(selectedSectionId),
   });
 
-      useEffect(() => {
+  useEffect(() => {
     if (rosterQuery.data?.students) {
       const initial: Record<string, MarkAttendanceRecordInput> = {};
       for (const s of rosterQuery.data.students) {

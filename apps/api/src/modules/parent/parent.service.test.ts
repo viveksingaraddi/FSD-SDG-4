@@ -81,9 +81,7 @@ describe('Parent Service unit tests', () => {
           { attendanceDate: new Date('2026-10-14T00:00:00.000Z'), status: 'ABSENT' },
           { attendanceDate: new Date('2026-10-15T00:00:00.000Z'), status: 'EXCUSED' },
         ] as never)
-        .mockResolvedValueOnce([
-          { attendanceDate: new Date('2026-10-14T00:00:00.000Z') },
-        ] as never);
+        .mockResolvedValueOnce([{ attendanceDate: new Date('2026-10-14T00:00:00.000Z') }] as never);
 
       const summary = await getChildAttendance(GUARDIAN_ID, SCHOOL_ID, STUDENT_ID, '2026-10', 2026);
 
@@ -118,7 +116,9 @@ describe('Parent Service unit tests', () => {
         status: 'ABSENT',
         remarks: 'Teacher original remark',
       } as never);
-      const updateSpy = vi.spyOn(prisma.attendanceRecord, 'update').mockResolvedValueOnce({} as never);
+      const updateSpy = vi
+        .spyOn(prisma.attendanceRecord, 'update')
+        .mockResolvedValueOnce({} as never);
 
       const res = await submitAbsenceNote(GUARDIAN_ID, SCHOOL_ID, STUDENT_ID, {
         attendanceRecordId: ATT_ID,
@@ -144,102 +144,100 @@ describe('Parent Service unit tests', () => {
     it('filters strictly to PUBLISHED assessments/results and masks unpublished assignments', async () => {
       vi.spyOn(tenantAuth, 'assertVerifiedGuardian').mockResolvedValueOnce(undefined);
 
-      const findStudentSpy = vi
-        .spyOn(prisma.studentProfile, 'findFirst')
-        .mockResolvedValueOnce({
-          id: STUDENT_ID,
-          firstName: 'Aarav',
-          lastName: 'Synthetic',
-          studentIdNumber: 'GF-STU-2026-001',
-          school: { name: 'Greenfield Primary School' },
-          progressSnapshots: [],
-          enrollments: [
-            {
-              academicYear: { id: 'yr-1', name: '2026-2027' },
-              section: {
-                name: '8-A',
-                class: { name: 'Grade 8' },
-                courseOfferings: [
-                  {
-                    id: 'off-1',
-                    subject: { id: 'sub-1', name: 'Mathematics', code: 'MATH-101' },
-                    courseTeachers: [{ teacher: { firstName: 'Ananya', lastName: 'Verma' } }],
-                    assignments: [
-                      {
-                        id: 'asn-pub',
-                        title: 'Published Graded Worksheet',
-                        dueDate: new Date('2026-10-20T00:00:00Z'),
-                        maxPoints: 20,
-                        submissions: [
-                          {
-                            id: 'sub-1',
-                            status: 'GRADED',
-                            score: 18,
-                            isPublished: true,
-                            submittedAt: new Date('2026-10-19T12:00:00Z'),
-                            gradedAt: new Date('2026-10-21T12:00:00Z'),
-                            feedbacks: [
-                              {
-                                comment: 'Great work!',
-                                author: {
-                                  email: 't@s.invalid',
-                                  teacherProfile: { firstName: 'Ananya', lastName: 'Verma' },
-                                },
+      const findStudentSpy = vi.spyOn(prisma.studentProfile, 'findFirst').mockResolvedValueOnce({
+        id: STUDENT_ID,
+        firstName: 'Aarav',
+        lastName: 'Synthetic',
+        studentIdNumber: 'GF-STU-2026-001',
+        school: { name: 'Greenfield Primary School' },
+        progressSnapshots: [],
+        enrollments: [
+          {
+            academicYear: { id: 'yr-1', name: '2026-2027' },
+            section: {
+              name: '8-A',
+              class: { name: 'Grade 8' },
+              courseOfferings: [
+                {
+                  id: 'off-1',
+                  subject: { id: 'sub-1', name: 'Mathematics', code: 'MATH-101' },
+                  courseTeachers: [{ teacher: { firstName: 'Ananya', lastName: 'Verma' } }],
+                  assignments: [
+                    {
+                      id: 'asn-pub',
+                      title: 'Published Graded Worksheet',
+                      dueDate: new Date('2026-10-20T00:00:00Z'),
+                      maxPoints: 20,
+                      submissions: [
+                        {
+                          id: 'sub-1',
+                          status: 'GRADED',
+                          score: 18,
+                          isPublished: true,
+                          submittedAt: new Date('2026-10-19T12:00:00Z'),
+                          gradedAt: new Date('2026-10-21T12:00:00Z'),
+                          feedbacks: [
+                            {
+                              comment: 'Great work!',
+                              author: {
+                                email: 't@s.invalid',
+                                teacherProfile: { firstName: 'Ananya', lastName: 'Verma' },
                               },
-                            ],
-                          },
-                        ],
-                      },
-                      {
-                        id: 'asn-draft-grade',
-                        title: 'Pending Publication Worksheet',
-                        dueDate: new Date('2026-11-20T00:00:00Z'),
-                        maxPoints: 20,
-                        submissions: [
-                          {
-                            id: 'sub-2',
-                            status: 'GRADED',
-                            score: 14,
-                            isPublished: false,
-                            submittedAt: new Date('2026-11-19T12:00:00Z'),
-                            gradedAt: new Date('2026-11-21T12:00:00Z'),
-                            feedbacks: [
-                              {
-                                comment: 'Draft unreviewed comment',
-                                author: { email: 't@s.invalid', teacherProfile: null },
-                              },
-                            ],
-                          },
-                        ],
-                      },
-                    ],
-                    assessments: [
-                      {
-                        id: 'asm-pub',
-                        title: 'Term 1 Exam',
-                        term: 'Term 1',
-                        assessmentDate: new Date('2026-10-25T00:00:00Z'),
-                        weightPercentage: 40,
-                        maxMarks: 100,
-                        publishedAt: new Date('2026-10-26T00:00:00Z'),
-                        results: [
-                          {
-                            id: 'res-1',
-                            score: 84,
-                            gradeLetter: 'A',
-                            parentRemarks: 'Strong improvement in geometry.',
-                            isPublished: true,
-                            feedbacks: [],
-                          },
-                        ],
-                      },
-                    ],
-                  },
-                ],
-              },
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    {
+                      id: 'asn-draft-grade',
+                      title: 'Pending Publication Worksheet',
+                      dueDate: new Date('2026-11-20T00:00:00Z'),
+                      maxPoints: 20,
+                      submissions: [
+                        {
+                          id: 'sub-2',
+                          status: 'GRADED',
+                          score: 14,
+                          isPublished: false,
+                          submittedAt: new Date('2026-11-19T12:00:00Z'),
+                          gradedAt: new Date('2026-11-21T12:00:00Z'),
+                          feedbacks: [
+                            {
+                              comment: 'Draft unreviewed comment',
+                              author: { email: 't@s.invalid', teacherProfile: null },
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                  assessments: [
+                    {
+                      id: 'asm-pub',
+                      title: 'Term 1 Exam',
+                      term: 'Term 1',
+                      assessmentDate: new Date('2026-10-25T00:00:00Z'),
+                      weightPercentage: 40,
+                      maxMarks: 100,
+                      publishedAt: new Date('2026-10-26T00:00:00Z'),
+                      results: [
+                        {
+                          id: 'res-1',
+                          score: 84,
+                          gradeLetter: 'A',
+                          parentRemarks: 'Strong improvement in geometry.',
+                          isPublished: true,
+                          feedbacks: [],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
             },
-          ],
-        } as never);
+          },
+        ],
+      } as never);
 
       const report = await getChildGrades(GUARDIAN_ID, SCHOOL_ID, STUDENT_ID);
 

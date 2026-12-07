@@ -99,7 +99,9 @@ describe('Parent & Teacher Sync Integration Suite (Real PostgreSQL)', () => {
   it('filters attendance by month and synchronizes teacher attendance + parent absence note without leaking internalNotes', async () => {
     // 1. Check Oct 2026 seeded attendance (3 days: 1 present, 1 absent, 1 present? Actually 2026-10-12..14 = 2 present, 1 absent)
     const octRes = await request(app)
-      .get(`${API_ROUTES.PARENT.CHILD_ATTENDANCE.replace(':studentId', GF_STUDENT_1)}?month=2026-10`)
+      .get(
+        `${API_ROUTES.PARENT.CHILD_ATTENDANCE.replace(':studentId', GF_STUDENT_1)}?month=2026-10`,
+      )
       .set('Cookie', parentCookie);
     expect(octRes.status).toBe(200);
     expect(octRes.body.data.month).toBe('2026-10');
@@ -126,7 +128,9 @@ describe('Parent & Teacher Sync Integration Suite (Real PostgreSQL)', () => {
 
     // 3. Parent fetches Dec 2026 attendance -> sees new record & teacher remark, NEVER sees internalNotes
     const decRes = await request(app)
-      .get(`${API_ROUTES.PARENT.CHILD_ATTENDANCE.replace(':studentId', GF_STUDENT_1)}?month=2026-12`)
+      .get(
+        `${API_ROUTES.PARENT.CHILD_ATTENDANCE.replace(':studentId', GF_STUDENT_1)}?month=2026-12`,
+      )
       .set('Cookie', parentCookie);
     expect(decRes.status).toBe(200);
     const decBodyText = JSON.stringify(decRes.body);
@@ -156,7 +160,9 @@ describe('Parent & Teacher Sync Integration Suite (Real PostgreSQL)', () => {
     expect(noteRes.status).toBe(200);
 
     const afterNoteParentRes = await request(app)
-      .get(`${API_ROUTES.PARENT.CHILD_ATTENDANCE.replace(':studentId', GF_STUDENT_1)}?month=2026-12`)
+      .get(
+        `${API_ROUTES.PARENT.CHILD_ATTENDANCE.replace(':studentId', GF_STUDENT_1)}?month=2026-12`,
+      )
       .set('Cookie', parentCookie);
     const updatedRec = (
       afterNoteParentRes.body.data.records as Array<{

@@ -61,13 +61,13 @@ Adopt a **dedicated AI module inside the existing modular monolith**, backed by:
 
 ## 4. Alternatives Considered
 
-| Option | Rejected because |
-| :--- | :--- |
-| Separate AI microservice | Duplicates auth, tenancy, and data access; violates ADR-0001 and increases operational surface. |
-| LLM-generated SQL / direct ORM tool | Unacceptable tenant-isolation and injection risk; impossible to audit per-record authorisation reliably. |
-| Vendor-specific SDK | Couples the platform to one provider and complicates testing/portability. |
-| Model-only prose (no server-computed facts) | Risks fabricated figures in an education context. |
-| Autonomous write execution | Violates human-in-the-loop and education-safety requirements. |
+| Option                                      | Rejected because                                                                                         |
+| :------------------------------------------ | :------------------------------------------------------------------------------------------------------- |
+| Separate AI microservice                    | Duplicates auth, tenancy, and data access; violates ADR-0001 and increases operational surface.          |
+| LLM-generated SQL / direct ORM tool         | Unacceptable tenant-isolation and injection risk; impossible to audit per-record authorisation reliably. |
+| Vendor-specific SDK                         | Couples the platform to one provider and complicates testing/portability.                                |
+| Model-only prose (no server-computed facts) | Risks fabricated figures in an education context.                                                        |
+| Autonomous write execution                  | Violates human-in-the-loop and education-safety requirements.                                            |
 
 ---
 

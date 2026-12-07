@@ -15,15 +15,15 @@ All identity, tenant, role, and record-level authorization is enforced **server-
 
 ### Verification summary
 
-| Check | Result |
-| :--- | :--- |
-| API typecheck (`tsc --noEmit`) | ✅ Pass |
-| Web typecheck (`tsc --noEmit`) | ✅ Pass |
-| ESLint (AI module + touched files) | ✅ Pass (0 errors) |
-| API unit/route tests (excl. integration) | ✅ **320 passed / 33 files** (includes **85 AI tests**) |
-| Web tests | ✅ **115 passed / 20 files** (includes **12 AI UI tests**) |
-| Migration applied locally | ✅ `20261207085822_edvarq_ai` |
-| Live LLM verification | ⚠️ Blocked — no `GROQ_API_KEY` in this environment (stub used for tests) |
+| Check                                    | Result                                                                   |
+| :--------------------------------------- | :----------------------------------------------------------------------- |
+| API typecheck (`tsc --noEmit`)           | ✅ Pass                                                                  |
+| Web typecheck (`tsc --noEmit`)           | ✅ Pass                                                                  |
+| ESLint (AI module + touched files)       | ✅ Pass (0 errors)                                                       |
+| API unit/route tests (excl. integration) | ✅ **320 passed / 33 files** (includes **85 AI tests**)                  |
+| Web tests                                | ✅ **115 passed / 20 files** (includes **12 AI UI tests**)               |
+| Migration applied locally                | ✅ `20261207085822_edvarq_ai`                                            |
+| Live LLM verification                    | ⚠️ Blocked — no `GROQ_API_KEY` in this environment (stub used for tests) |
 
 ---
 
@@ -44,75 +44,75 @@ See [ai-assistant-architecture.md](../02-architecture/ai-assistant-architecture.
 
 ### 3.1 Backend — new
 
-| File | Responsibility |
-| :--- | :--- |
-| `apps/api/src/modules/ai/ai.types.ts` | Actor, tool, provider, and DTO types. |
-| `apps/api/src/modules/ai/ai.config.ts` | Env-driven AI configuration + `isAiEnabled`; resolves effective Groq/generic settings. |
-| `apps/api/src/modules/ai/ai.guard.ts` | Input sanitisation, injection detection, output redaction, truncation, wrapping. |
-| `apps/api/src/modules/ai/ai.prompts.ts` | Role-aware system prompt + refusal message. |
-| `apps/api/src/modules/ai/ai.provider.ts` | Provider selection (`groq` / `openai-compatible` / `stub`). |
-| `apps/api/src/modules/ai/ai.context.ts` | `resolveAiActor` and fail-closed scope guards. |
-| `apps/api/src/modules/ai/ai.service.ts` | Orchestration: conversations, streaming, tool loop, actions, feedback, retention. |
-| `apps/api/src/modules/ai/ai.rateLimiter.ts` | Dedicated per-user AI rate limiter. |
-| `apps/api/src/modules/ai/ai.routes.ts` | `/api/v1/ai/*` routes including SSE. |
-| `apps/api/src/modules/ai/ai.retention.ts` | Periodic retention purge job. |
-| `apps/api/src/modules/ai/providers/openaiCompatible.ts` | OpenAI-compatible streaming adapter (shared by Groq). |
-| `apps/api/src/modules/ai/providers/groq.ts` | Groq provider (`GROQ_*` settings, Groq defaults). |
-| `apps/api/src/modules/ai/providers/stub.ts` | Deterministic test-only provider. |
-| `apps/api/src/modules/ai/tools/index.ts` | `ALL_AI_TOOLS`, `getToolsForActor`, `getLlmToolSchemas`, role + page-aware suggestions. |
-| `apps/api/src/modules/ai/tools/toolHelpers.ts` | Date-range parsing and teacher/tenant/student authorization helpers. |
-| `apps/api/src/modules/ai/tools/analytics.tools.ts` | Attendance, performance, progress, assignment, parent tools. |
-| `apps/api/src/modules/ai/tools/discovery.tools.ts` | Student search, linked children, pending assignments, upcoming deadlines. |
-| `apps/api/src/modules/ai/tools/platform.tools.ts` | Super-admin, school-admin, and learning-resource tools. |
-| `apps/api/src/modules/ai/tools/action.tools.ts` | `create_assignment_draft` prepare/execute. |
+| File                                                    | Responsibility                                                                          |
+| :------------------------------------------------------ | :-------------------------------------------------------------------------------------- |
+| `apps/api/src/modules/ai/ai.types.ts`                   | Actor, tool, provider, and DTO types.                                                   |
+| `apps/api/src/modules/ai/ai.config.ts`                  | Env-driven AI configuration + `isAiEnabled`; resolves effective Groq/generic settings.  |
+| `apps/api/src/modules/ai/ai.guard.ts`                   | Input sanitisation, injection detection, output redaction, truncation, wrapping.        |
+| `apps/api/src/modules/ai/ai.prompts.ts`                 | Role-aware system prompt + refusal message.                                             |
+| `apps/api/src/modules/ai/ai.provider.ts`                | Provider selection (`groq` / `openai-compatible` / `stub`).                             |
+| `apps/api/src/modules/ai/ai.context.ts`                 | `resolveAiActor` and fail-closed scope guards.                                          |
+| `apps/api/src/modules/ai/ai.service.ts`                 | Orchestration: conversations, streaming, tool loop, actions, feedback, retention.       |
+| `apps/api/src/modules/ai/ai.rateLimiter.ts`             | Dedicated per-user AI rate limiter.                                                     |
+| `apps/api/src/modules/ai/ai.routes.ts`                  | `/api/v1/ai/*` routes including SSE.                                                    |
+| `apps/api/src/modules/ai/ai.retention.ts`               | Periodic retention purge job.                                                           |
+| `apps/api/src/modules/ai/providers/openaiCompatible.ts` | OpenAI-compatible streaming adapter (shared by Groq).                                   |
+| `apps/api/src/modules/ai/providers/groq.ts`             | Groq provider (`GROQ_*` settings, Groq defaults).                                       |
+| `apps/api/src/modules/ai/providers/stub.ts`             | Deterministic test-only provider.                                                       |
+| `apps/api/src/modules/ai/tools/index.ts`                | `ALL_AI_TOOLS`, `getToolsForActor`, `getLlmToolSchemas`, role + page-aware suggestions. |
+| `apps/api/src/modules/ai/tools/toolHelpers.ts`          | Date-range parsing and teacher/tenant/student authorization helpers.                    |
+| `apps/api/src/modules/ai/tools/analytics.tools.ts`      | Attendance, performance, progress, assignment, parent tools.                            |
+| `apps/api/src/modules/ai/tools/discovery.tools.ts`      | Student search, linked children, pending assignments, upcoming deadlines.               |
+| `apps/api/src/modules/ai/tools/platform.tools.ts`       | Super-admin, school-admin, and learning-resource tools.                                 |
+| `apps/api/src/modules/ai/tools/action.tools.ts`         | `create_assignment_draft` prepare/execute.                                              |
 
 ### 3.2 Backend — tests (new)
 
-| File | Coverage |
-| :--- | :--- |
-| `ai.guard.test.ts` | Injection detection, control-char stripping, secret redaction, truncation, wrapping. |
-| `ai.tools.test.ts` | Role scoping, action-tool exclusivity, JSON schemas, argument validation, cross-tenant/student/parent/teacher authorization, date-range guards, discovery tools, no-data results, page-aware suggestions. |
-| `ai.routes.test.ts` | 401, suggestions (incl. page path), disabled→503, CSRF→403, create/get/ownership, SSE stream + error, provider 429 mapping, action confirm/reject, feedback, validation 422. |
-| `ai.provider.test.ts` | Stub provider delta/tool-call replay, fallback, request capture. |
-| `ai.groq.test.ts` | Groq provider identity, 429/500/timeout mapping, empty stream, delta/usage streaming, split tool-call assembly, non-SSE JSON fallback. |
-| `ai.providerSelection.test.ts` | `AI_PROVIDER` selects Groq vs. generic adapter, provider caching, fail-closed when the key is missing. |
-| `apps/api/src/config/env.ai.test.ts` | Groq key requirement, Groq defaults/overrides, generic provider key requirement, stub restricted to tests, disabled-without-keys. |
+| File                                 | Coverage                                                                                                                                                                                                  |
+| :----------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ai.guard.test.ts`                   | Injection detection, control-char stripping, secret redaction, truncation, wrapping.                                                                                                                      |
+| `ai.tools.test.ts`                   | Role scoping, action-tool exclusivity, JSON schemas, argument validation, cross-tenant/student/parent/teacher authorization, date-range guards, discovery tools, no-data results, page-aware suggestions. |
+| `ai.routes.test.ts`                  | 401, suggestions (incl. page path), disabled→503, CSRF→403, create/get/ownership, SSE stream + error, provider 429 mapping, action confirm/reject, feedback, validation 422.                              |
+| `ai.provider.test.ts`                | Stub provider delta/tool-call replay, fallback, request capture.                                                                                                                                          |
+| `ai.groq.test.ts`                    | Groq provider identity, 429/500/timeout mapping, empty stream, delta/usage streaming, split tool-call assembly, non-SSE JSON fallback.                                                                    |
+| `ai.providerSelection.test.ts`       | `AI_PROVIDER` selects Groq vs. generic adapter, provider caching, fail-closed when the key is missing.                                                                                                    |
+| `apps/api/src/config/env.ai.test.ts` | Groq key requirement, Groq defaults/overrides, generic provider key requirement, stub restricted to tests, disabled-without-keys.                                                                         |
 
 ### 3.3 Backend — modified
 
-| File | Change |
-| :--- | :--- |
-| `apps/api/prisma/schema.prisma` | Added `AiConversation`, `AiMessage`, `AiActionProposal` + enums; reverse relations on `School`/`User`. |
-| `apps/api/prisma/migrations/20261207085822_edvarq_ai/migration.sql` | New AI tables, enums, indexes, FKs. |
-| `apps/api/src/config/env.ts` | AI + Groq env vars and `superRefine` validation. |
-| `apps/api/.env.example` | AI/Groq env template block. |
-| `apps/api/src/routes/v1/index.ts` | Mounts `createAiRouter()`. |
-| `apps/api/src/modules/audit/audit.service.ts` | AI audit action constants. |
-| `apps/api/src/shared/errors/appError.ts` | Added `ServiceUnavailableError`. |
-| `apps/api/src/docs/openapi.ts` | AI tag, `/ai/*` paths, AI component schemas. |
-| `apps/api/src/server.ts` | Starts/stops the AI retention job. |
-| `packages/contracts/src/index.ts` | `API_ROUTES.AI`, AI DTOs, `AiStreamEvent`, local `UserRole` import fix. |
-| `packages/validation/src/index.ts` | AI request schemas. |
+| File                                                                | Change                                                                                                 |
+| :------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------- |
+| `apps/api/prisma/schema.prisma`                                     | Added `AiConversation`, `AiMessage`, `AiActionProposal` + enums; reverse relations on `School`/`User`. |
+| `apps/api/prisma/migrations/20261207085822_edvarq_ai/migration.sql` | New AI tables, enums, indexes, FKs.                                                                    |
+| `apps/api/src/config/env.ts`                                        | AI + Groq env vars and `superRefine` validation.                                                       |
+| `apps/api/.env.example`                                             | AI/Groq env template block.                                                                            |
+| `apps/api/src/routes/v1/index.ts`                                   | Mounts `createAiRouter()`.                                                                             |
+| `apps/api/src/modules/audit/audit.service.ts`                       | AI audit action constants.                                                                             |
+| `apps/api/src/shared/errors/appError.ts`                            | Added `ServiceUnavailableError`.                                                                       |
+| `apps/api/src/docs/openapi.ts`                                      | AI tag, `/ai/*` paths, AI component schemas.                                                           |
+| `apps/api/src/server.ts`                                            | Starts/stops the AI retention job.                                                                     |
+| `packages/contracts/src/index.ts`                                   | `API_ROUTES.AI`, AI DTOs, `AiStreamEvent`, local `UserRole` import fix.                                |
+| `packages/validation/src/index.ts`                                  | AI request schemas.                                                                                    |
 
 ### 3.4 Frontend — new
 
-| File | Responsibility |
-| :--- | :--- |
-| `apps/web/src/features/ai/aiApi.ts` | REST calls + `fetch`-based SSE reader. |
-| `apps/web/src/features/ai/useAiAssistant.ts` | Conversation state, streaming assembly, feedback, action confirm/reject. |
-| `apps/web/src/features/ai/MarkdownMessage.tsx` | Safe Markdown subset renderer (no `dangerouslySetInnerHTML`). |
-| `apps/web/src/features/ai/AiMessageBlocks.tsx` | Metrics, tables, bar charts, sources, action confirmation card. |
-| `apps/web/src/features/ai/AiConversationView.tsx` | Message log, suggestions, typing indicator, error banner, composer. |
-| `apps/web/src/features/ai/AssistantPanel.tsx` | Floating dialog with history drawer. |
-| `apps/web/src/features/ai/AssistantHost.tsx` | Global floating entry point, mounted once at app root — present on every role dashboard. |
-| `apps/web/src/features/ai/AssistantPage.tsx` | Full-screen `/assistant` page. |
-| `apps/web/src/features/ai/index.ts` | Public exports. |
-| `apps/web/src/features/ai/ai.test.tsx` | 12 UI/behavior tests. |
+| File                                              | Responsibility                                                                           |
+| :------------------------------------------------ | :--------------------------------------------------------------------------------------- |
+| `apps/web/src/features/ai/aiApi.ts`               | REST calls + `fetch`-based SSE reader.                                                   |
+| `apps/web/src/features/ai/useAiAssistant.ts`      | Conversation state, streaming assembly, feedback, action confirm/reject.                 |
+| `apps/web/src/features/ai/MarkdownMessage.tsx`    | Safe Markdown subset renderer (no `dangerouslySetInnerHTML`).                            |
+| `apps/web/src/features/ai/AiMessageBlocks.tsx`    | Metrics, tables, bar charts, sources, action confirmation card.                          |
+| `apps/web/src/features/ai/AiConversationView.tsx` | Message log, suggestions, typing indicator, error banner, composer.                      |
+| `apps/web/src/features/ai/AssistantPanel.tsx`     | Floating dialog with history drawer.                                                     |
+| `apps/web/src/features/ai/AssistantHost.tsx`      | Global floating entry point, mounted once at app root — present on every role dashboard. |
+| `apps/web/src/features/ai/AssistantPage.tsx`      | Full-screen `/assistant` page.                                                           |
+| `apps/web/src/features/ai/index.ts`               | Public exports.                                                                          |
+| `apps/web/src/features/ai/ai.test.tsx`            | 12 UI/behavior tests.                                                                    |
 
 ### 3.5 Frontend — modified
 
-| File | Change |
-| :--- | :--- |
+| File                   | Change                                                           |
+| :--------------------- | :--------------------------------------------------------------- |
 | `apps/web/src/App.tsx` | Lazy `AssistantPage`, `/assistant` route, `AssistantHost` mount. |
 
 > **Floating bot on every dashboard**: `AssistantHost` is mounted once inside `AuthProvider` at the app root, so the launcher appears on all five role dashboards without per-page wiring. It is hidden only for unauthenticated visitors and on the full-screen `/assistant` route. Layering uses the design-system z-index scale and a mobile bottom offset so it never hides behind the sticky header or bottom navigation. When AI is not configured, the launcher remains visible and the panel shows a clear "not available" state.
@@ -141,13 +141,13 @@ All under `/api/v1/ai`, authenticated, permission-gated (`AUTH_SESSIONS_MANAGE_S
 
 ## 6. Tools by Role
 
-| Role | Read tools | Action tools |
-| :--- | :--- | :--- |
-| **SUPER_ADMIN** | `get_pending_invitations`, `get_platform_registration_summary`, `get_platform_usage_summary`, `get_audit_summary` | — |
-| **SCHOOL_ADMIN** | `get_pending_invitations`, `get_audit_summary`, `get_institution_overview`, `get_school_activity_summary`, `get_attendance_summary`, `get_class_performance`, `get_student_progress`, `get_assignment_status`, `search_authorized_students` | — |
-| **TEACHER** | `get_attendance_summary`, `get_class_performance`, `get_student_progress`, `get_assignment_status`, `get_learning_resources`, `search_authorized_students` (assigned sections), `get_pending_assignments`, `get_upcoming_deadlines` | `create_assignment_draft` |
-| **STUDENT** | `get_attendance_summary` (self), `get_student_progress` (self), `get_assignment_status` (self), `get_learning_resources`, `get_pending_assignments` (self), `get_upcoming_deadlines` (self) | — |
-| **PARENT** | `get_parent_child_summary` (linked), `get_parent_linked_children` (linked), `get_attendance_summary` (linked), `get_student_progress` (linked), `get_assignment_status` (linked), `get_learning_resources` (linked), `get_pending_assignments` (linked), `get_upcoming_deadlines` (linked) | — |
+| Role             | Read tools                                                                                                                                                                                                                                                                                 | Action tools              |
+| :--------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------ |
+| **SUPER_ADMIN**  | `get_pending_invitations`, `get_platform_registration_summary`, `get_platform_usage_summary`, `get_audit_summary`                                                                                                                                                                          | —                         |
+| **SCHOOL_ADMIN** | `get_pending_invitations`, `get_audit_summary`, `get_institution_overview`, `get_school_activity_summary`, `get_attendance_summary`, `get_class_performance`, `get_student_progress`, `get_assignment_status`, `search_authorized_students`                                                | —                         |
+| **TEACHER**      | `get_attendance_summary`, `get_class_performance`, `get_student_progress`, `get_assignment_status`, `get_learning_resources`, `search_authorized_students` (assigned sections), `get_pending_assignments`, `get_upcoming_deadlines`                                                        | `create_assignment_draft` |
+| **STUDENT**      | `get_attendance_summary` (self), `get_student_progress` (self), `get_assignment_status` (self), `get_learning_resources`, `get_pending_assignments` (self), `get_upcoming_deadlines` (self)                                                                                                | —                         |
+| **PARENT**       | `get_parent_child_summary` (linked), `get_parent_linked_children` (linked), `get_attendance_summary` (linked), `get_student_progress` (linked), `get_assignment_status` (linked), `get_learning_resources` (linked), `get_pending_assignments` (linked), `get_upcoming_deadlines` (linked) | —                         |
 
 Suggested prompts are role-based **and page-aware**: the frontend sends `location.pathname`, and the backend returns the most specific page prompts for the role first (max 6), never another role's prompts.
 
@@ -189,30 +189,30 @@ Boot-time validation rejects enabling the assistant without the key for the sele
 
 All security-relevant behaviours are covered by automated tests (`ai.guard.test.ts`, `ai.tools.test.ts`, `ai.routes.test.ts`):
 
-| Concern | Test outcome |
-| :--- | :--- |
-| Unauthenticated access | 401 |
-| Assistant disabled | 503 |
-| CSRF on mutations | 403 |
-| Non-owner conversation access | 403 |
-| Empty/invalid message body | 422 |
-| Role tool scoping (all five roles) | ✅ only permitted tools exposed |
-| Action tool exclusivity | ✅ TEACHER only |
-| Cross-tenant / cross-student access | ✅ blocked |
-| Unlinked parent access | ✅ blocked |
-| Unassigned teacher → student | ✅ blocked |
-| Assigned teacher → student | ✅ allowed |
-| Malformed tool arguments (bad UUID, out-of-range) | ✅ rejected |
-| Inverted / oversized reporting periods | ✅ rejected |
-| Prompt-injection patterns detected | ✅ flagged for audit, content not auto-rejected |
-| Secret/system-prompt redaction | ✅ redacted (API keys, DB URLs, bearer tokens, marker) |
-| Provider failure mid-stream | ✅ SSE `error` event |
-| Provider rate limit (HTTP 429) | ✅ mapped to HTTP 429 on non-streaming routes |
-| Provider timeout / upstream 5xx | ✅ mapped to 504 / 502 |
-| Missing Groq key at boot | ✅ configuration error |
-| Empty/no-data tool result | ✅ explicit `available: false` message, no fabricated figures |
-| Page suggestions isolation | ✅ never returns another role's page prompts |
-| Action confirm/reject through service | ✅ invoked once |
+| Concern                                           | Test outcome                                                  |
+| :------------------------------------------------ | :------------------------------------------------------------ |
+| Unauthenticated access                            | 401                                                           |
+| Assistant disabled                                | 503                                                           |
+| CSRF on mutations                                 | 403                                                           |
+| Non-owner conversation access                     | 403                                                           |
+| Empty/invalid message body                        | 422                                                           |
+| Role tool scoping (all five roles)                | ✅ only permitted tools exposed                               |
+| Action tool exclusivity                           | ✅ TEACHER only                                               |
+| Cross-tenant / cross-student access               | ✅ blocked                                                    |
+| Unlinked parent access                            | ✅ blocked                                                    |
+| Unassigned teacher → student                      | ✅ blocked                                                    |
+| Assigned teacher → student                        | ✅ allowed                                                    |
+| Malformed tool arguments (bad UUID, out-of-range) | ✅ rejected                                                   |
+| Inverted / oversized reporting periods            | ✅ rejected                                                   |
+| Prompt-injection patterns detected                | ✅ flagged for audit, content not auto-rejected               |
+| Secret/system-prompt redaction                    | ✅ redacted (API keys, DB URLs, bearer tokens, marker)        |
+| Provider failure mid-stream                       | ✅ SSE `error` event                                          |
+| Provider rate limit (HTTP 429)                    | ✅ mapped to HTTP 429 on non-streaming routes                 |
+| Provider timeout / upstream 5xx                   | ✅ mapped to 504 / 502                                        |
+| Missing Groq key at boot                          | ✅ configuration error                                        |
+| Empty/no-data tool result                         | ✅ explicit `available: false` message, no fabricated figures |
+| Page suggestions isolation                        | ✅ never returns another role's page prompts                  |
+| Action confirm/reject through service             | ✅ invoked once                                               |
 
 ---
 
@@ -256,9 +256,9 @@ Vite production build (web):              pass
    ```
 3. **Start** API and web (`pnpm dev`).
 4. **Login** as any role (SUPER_ADMIN, SCHOOL_ADMIN, TEACHER, STUDENT, or PARENT) and confirm the floating **Edvarq AI** launcher appears bottom-right on that role's dashboard. If AI is not yet configured, the panel shows a clear "not available" message instead of a broken composer.
-5. **As a TEACHER**, ask: *"How is attendance in my classes this month?"* — verify streamed text plus a **Database facts** metric block and sources.
+5. **As a TEACHER**, ask: _"How is attendance in my classes this month?"_ — verify streamed text plus a **Database facts** metric block and sources.
 6. **Verify tenant/role scoping**: as a STUDENT ask about another student → assistant declines; as a PARENT ask about an unlinked child → declines.
-7. **Verify write gating**: as a TEACHER ask *"Create a draft assignment for Grade 8 Algebra"* → an action card appears; confirm → a DRAFT assignment is created and a confirmation message is appended; reject on a second attempt → proposal marked rejected.
+7. **Verify write gating**: as a TEACHER ask _"Create a draft assignment for Grade 8 Algebra"_ → an action card appears; confirm → a DRAFT assignment is created and a confirmation message is appended; reject on a second attempt → proposal marked rejected.
 8. **Verify feedback / regenerate / copy / clear** controls, and the full-screen `/assistant` route.
 9. **Verify provider failure handling** by temporarily setting an invalid `GROQ_API_KEY` → SSE error banner with retry; provider rate limits surface as a clear "wait and retry" message.
 10. **Verify page-aware suggestions** by navigating between dashboards/pages and confirming the suggested prompts change to match the page.

@@ -1,7 +1,4 @@
-import type {
-  ChildAcademicReportDto,
-  ChildSubjectAcademicReportDto,
-} from '@fsd-sdg4/contracts';
+import type { ChildAcademicReportDto, ChildSubjectAcademicReportDto } from '@fsd-sdg4/contracts';
 import { Badge, Card, EmptyState, Heading, Text } from '@/components/ui';
 
 export interface AcademicChartsProps {
@@ -175,9 +172,7 @@ export function AcademicCharts({ report, filteredSubjects }: AcademicChartsProps
                 {/* Data points */}
                 {examTimeline.map((pt, idx) => {
                   const x =
-                    examTimeline.length === 1
-                      ? 220
-                      : 52 + (idx / (examTimeline.length - 1)) * 336;
+                    examTimeline.length === 1 ? 220 : 52 + (idx / (examTimeline.length - 1)) * 336;
                   const y = 140 - (Math.min(100, Math.max(0, pt.percentage)) / 100) * 115;
                   return (
                     <g key={pt.id}>
@@ -220,7 +215,8 @@ export function AcademicCharts({ report, filteredSubjects }: AcademicChartsProps
                 Latest academic snapshot ({report.progressSnapshots.at(-1)?.periodStart} to{' '}
                 {report.progressSnapshots.at(-1)?.periodEnd}): Attendance{' '}
                 <strong>{report.progressSnapshots.at(-1)?.attendanceRate}%</strong> · Assignment
-                Completion <strong>{report.progressSnapshots.at(-1)?.assignmentCompletionRate}%</strong>
+                Completion{' '}
+                <strong>{report.progressSnapshots.at(-1)?.assignmentCompletionRate}%</strong>
               </div>
             )}
           </div>

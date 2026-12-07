@@ -312,7 +312,11 @@ export function ParentProgressPage() {
                               )}
                             </td>
                             <td className="py-2.5">
-                              {ex.gradeLetter ? <Badge variant="brand">{ex.gradeLetter}</Badge> : '—'}
+                              {ex.gradeLetter ? (
+                                <Badge variant="brand">{ex.gradeLetter}</Badge>
+                              ) : (
+                                '—'
+                              )}
                             </td>
                           </tr>
                         );
@@ -383,17 +387,22 @@ export function ParentProgressPage() {
                                     <span className="text-xs font-medium">
                                       {a.score}/{a.maxMarks} ({a.percentage}%)
                                     </span>
-                                    {a.gradeLetter && <Badge variant="brand">{a.gradeLetter}</Badge>}
+                                    {a.gradeLetter && (
+                                      <Badge variant="brand">{a.gradeLetter}</Badge>
+                                    )}
                                   </div>
                                 </div>
                                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-sunken)]">
                                   <div
                                     className="h-full rounded-full bg-[var(--color-brand-primary)]"
-                                    style={{ width: `${Math.min(100, Math.max(0, a.percentage))}%` }}
+                                    style={{
+                                      width: `${Math.min(100, Math.max(0, a.percentage))}%`,
+                                    }}
                                   />
                                 </div>
                                 <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
-                                  {a.term} · Date: {a.assessmentDate} · Weight: {a.weightPercentage}%
+                                  {a.term} · Date: {a.assessmentDate} · Weight: {a.weightPercentage}
+                                  %
                                 </p>
                                 {a.feedback && (
                                   <p className="mt-1.5 rounded bg-[var(--color-surface-sunken)] px-2.5 py-1.5 text-xs text-[var(--color-text-secondary)]">

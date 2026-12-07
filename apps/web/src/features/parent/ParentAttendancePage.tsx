@@ -309,11 +309,7 @@ export function ParentAttendancePage() {
                     </Heading>
                   </div>
                   {selectedDateFilter && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setSelectedDateFilter(null)}
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => setSelectedDateFilter(null)}>
                       Show all days
                     </Button>
                   )}
@@ -423,7 +419,8 @@ export function ParentAttendancePage() {
                             <span>{m.attendanceRate}%</span>
                           </div>
                           <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
-                            {m.present}P · {m.absent}A · {m.late}L · {m.excused}E ({m.totalDays} days)
+                            {m.present}P · {m.absent}A · {m.late}L · {m.excused}E ({m.totalDays}{' '}
+                            days)
                           </p>
                         </button>
                       </li>

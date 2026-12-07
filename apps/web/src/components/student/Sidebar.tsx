@@ -83,24 +83,6 @@ export function SidebarContent({
         </div>
       </div>
 
-      {/* Student summary pill */}
-      <div className="mx-3 mt-3 rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-canvas)] p-3">
-        <div className="flex items-center gap-2.5">
-          <Avatar name={profile.fullName} size="sm" />
-          <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-[var(--color-text-primary)]">
-              {profile.fullName}
-            </p>
-            <p className="truncate text-[11px] text-[var(--color-text-muted)]">
-              {profile.gradeName} · {profile.sectionName}
-            </p>
-          </div>
-        </div>
-        <p className="mt-2 truncate font-mono text-[11px] text-[var(--color-text-muted)]">
-          ID: {profile.studentIdNumber}
-        </p>
-      </div>
-
       {/* Primary navigation */}
       <nav aria-label="Student portal navigation" className="flex-1 overflow-y-auto px-3 py-3">
         <ul className="space-y-0.5">

@@ -593,9 +593,7 @@ export async function getAttendanceRoster(
       remarks: r.remarks,
       internalNotes: r.internalNotes,
       parentNote: r.parentNote,
-      parentNoteSubmittedAt: r.parentNoteSubmittedAt
-        ? r.parentNoteSubmittedAt.toISOString()
-        : null,
+      parentNoteSubmittedAt: r.parentNoteSubmittedAt ? r.parentNoteSubmittedAt.toISOString() : null,
     });
   }
 

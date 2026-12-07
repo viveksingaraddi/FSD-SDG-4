@@ -94,7 +94,19 @@ function buildReportCardHtml(report: ChildAcademicReportDto, activeTerm: string)
 }
 
 function buildReportCardCsv(report: ChildAcademicReportDto): string {
-  const header = ['Subject', 'Code', 'Teacher', 'Assessment', 'Term', 'Date', 'Score', 'Max Marks', 'Percentage', 'Grade', 'Teacher Remark'];
+  const header = [
+    'Subject',
+    'Code',
+    'Teacher',
+    'Assessment',
+    'Term',
+    'Date',
+    'Score',
+    'Max Marks',
+    'Percentage',
+    'Grade',
+    'Teacher Remark',
+  ];
   const rows: string[][] = [header];
   for (const subj of report.subjects) {
     if (subj.assessments.length === 0) {

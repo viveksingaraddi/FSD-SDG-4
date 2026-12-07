@@ -716,9 +716,7 @@ export const assessmentResultEntrySchema = z.object({
 
 export const submitAssessmentResultsSchema = z.object({
   publishAssessment: z.boolean().optional(),
-  results: z
-    .array(assessmentResultEntrySchema)
-    .min(1, 'At least one student result is required'),
+  results: z.array(assessmentResultEntrySchema).min(1, 'At least one student result is required'),
 });
 
 export const publishAssessmentSchema = z.object({

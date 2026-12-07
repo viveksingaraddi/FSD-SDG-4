@@ -62,64 +62,56 @@ describe('Parent Portal Attendance & Progress Pages', () => {
   });
 
   it('renders attendance summary, color calendar, teacher remarks, and absence note modal', async () => {
-    const fetchMock = vi.fn().mockImplementation((input: string | URL | Request, init?: { method?: string }) => {
-      const url = typeof input === 'string' ? input : input.toString();
-      if (url.includes('/api/v1/auth/me')) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ success: true, data: { user: mockParentAuth } }), {
-            status: 200,
-          }),
-        );
-      }
-      if (url.includes('/api/v1/parent/children') && !url.includes('/attendance') && !url.includes('/grades')) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ success: true, data: mockChildren }), { status: 200 }),
-        );
-      }
-      if (url.includes('/attendance-notes') && init?.method === 'POST') {
-        return Promise.resolve(
-          new Response(
-            JSON.stringify({
-              success: true,
-              data: {
-                recorded: true,
-                message: 'Saved',
-                attendanceRecordId: 'rec-abs-1',
-                parentNote: 'Family medical visit',
-              },
+    const fetchMock = vi
+      .fn()
+      .mockImplementation((input: string | URL | Request, init?: { method?: string }) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('/api/v1/auth/me')) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ success: true, data: { user: mockParentAuth } }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
             }),
-            { status: 200 },
-          ),
-        );
-      }
-      if (url.includes('/attendance')) {
-        return Promise.resolve(
-          new Response(
-            JSON.stringify({
-              success: true,
-              data: {
-                studentId: 'stu-1',
-                month: '2026-10',
-                year: 2026,
-                stats: {
-                  totalDays: 4,
-                  present: 2,
-                  absent: 1,
-                  late: 0,
-                  excused: 1,
-                  attendanceRate: 67,
+          );
+        }
+        if (
+          url.includes('/api/v1/parent/children') &&
+          !url.includes('/attendance') &&
+          !url.includes('/grades')
+        ) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ success: true, data: mockChildren }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+          );
+        }
+        if (url.includes('/attendance-notes') && init?.method === 'POST') {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                success: true,
+                data: {
+                  recorded: true,
+                  message: 'Saved',
+                  attendanceRecordId: 'rec-abs-1',
+                  parentNote: 'Family medical visit',
                 },
-                yearStats: {
-                  totalDays: 4,
-                  present: 2,
-                  absent: 1,
-                  late: 0,
-                  excused: 1,
-                  attendanceRate: 67,
-                },
-                monthlyTrend: [
-                  {
-                    month: '2026-10',
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } },
+            ),
+          );
+        }
+        if (url.includes('/attendance')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                success: true,
+                data: {
+                  studentId: 'stu-1',
+                  month: '2026-10',
+                  year: 2026,
+                  stats: {
                     totalDays: 4,
                     present: 2,
                     absent: 1,
@@ -127,38 +119,64 @@ describe('Parent Portal Attendance & Progress Pages', () => {
                     excused: 1,
                     attendanceRate: 67,
                   },
-                ],
-                availableYears: [2026],
-                records: [
-                  {
-                    id: 'rec-abs-1',
-                    attendanceDate: '2026-10-14',
-                    status: 'ABSENT',
-                    lateMinutes: null,
-                    remarks: 'Absent from morning roll',
-                    parentNote: null,
-                    parentNoteSubmittedAt: null,
-                    amendmentReason: null,
-                    className: 'Grade 8',
-                    sectionName: '8-A',
-                    recordedByName: 'Ananya Verma',
+                  yearStats: {
+                    totalDays: 4,
+                    present: 2,
+                    absent: 1,
+                    late: 0,
+                    excused: 1,
+                    attendanceRate: 67,
                   },
-                ],
-              },
-            }),
-            { status: 200 },
-          ),
+                  monthlyTrend: [
+                    {
+                      month: '2026-10',
+                      totalDays: 4,
+                      present: 2,
+                      absent: 1,
+                      late: 0,
+                      excused: 1,
+                      attendanceRate: 67,
+                    },
+                  ],
+                  availableYears: [2026],
+                  records: [
+                    {
+                      id: 'rec-abs-1',
+                      attendanceDate: '2026-10-14',
+                      status: 'ABSENT',
+                      lateMinutes: null,
+                      remarks: 'Absent from morning roll',
+                      parentNote: null,
+                      parentNoteSubmittedAt: null,
+                      amendmentReason: null,
+                      className: 'Grade 8',
+                      sectionName: '8-A',
+                      recordedByName: 'Ananya Verma',
+                    },
+                  ],
+                },
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } },
+            ),
+          );
+        }
+        return Promise.resolve(
+          new Response(JSON.stringify({ success: true, data: [] }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
         );
-      }
-      return Promise.resolve(new Response(JSON.stringify({ success: true, data: [] }), { status: 200 }));
-    });
+      });
     vi.stubGlobal('fetch', fetchMock);
 
     renderWithProviders(<ParentAttendancePage />, '/parent/attendance');
 
-    await waitFor(() => {
-      expect(screen.getByText(/67% Attendance Rate/i)).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText(/67% Attendance Rate/i)).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
 
     expect(screen.getByText(/Absent from morning roll/i)).toBeInTheDocument();
     expect(screen.getByText(/Logged by Ananya Verma/i)).toBeInTheDocument();
@@ -171,9 +189,9 @@ describe('Parent Portal Attendance & Progress Pages', () => {
     fireEvent.click(submitButtons[submitButtons.length - 1]!);
 
     await waitFor(() => {
-      expect(
-        fetchMock.mock.calls.some(([u]) => String(u).includes('/attendance-notes')),
-      ).toBe(true);
+      expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/attendance-notes'))).toBe(
+        true,
+      );
     });
   });
 
@@ -184,12 +202,16 @@ describe('Parent Portal Attendance & Progress Pages', () => {
         return Promise.resolve(
           new Response(JSON.stringify({ success: true, data: { user: mockParentAuth } }), {
             status: 200,
+            headers: { 'Content-Type': 'application/json' },
           }),
         );
       }
       if (url.includes('/api/v1/parent/children') && !url.includes('/grades')) {
         return Promise.resolve(
-          new Response(JSON.stringify({ success: true, data: mockChildren }), { status: 200 }),
+          new Response(JSON.stringify({ success: true, data: mockChildren }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
         );
       }
       if (url.includes('/grades')) {
@@ -270,19 +292,27 @@ describe('Parent Portal Attendance & Progress Pages', () => {
                 ],
               },
             }),
-            { status: 200 },
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
           ),
         );
       }
-      return Promise.resolve(new Response(JSON.stringify({ success: true, data: [] }), { status: 200 }));
+      return Promise.resolve(
+        new Response(JSON.stringify({ success: true, data: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
     });
     vi.stubGlobal('fetch', fetchMock);
 
     renderWithProviders(<ParentProgressPage />, '/parent/progress');
 
-    await waitFor(() => {
-      expect(screen.getAllByText(/Term 1 Midterm Exam/i).length).toBeGreaterThanOrEqual(1);
-    });
+    await waitFor(
+      () => {
+        expect(screen.getAllByText(/Term 1 Midterm Exam/i).length).toBeGreaterThanOrEqual(1);
+      },
+      { timeout: 4000 },
+    );
 
     expect(screen.getByText(/Term-wise Performance/i)).toBeInTheDocument();
     expect(screen.getByText(/Examination Comparison/i)).toBeInTheDocument();

@@ -164,7 +164,8 @@ export function TeacherGradesPage() {
       void queryClient.invalidateQueries({ queryKey: ['parent'] });
       showToast({
         variant: 'success',
-        title: res.status === 'PUBLISHED' ? 'Examination Published' : 'Examination Reverted to Draft',
+        title:
+          res.status === 'PUBLISHED' ? 'Examination Published' : 'Examination Reverted to Draft',
         description:
           res.status === 'PUBLISHED'
             ? 'Parents and students can now view published results.'

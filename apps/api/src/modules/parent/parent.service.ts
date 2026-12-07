@@ -534,7 +534,9 @@ export async function getChildGrades(
     .map(([term, b]) => {
       const averagePercentage = b.count > 0 ? Math.round((b.pctSum / b.count) * 10) / 10 : null;
       const weightedAveragePercentage =
-        b.weightTotal > 0 ? Math.round((b.weightedSum / b.weightTotal) * 10) / 10 : averagePercentage;
+        b.weightTotal > 0
+          ? Math.round((b.weightedSum / b.weightTotal) * 10) / 10
+          : averagePercentage;
       return {
         term,
         assessmentsCount: b.count,
@@ -677,7 +679,8 @@ export async function getChildGrades(
   const overallAveragePercentage =
     allPublishedPercentages.length > 0
       ? Math.round(
-          (allPublishedPercentages.reduce((acc, v) => acc + v, 0) / allPublishedPercentages.length) *
+          (allPublishedPercentages.reduce((acc, v) => acc + v, 0) /
+            allPublishedPercentages.length) *
             10,
         ) / 10
       : null;

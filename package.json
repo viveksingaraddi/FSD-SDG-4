@@ -16,7 +16,7 @@
     "db:seed": "pnpm --filter '@fsd-sdg4/api' db:seed",
     "seed": "pnpm --filter '@fsd-sdg4/api' db:seed",
     "build": "pnpm --filter './packages/*' build && pnpm --filter './apps/*' build",
-    "test": "pnpm --recursive --filter './packages/*' test && pnpm --recursive --filter './apps/*' test",
+    "test": "pnpm --recursive --filter './packages/*' test && pnpm --filter '@fsd-sdg4/api' test && pnpm --filter '@fsd-sdg4/web' test",
     "test:unit": "pnpm --recursive test:unit",
     "test:e2e": "pnpm --filter '@fsd-sdg4/web' test:e2e",
     "lint": "eslint .",
