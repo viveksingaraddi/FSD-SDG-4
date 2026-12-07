@@ -72,7 +72,7 @@ export const envSchema = z
     APP_BASE_URL: z
       .string()
       .url('APP_BASE_URL must be a valid URL')
-      .default('http://localhost:5173'),
+      .default(process.env['WEB_URL'] || 'http://localhost:5173'),
     // Mail configuration (Gmail SMTP)
     MAIL_HOST: z.string().min(1).default('smtp.gmail.com'),
     MAIL_PORT: z.coerce.number().int().min(1).max(65535).default(465),
