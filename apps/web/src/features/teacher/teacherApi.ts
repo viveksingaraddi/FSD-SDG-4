@@ -2,7 +2,9 @@ import {
   API_ROUTES,
   type TeacherAnnouncementDto,
   type TeacherAssessmentDto,
+  type TeacherAssessmentResultsRosterDto,
   type TeacherAssignmentDto,
+  type TeacherAssignmentSubmissionsRosterDto,
   type TeacherAttendanceRosterDto,
   type TeacherClassSectionDto,
   type TeacherDashboardDto,
@@ -14,9 +16,12 @@ import {
 import type {
   CreateTeacherAssessmentInput,
   CreateTeacherAssignmentInput,
+  GradeAssignmentSubmissionInput,
+  PublishAssessmentInput,
+  SubmitAssessmentResultsInput,
   SubmitAttendanceRosterInput,
 } from '@fsd-sdg4/validation';
-import { apiGet, apiPost } from '@/lib/apiClient';
+import { apiGet, apiPatch, apiPost } from '@/lib/apiClient';
 
 export async function fetchTeacherDashboard(signal?: AbortSignal): Promise<TeacherDashboardDto> {
   const res = await apiGet<TeacherDashboardDto>(
@@ -105,6 +110,49 @@ export async function createTeacherAssessment(
 ): Promise<TeacherAssessmentDto> {
   const res = await apiPost<TeacherAssessmentDto>(API_ROUTES.TEACHER.ASSESSMENTS, payload);
   return res;
+}
+
+export async function fetchAssessmentResultsRoster(
+  assessmentId: string,
+  signal?: AbortSignal,
+): Promise<TeacherAssessmentResultsRosterDto> {
+  const url = API_ROUTES.TEACHER.ASSESSMENT_RESULTS.replace(':assessmentId', assessmentId);
+  return apiGet<TeacherAssessmentResultsRosterDto>(url, signal ? { signal } : undefined);
+}
+
+export async function submitAssessmentResults(
+  assessmentId: string,
+  payload: SubmitAssessmentResultsInput,
+): Promise<{ recordedCount: number; published: boolean }> {
+  const url = API_ROUTES.TEACHER.ASSESSMENT_RESULTS.replace(':assessmentId', assessmentId);
+  return apiPost<{ recordedCount: number; published: boolean }>(url, payload);
+}
+
+export async function publishAssessment(
+  assessmentId: string,
+  payload: PublishAssessmentInput,
+): Promise<{ id: string; status: string; publishedAt: string | null }> {
+  const url = API_ROUTES.TEACHER.ASSESSMENT_PUBLISH.replace(':assessmentId', assessmentId);
+  return apiPatch<{ id: string; status: string; publishedAt: string | null }>(url, payload);
+}
+
+export async function fetchAssignmentSubmissionsRoster(
+  assignmentId: string,
+  signal?: AbortSignal,
+): Promise<TeacherAssignmentSubmissionsRosterDto> {
+  const url = API_ROUTES.TEACHER.ASSIGNMENT_SUBMISSIONS.replace(':assignmentId', assignmentId);
+  return apiGet<TeacherAssignmentSubmissionsRosterDto>(url, signal ? { signal } : undefined);
+}
+
+export async function gradeAssignmentSubmission(
+  assignmentId: string,
+  payload: GradeAssignmentSubmissionInput,
+): Promise<{ submissionId: string; status: string; score: number; isPublished: boolean }> {
+  const url = API_ROUTES.TEACHER.ASSIGNMENT_SUBMISSIONS.replace(':assignmentId', assignmentId);
+  return apiPost<{ submissionId: string; status: string; score: number; isPublished: boolean }>(
+    url,
+    payload,
+  );
 }
 
 export async function fetchTeacherTimetable(

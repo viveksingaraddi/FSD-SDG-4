@@ -3,6 +3,7 @@ import { API_ROUTES } from '@fsd-sdg4/contracts';
 import {
   attendanceMonthQuerySchema,
   parentActionParamsSchema,
+  parentGradesQuerySchema,
   parentStudentParamsSchema,
   submitAbsenceNoteSchema,
   updateSupportActionStatusSchema,
@@ -61,12 +62,13 @@ export function createParentRouter(): ExpressRouter {
     async (req, res) => {
       const schoolId = await resolveTenantSchoolId(req);
       const { studentId } = req.validated!.params as { studentId: string };
-      const { month } = (req.validated!.query ?? {}) as { month?: string };
+      const { month, year } = (req.validated!.query ?? {}) as { month?: string; year?: number };
       const summary = await getChildAttendance(
         req.auth!.userId,
         schoolId,
         studentId,
         month,
+        year,
         req.ip ?? null,
       );
       sendSuccess(res, summary);
@@ -119,11 +121,39 @@ export function createParentRouter(): ExpressRouter {
     authenticate,
     requireRole(['PARENT']),
     requirePermission(PERMISSIONS.PARENT_CHILDREN_READ_LINKED),
-    validateRequest({ params: parentStudentParamsSchema }),
+    validateRequest({ params: parentStudentParamsSchema, query: parentGradesQuerySchema }),
     async (req, res) => {
       const schoolId = await resolveTenantSchoolId(req);
       const { studentId } = req.validated!.params as { studentId: string };
-      const report = await getChildGrades(req.auth!.userId, schoolId, studentId, req.ip ?? null);
+      const filters = (req.validated!.query ?? {}) as { term?: string; subjectId?: string };
+      const report = await getChildGrades(
+        req.auth!.userId,
+        schoolId,
+        studentId,
+        filters,
+        req.ip ?? null,
+      );
+      sendSuccess(res, report);
+    },
+  );
+
+  router.get(
+    API_ROUTES.PARENT.CHILD_REPORT_CARD,
+    authenticate,
+    requireRole(['PARENT']),
+    requirePermission(PERMISSIONS.PARENT_CHILDREN_READ_LINKED),
+    validateRequest({ params: parentStudentParamsSchema, query: parentGradesQuerySchema }),
+    async (req, res) => {
+      const schoolId = await resolveTenantSchoolId(req);
+      const { studentId } = req.validated!.params as { studentId: string };
+      const filters = (req.validated!.query ?? {}) as { term?: string; subjectId?: string };
+      const report = await getChildGrades(
+        req.auth!.userId,
+        schoolId,
+        studentId,
+        filters,
+        req.ip ?? null,
+      );
       sendSuccess(res, report);
     },
   );
