@@ -2,9 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import type { NextFunction, Request, Response } from 'express';
 import { API_ROUTES } from '@fsd-sdg4/contracts';
-import { ForbiddenError, UnauthorizedError } from '../../shared/errors/appError.js';
+import { UnauthorizedError } from '../../shared/errors/appError.js';
 import { getPermissionsForRole } from '../identity/permissions.js';
-import * as tenantAuth from '../identity/tenantAuthorization.js';
 import * as parentService from './parent.service.js';
 import { prisma } from '../../shared/db/prisma.js';
 
