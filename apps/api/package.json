@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc --project tsconfig.json",
+    "build": "pnpm --filter @fsd-sdg4/shared-types --filter @fsd-sdg4/contracts --filter @fsd-sdg4/validation build && pnpm prisma generate && tsc --project tsconfig.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --exclude '**/*.integration.test.ts'",
