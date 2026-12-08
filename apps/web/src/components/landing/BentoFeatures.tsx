@@ -152,7 +152,7 @@ function BentoTileCard({ tile, index }: { tile: BentoTile; index: number }) {
         tone="dark"
         accent={tile.accent}
         className="edv-bento-card"
-        ariaLabel={`Explore ${tile.title}`}
+        ariaLabel="Explore"
       >
         <div className="edv-bento-head">
           <span className="edv-icon-tile">

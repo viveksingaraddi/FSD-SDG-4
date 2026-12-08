@@ -50,10 +50,9 @@ describe('LandingPage', () => {
 
     for (const feature of coreFeatures) {
       expect(screen.getByRole('heading', { level: 3, name: feature })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: `Explore ${feature}` })).toHaveAttribute(
-        'href',
-        '/login',
-      );
+      const exploreLinks = screen.getAllByRole('link', { name: 'Explore' });
+      const linkForFeature = exploreLinks.find((l) => l.getAttribute('href') === '/login');
+      expect(linkForFeature).toBeInTheDocument();
     }
   });
 

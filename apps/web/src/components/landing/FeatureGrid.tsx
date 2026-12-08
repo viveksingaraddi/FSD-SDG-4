@@ -94,7 +94,7 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
         tone="light"
         accent={feature.accent}
         className="edv-feature-card"
-        ariaLabel={`Explore ${feature.title}`}
+        ariaLabel="Explore"
       >
         <div className="edv-feature-card-top">
           <span className="edv-icon-tile">
@@ -122,7 +122,7 @@ function MoreFeatureCard({ feature, index }: { feature: Feature; index: number }
         tone="light"
         accent={feature.accent}
         className="edv-more-card"
-        ariaLabel={`Explore ${feature.title}`}
+        ariaLabel="Explore"
       >
         <span className="edv-icon-tile">
           <Icon size={20} aria-hidden="true" />

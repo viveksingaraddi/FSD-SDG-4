@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fsd-sdg-4.vercel.app/sitemap.xml

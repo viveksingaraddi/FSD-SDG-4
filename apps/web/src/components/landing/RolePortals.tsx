@@ -140,7 +140,7 @@ function RoleCard({ role }: { role: RolePortal }) {
         <RolePreview role={role} />
 
         <div className="edv-role-card-footer">
-          <Button to="/login" variant="secondary" size="sm" arrow ariaLabel={role.portalLabel}>
+          <Button to="/login" variant="secondary" size="sm" ariaLabel="Enter Portal">
             Enter Portal
           </Button>
         </div>
