@@ -45,6 +45,21 @@ interface RawStreamChunk {
   model?: string;
 }
 
+/**
+ * Minimal shape of the fetch `Response` this provider actually consumes.
+ * Defined locally so the module does not depend on the (environment-inconsistent)
+ * global `Response` type, which is missing under `lib: ES2022` without the DOM
+ * lib and is only partially typed by some `@types/node` versions.
+ */
+interface HttpResponse {
+  readonly ok: boolean;
+  readonly status: number;
+  readonly headers: { get(name: string): string | null };
+  readonly body: ReadableStream<Uint8Array> | null;
+  text(): Promise<string>;
+  json(): Promise<unknown>;
+}
+
 function normalizeUsage(raw: RawStreamChunk['usage']): LlmUsage | undefined {
   if (raw === undefined) return undefined;
   const promptTokens = raw.prompt_tokens ?? 0;
@@ -78,7 +93,7 @@ export class OpenAiCompatibleProvider implements LlmProvider {
     request.signal?.addEventListener('abort', onAbort, { once: true });
 
     try {
-      const response = await fetch(`${this.options.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+      const response = (await fetch(`${this.options.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -121,7 +136,7 @@ export class OpenAiCompatibleProvider implements LlmProvider {
           stream_options: { include_usage: true },
         }),
         signal: controller.signal,
-      });
+      })) as unknown as HttpResponse;
 
       if (!response.ok) {
         const body = await response.text().catch(() => '');
