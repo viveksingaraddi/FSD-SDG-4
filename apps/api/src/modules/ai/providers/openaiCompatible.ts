@@ -93,50 +93,53 @@ export class OpenAiCompatibleProvider implements LlmProvider {
     request.signal?.addEventListener('abort', onAbort, { once: true });
 
     try {
-      const response = (await fetch(`${this.options.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'text/event-stream',
-          Authorization: `Bearer ${this.options.apiKey}`,
-        },
-        body: JSON.stringify({
-          model: this.options.model,
-          messages: request.messages.map((message) =>
-            message.role === 'tool'
-              ? {
-                  role: 'tool',
-                  tool_call_id: message.toolCallId,
-                  content: message.content,
-                }
-              : message.role === 'assistant' && message.toolCalls !== undefined
+      const response = (await fetch(
+        `${this.options.baseUrl.replace(/\/+$/, '')}/chat/completions`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'text/event-stream',
+            Authorization: `Bearer ${this.options.apiKey}`,
+          },
+          body: JSON.stringify({
+            model: this.options.model,
+            messages: request.messages.map((message) =>
+              message.role === 'tool'
                 ? {
-                    role: 'assistant',
+                    role: 'tool',
+                    tool_call_id: message.toolCallId,
                     content: message.content,
-                    tool_calls: message.toolCalls.map((call) => ({
-                      id: call.id,
-                      type: 'function',
-                      function: { name: call.name, arguments: call.arguments },
-                    })),
                   }
-                : { role: message.role, content: message.content },
-          ),
-          tools: request.tools.map((tool) => ({
-            type: 'function',
-            function: {
-              name: tool.name,
-              description: tool.description,
-              parameters: tool.parameters,
-            },
-          })),
-          tool_choice: request.tools.length > 0 ? 'auto' : 'none',
-          temperature: this.options.temperature,
-          max_tokens: this.options.maxOutputTokens,
-          stream: true,
-          stream_options: { include_usage: true },
-        }),
-        signal: controller.signal,
-      })) as unknown as HttpResponse;
+                : message.role === 'assistant' && message.toolCalls !== undefined
+                  ? {
+                      role: 'assistant',
+                      content: message.content,
+                      tool_calls: message.toolCalls.map((call) => ({
+                        id: call.id,
+                        type: 'function',
+                        function: { name: call.name, arguments: call.arguments },
+                      })),
+                    }
+                  : { role: message.role, content: message.content },
+            ),
+            tools: request.tools.map((tool) => ({
+              type: 'function',
+              function: {
+                name: tool.name,
+                description: tool.description,
+                parameters: tool.parameters,
+              },
+            })),
+            tool_choice: request.tools.length > 0 ? 'auto' : 'none',
+            temperature: this.options.temperature,
+            max_tokens: this.options.maxOutputTokens,
+            stream: true,
+            stream_options: { include_usage: true },
+          }),
+          signal: controller.signal,
+        },
+      )) as unknown as HttpResponse;
 
       if (!response.ok) {
         const body = await response.text().catch(() => '');
