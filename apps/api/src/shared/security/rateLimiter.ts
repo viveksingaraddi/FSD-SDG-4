@@ -12,7 +12,7 @@ function createRateLimitHandler(detail: string) {
   return (req: Request, res: Response): void => {
     const response: ApiErrorResponse = {
       success: false,
-      type: 'https://api.fsd-sdg4.edu/errors/rate-limit-exceeded',
+      type: 'https://api.edvarq.vercel.app/errors/rate-limit-exceeded',
       title: 'Too Many Requests',
       status: 429,
       detail,

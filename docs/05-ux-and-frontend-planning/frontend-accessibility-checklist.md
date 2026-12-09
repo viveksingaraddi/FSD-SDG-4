@@ -23,7 +23,7 @@ The target standard is **W3C Web Content Accessibility Guidelines (WCAG) 2.2 Lev
 
 - [ ] **Keyboard Navigability (SC 2.1.1)**: All interactive controls (buttons, links, attendance chips, modal triggers) can be reached and activated using standard keyboard keys (`Tab`, `Shift+Tab`, `Enter`, `Space`).
 - [ ] **No Keyboard Trap (SC 2.1.2)**: Focus never becomes locked in any component. Pressing `Escape` reliably dismisses all open modals, drawers, and menus, returning focus to the triggering element.
-- [ ] **Focus Visible (SC 2.4.7 & 2.4.11)**: High-contrast focus indicator (**2px solid #2563eb with 2px white offset**) is clearly visible on every focused interactive element.
+- [ ] **Focus Visible (SC 2.4.7 & 2.4.11)**: High-contrast focus indicator (**2px solid #4f46e5 with 2px offset**) is clearly visible on every focused interactive element.
 - [ ] **Logical Focus Order (SC 2.4.3)**: Tab order follows the natural, intuitive reading sequence of the page.
 - [ ] **Bypass Blocks / Skip Link (SC 2.4.1)**: A visible "Skip to Main Content" link is the first focusable element on every view.
 - [ ] **Touch Target Size (SC 2.5.8 & Mobile Standard)**: Every interactive touch target on mobile viewports enforces a minimum bounding box of **$44 \times 44\text{ CSS pixels}$** (exceeding WCAG 2.2 AA's minimum $24 \times 24\text{px}$ rule).

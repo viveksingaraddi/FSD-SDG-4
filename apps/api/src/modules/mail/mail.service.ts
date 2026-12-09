@@ -7,6 +7,7 @@ import { prisma } from '../../shared/db/prisma.js';
 import {
   renderInstitutionEmail,
   renderInvitationEmail,
+  renderLoginOtpEmail,
   renderPasswordResetOtpEmail,
   type EmailTemplateType,
   type InstitutionEmailTemplateType,
@@ -127,7 +128,7 @@ export async function verifyMailConnection(): Promise<{ ok: boolean; error?: str
  * Never logs sensitive secrets, tokens, or credentials.
  */
 export async function sendMail(options: SendMailOptions): Promise<SendMailResult> {
-  const fromAddress = `"${env.MAIL_FROM_NAME}" <${env.MAIL_USER || 'no-reply@fsd-sdg4.edu'}>`;
+  const fromAddress = `"${env.MAIL_FROM_NAME}" <${env.MAIL_USER || 'no-reply@edvarq.vercel.app'}>`;
 
   try {
     const transporter = getMailTransporter();
@@ -420,6 +421,85 @@ export async function dispatchPasswordResetOtpEmail(
   }
 
   const errorMsg = sendResult.error || 'SMTP OTP delivery failed';
+  await prisma.emailOutbox.update({
+    where: { id: outbox.id },
+    data: {
+      status: 'FAILED',
+      attempts: { increment: 1 },
+      lastError: errorMsg,
+    },
+  });
+
+  return { delivered: false, error: errorMsg, outboxId: outbox.id };
+}
+
+export interface DispatchLoginOtpOptions {
+  recipientEmail: string;
+  role: UserRole;
+  schoolId?: string | null | undefined;
+  schoolName?: string | null | undefined;
+  otp: string;
+  expiresAt: Date;
+  ipAddress?: string | null | undefined;
+}
+
+/**
+ * Dispatches the privileged sign-in second-factor OTP via Gmail SMTP and records
+ * EmailOutbox telemetry. The raw OTP is never logged or persisted in the outbox.
+ */
+export async function dispatchLoginOtpEmail(
+  options: DispatchLoginOtpOptions,
+): Promise<{ delivered: boolean; error?: string; outboxId: string }> {
+  const rendered = renderLoginOtpEmail({
+    recipientEmail: options.recipientEmail,
+    role: options.role,
+    schoolName: options.schoolName,
+    otp: options.otp,
+    expiresAt: options.expiresAt,
+    ipAddress: options.ipAddress,
+  });
+
+  const outbox = await prisma.emailOutbox.create({
+    data: {
+      schoolId: options.schoolId ?? null,
+      invitationId: null,
+      recipientEmail: options.recipientEmail.toLowerCase().trim(),
+      templateName: 'LOGIN_OTP',
+      subject: 'EDVARQ — Sign-In Verification Code',
+      status: 'PENDING',
+      attempts: 0,
+      metadata: {
+        role: options.role,
+        schoolName: options.schoolName ?? null,
+      },
+    },
+  });
+
+  const sendResult = await sendMail({
+    to: options.recipientEmail,
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text,
+  });
+
+  const now = new Date();
+
+  if (sendResult.success) {
+    await prisma.emailOutbox.update({
+      where: { id: outbox.id },
+      data: {
+        status: 'SENT',
+        sentAt: now,
+        messageId: sendResult.messageId ?? null,
+        attempts: { increment: 1 },
+        lastError: null,
+      },
+    });
+
+    return { delivered: true, outboxId: outbox.id };
+  }
+
+  const errorMsg = sendResult.error || 'SMTP sign-in OTP delivery failed';
   await prisma.emailOutbox.update({
     where: { id: outbox.id },
     data: {

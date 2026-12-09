@@ -66,7 +66,7 @@ function mapAiError(error: unknown): AppError {
         504,
         'Gateway Timeout',
         'The AI provider did not respond in time. Please try again.',
-        'https://api.fsd-sdg4.edu/errors/ai-timeout',
+        'https://api.edvarq.vercel.app/errors/ai-timeout',
       );
     }
     if (error.statusCode === 429) {
@@ -78,7 +78,7 @@ function mapAiError(error: unknown): AppError {
       502,
       'Bad Gateway',
       'The AI provider could not complete the request. Please try again.',
-      'https://api.fsd-sdg4.edu/errors/ai-provider-error',
+      'https://api.edvarq.vercel.app/errors/ai-provider-error',
     );
   }
   return new AppError(

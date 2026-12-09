@@ -16,7 +16,26 @@ All color pairings are mathematically verified to satisfy **WCAG 2.2 Level AA** 
 [ Semantic Success (Present) ] ──► #15803D (Green 700 - 4.8:1 contrast text; clear affirmative chip)
 [ Semantic Warning (Late/Flag)]──► #B45309 (Amber 700 - 4.6:1 contrast text; non-punitive amber)
 [ Semantic Danger (Absent) ]   ──► #B91C1C (Red 700 - 4.9:1 contrast text; urgent indicator)
-[ Focus Visible Ring ]         ──► #2563EB (2px solid with 2px white offset ring)
+[ Focus Visible Ring ]         ──► #4F46E5 (2px solid with 2px white offset ring)
+```
+
+### 1.1 Authenticated portal redesign tokens
+
+The enterprise portals (Super Admin, School Admin, Security Stream) layer a restrained
+single-accent system on top of the palette above. It is defined entirely with CSS custom
+properties in `apps/web/src/styles/globals.css`, so dark mode and light mode share one
+component implementation.
+
+```text
+[ Base surface ]        ──► Slate (canvas #F8FAFC / #0B1220 dark)
+[ Single accent ]       ──► Indigo 600 #4F46E5 (filled actions, active nav, focus ring)
+[ Card radius ]         ──► 12px (`--radius-card`)
+[ Control radius ]      ──► 8px  (`--radius-control`)
+[ Elevation ]           ──► `--shadow-sm` rest, `--shadow-md` hover
+[ Typography ]          ──► Inter 400/500/600; JetBrains Mono for IDs and audit codes
+[ Motion ]              ──► 200ms page fade + 8px rise, 40ms stagger, 600ms count-up,
+                            240ms detail drawer; all disabled under prefers-reduced-motion
+[ Dark mode ]           ──► `.dark` on <html> remaps every surface/border/text token
 ```
 
 ---
@@ -48,6 +67,6 @@ The typography scale utilizes modern system sans-serif stacks (or self-hosted In
 
 ## 4. Focus Rings and Keyboard Accessibility
 
-- **Focus Indicator Token**: `outline: 2px solid #2563eb; outline-offset: 2px;`
+- **Focus Indicator Token**: `outline: 2px solid #4f46e5; outline-offset: 2px;`
 - **Rule**: `outline: none` is strictly forbidden unless immediately replaced by a visible, high-contrast `:focus-visible` ring.
 - **Focus Order**: Tab sequence follows a logical reading order left-to-right, top-to-bottom. Modals trap focus completely until dismissed.

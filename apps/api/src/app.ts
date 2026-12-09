@@ -4,6 +4,7 @@ import { requestIdMiddleware } from './middleware/requestId.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './routes/health.js';
 import { createV1Router } from './routes/v1/index.js';
+import { createPlatformHealthRouter } from './routes/admin/platformHealth.js';
 import { createHttpLogger } from './shared/logging/logger.js';
 import { createHelmetMiddleware } from './shared/security/helmet.js';
 import { createCorsMiddleware } from './shared/security/cors.js';
@@ -32,6 +33,7 @@ export function createApp(options: CreateAppOptions = {}): express.Application {
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
   app.use(healthRouter);
+  app.use(createPlatformHealthRouter());
   app.use(createV1Router({ enableRateLimit }));
 
   app.use(notFoundHandler);

@@ -1,67 +1,175 @@
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
   Activity,
-  AlertTriangle,
-  BarChart3,
-  BookOpen,
   Building2,
   Calendar,
-  Filter,
+  ChevronDown,
+  ClipboardList,
+  Eye,
   GraduationCap,
   Layers,
   Mail,
   RefreshCw,
+  ShieldAlert,
   School,
-  ShieldCheck,
   Users,
 } from 'lucide-react';
 import type { AuditLogDto } from '@fsd-sdg4/contracts';
 import { AppShell } from '@/components/layout/AppShell';
 import {
-  Badge,
   Button,
   Card,
-  DataTable,
-  type DataTableColumn,
   ErrorState,
   Heading,
+  IconButton,
+  KpiCard,
+  NextStepsCard,
   Skeleton,
+  StatusChip,
   Text,
+  type StatusTone,
 } from '@/components/ui';
 import { fetchPlatformAuditLogs, fetchPlatformOverview } from './superAdminApi';
 
-function formatTimestamp(isoString: string): string {
-  try {
-    const date = new Date(isoString);
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
-  } catch {
-    return isoString;
-  }
+function formatRelative(isoString: string): string {
+  const timestamp = new Date(isoString).getTime();
+  if (Number.isNaN(timestamp)) return isoString;
+  const diffMs = Date.now() - timestamp;
+  if (diffMs < 0) return new Date(timestamp).toLocaleDateString();
+  const minutes = Math.floor(diffMs / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-function getActionBadge(action: string) {
-  if (action.includes('CREATED')) {
-    return <Badge variant="success">Created</Badge>;
+function actionMeta(action: string): { label: string; tone: StatusTone } {
+  if (action.includes('FAILED') || action.includes('DENIED') || action.includes('SUSPENDED')) {
+    return { label: 'Security', tone: 'danger' };
   }
-  if (action.includes('UPDATED')) {
-    return <Badge variant="brand">Updated</Badge>;
+  if (action.includes('CREATED') || action.includes('PROVISIONED')) {
+    return { label: 'Created', tone: 'success' };
   }
-  if (action.includes('DELETED') || action.includes('SUSPENDED')) {
-    return <Badge variant="danger">Suspended</Badge>;
+  if (action.includes('UPDATED')) return { label: 'Updated', tone: 'accent' };
+  if (action.includes('DELETED')) return { label: 'Deleted', tone: 'danger' };
+  return { label: 'Event', tone: 'neutral' };
+}
+
+const DONUT_COLORS = ['#4f46e5', '#0ea5e9', '#059669', '#d97706', '#64748b'];
+
+function RoleDonut({
+  items,
+  total,
+}: {
+  items: Array<{ label: string; count: number; percentage: number }>;
+  total: number;
+}) {
+  if (total === 0) {
+    return (
+      <div className="flex h-40 items-center justify-center rounded-[var(--radius-control)] border border-dashed border-[var(--color-border-default)] text-xs text-[var(--color-text-muted)]">
+        Role distribution appears once users are provisioned.
+      </div>
+    );
   }
-  return <Badge variant="neutral">{action.replace(/_/g, ' ').toLowerCase()}</Badge>;
+
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      <svg
+        viewBox="0 0 120 120"
+        className="h-40 w-40 shrink-0 -rotate-90"
+        role="img"
+        aria-label="Platform users by role"
+      >
+        <circle
+          cx="60"
+          cy="60"
+          r={radius}
+          fill="none"
+          stroke="var(--color-surface-sunken)"
+          strokeWidth="14"
+        />
+        {items.map((item, index) => {
+          if (item.count === 0) return null;
+          const length = (item.count / total) * circumference;
+          const dash = `${length} ${circumference - length}`;
+          const circle = (
+            <circle
+              key={item.label}
+              cx="60"
+              cy="60"
+              r={radius}
+              fill="none"
+              stroke={DONUT_COLORS[index % DONUT_COLORS.length]}
+              strokeWidth="14"
+              strokeDasharray={dash}
+              strokeDashoffset={-offset}
+              strokeLinecap="butt"
+            />
+          );
+          offset += length;
+          return circle;
+        })}
+      </svg>
+
+      <ul className="min-w-[180px] flex-1 space-y-2">
+        {items.map((item, index) => (
+          <li key={item.label} className="flex items-center justify-between gap-3 text-xs">
+            <span className="flex items-center gap-2 text-[var(--color-text-secondary)]">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
+                style={{ backgroundColor: DONUT_COLORS[index % DONUT_COLORS.length] }}
+                aria-hidden="true"
+              />
+              {item.label}
+            </span>
+            <span className="flex items-baseline gap-1.5">
+              <span className="edv-tabular font-semibold text-[var(--color-text-primary)]">
+                {item.count}
+              </span>
+              <span className="text-[var(--color-text-muted)]">{item.percentage}%</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function SectionHeading({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description?: string | undefined;
+  action?: ReactNode | undefined;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <Heading level={3} size="h3">
+          {title}
+        </Heading>
+        {description && <Text variant="caption">{description}</Text>}
+      </div>
+      {action}
+    </div>
+  );
 }
 
 export function SuperAdminDashboardPage() {
   const [auditActionFilter, setAuditActionFilter] = useState<string>('ALL');
   const [timeFilter, setTimeFilter] = useState<'all' | '30d' | 'year'>('all');
+  const [showMoreMetrics, setShowMoreMetrics] = useState(false);
 
   const overviewQuery = useQuery({
     queryKey: ['super-admin', 'overview', timeFilter],
@@ -77,55 +185,6 @@ export function SuperAdminDashboardPage() {
   const overview = overviewQuery.data;
   const auditLogs = Array.isArray(auditQuery.data) ? auditQuery.data : [];
 
-  const auditColumns: DataTableColumn<AuditLogDto>[] = [
-    {
-      key: 'timestamp',
-      header: 'Timestamp',
-      render: (log) => (
-        <span className="text-xs text-[var(--color-text-secondary)] whitespace-nowrap">
-          {formatTimestamp(log.createdAt)}
-        </span>
-      ),
-    },
-    {
-      key: 'action',
-      header: 'Action',
-      render: (log) => (
-        <div className="flex items-center gap-2">
-          {getActionBadge(log.action)}
-          <span className="font-mono text-xs text-[var(--color-text-primary)]">{log.action}</span>
-        </div>
-      ),
-    },
-    {
-      key: 'actor',
-      header: 'Actor',
-      render: (log) => (
-        <span className="text-sm text-[var(--color-text-primary)]">
-          {log.actorEmail ?? 'System Administrator'}
-        </span>
-      ),
-    },
-    {
-      key: 'entity',
-      header: 'Target Entity',
-      render: (log) => (
-        <span className="text-xs text-[var(--color-text-secondary)]">
-          {log.entityType} {log.entityId ? `(${log.entityId.slice(0, 8)}...)` : ''}
-        </span>
-      ),
-    },
-    {
-      key: 'school',
-      header: 'Tenant Scope',
-      render: (log) => (
-        <span className="text-xs text-[var(--color-text-muted)] font-mono">
-          {log.schoolId ? log.schoolId.slice(0, 8) + '...' : 'Platform-Wide'}
-        </span>
-      ),
-    },
-  ];
-
   const totalUsers = overview?.totalUsers ?? 0;
   const usersByRole = overview?.usersByRole ?? {
     teachers: 0,
@@ -134,185 +193,147 @@ export function SuperAdminDashboardPage() {
     parents: 0,
     superAdmins: 0,
   };
+  const totalSchools = overview?.totalSchools ?? 0;
+  const activeSchools = overview?.activeSchools ?? 0;
 
-  const roleDistribution = [
-    {
-      role: 'Students',
-      count: usersByRole.students,
-      percentage: totalUsers > 0 ? Math.round((usersByRole.students / totalUsers) * 100) : 0,
-      icon: GraduationCap,
-      color: 'bg-[var(--color-brand-primary)]',
-    },
-    {
-      role: 'Teachers',
-      count: usersByRole.teachers,
-      percentage: totalUsers > 0 ? Math.round((usersByRole.teachers / totalUsers) * 100) : 0,
-      icon: BookOpen,
-      color: 'bg-[var(--color-semantic-info-fg)]',
-    },
-    {
-      role: 'School Administrators',
-      count: usersByRole.schoolAdmins,
-      percentage: totalUsers > 0 ? Math.round((usersByRole.schoolAdmins / totalUsers) * 100) : 0,
-      icon: School,
-      color: 'bg-[var(--color-semantic-success-fg)]',
-    },
-    {
-      role: 'Parents & Guardians',
-      count: usersByRole.parents,
-      percentage: totalUsers > 0 ? Math.round((usersByRole.parents / totalUsers) * 100) : 0,
-      icon: Users,
-      color: 'bg-[var(--color-semantic-warning-fg)]',
-    },
-    {
-      role: 'Super Admins',
-      count: usersByRole.superAdmins,
-      percentage: totalUsers > 0 ? Math.round((usersByRole.superAdmins / totalUsers) * 100) : 0,
-      icon: ShieldCheck,
-      color: 'bg-indigo-600',
-    },
-  ];
+  const roleDistribution = useMemo(
+    () =>
+      [
+        { label: 'Students', count: usersByRole.students },
+        { label: 'Teachers', count: usersByRole.teachers },
+        { label: 'School admins', count: usersByRole.schoolAdmins },
+        { label: 'Parents & guardians', count: usersByRole.parents },
+        { label: 'Super admins', count: usersByRole.superAdmins },
+      ].map((item) => ({
+        ...item,
+        percentage: totalUsers > 0 ? Math.round((item.count / totalUsers) * 100) : 0,
+      })),
+    [usersByRole, totalUsers],
+  );
 
   const trends = overview?.schoolsAnalytics?.registrationTrends ?? [];
-  const maxTrendCount = Math.max(...trends.map((t) => t.count), 1);
+  const trendCounts = trends.map((point) => point.count);
+  const maxTrendCount = Math.max(...trends.map((point) => point.count), 1);
+  const adoptionRate =
+    totalSchools > 0 ? Math.round((activeSchools / totalSchools) * 100) : 0;
+
+  const trendDelta = useMemo(() => {
+    if (trendCounts.length < 2) return undefined;
+    const previous = trendCounts[trendCounts.length - 2] ?? 0;
+    const latest = trendCounts[trendCounts.length - 1] ?? 0;
+    if (previous === 0) return undefined;
+    return Math.round(((latest - previous) / previous) * 100);
+  }, [trendCounts]);
+
+  const failedLogins = useMemo(
+    () =>
+      auditLogs.filter(
+        (log) => /FAIL|DENIED|LOCKED|SUSPICIOUS/i.test(log.action) && log.action.includes('AUTH'),
+      ),
+    [auditLogs],
+  );
+
+  const failedByActor = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const log of failedLogins) {
+      const actor = log.actorEmail ?? 'Unknown actor';
+      map.set(actor, (map.get(actor) ?? 0) + 1);
+    }
+    return [...map.entries()].map(([actor, count]) => ({ actor, count }));
+  }, [failedLogins]);
+
+  const healthTone: StatusTone = overview
+    ? (overview.alerts?.length ?? 0) > 0
+      ? 'warning'
+      : 'success'
+    : 'neutral';
+  const healthLabel = overview
+    ? (overview.alerts?.length ?? 0) > 0
+      ? 'Attention needed'
+      : 'All systems operational'
+    : 'Checking status';
+
+  const nextSteps = (overview?.alerts ?? []).map((alert) => ({
+    id: alert.id,
+    title: alert.title,
+    description: alert.description,
+    actionLabel: alert.actionLabel ?? 'Resolve',
+    actionTo: alert.actionUrl,
+    tone: (alert.level === 'warning' ? 'warning' : 'info') as StatusTone,
+  }));
 
   return (
     <AppShell
       title="Platform Overview"
       breadcrumbs={[{ label: 'Platform Super Admin' }, { label: 'Overview' }]}
     >
-      <div className="space-y-6">
-        {/* Top Header & Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="edv-page space-y-6">
+        {/* Header */}
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <Heading level={2} size="h2">
-              Platform Operations &amp; Health
-            </Heading>
+            <div className="flex flex-wrap items-center gap-2">
+              <Heading level={2} size="h2">
+                Platform Operations &amp; Health
+              </Heading>
+              <StatusChip tone={healthTone} label={healthLabel} />
+            </div>
             <Text variant="small" className="mt-1">
-              Multi-tenant school provisioning, cross-institutional telemetry, and audit trail.
+              Multi-tenant provisioning, cross-institutional telemetry, and audit trail.
             </Text>
           </div>
+
           <div className="flex flex-wrap items-center gap-2">
-            {/* Time period filter */}
-            <div className="flex items-center gap-1 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-surface-sunken)] p-1 text-xs">
-              <Calendar className="h-3.5 w-3.5 text-[var(--color-text-muted)] ml-1" />
-              <button
-                type="button"
-                onClick={() => setTimeFilter('all')}
-                className={`px-2 py-1 rounded-[var(--radius-sm)] transition-colors ${
-                  timeFilter === 'all'
-                    ? 'bg-[var(--color-surface-elevated)] font-semibold text-[var(--color-text-primary)] shadow-xs'
-                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
-                }`}
-              >
-                All Time
-              </button>
-              <button
-                type="button"
-                onClick={() => setTimeFilter('30d')}
-                className={`px-2 py-1 rounded-[var(--radius-sm)] transition-colors ${
-                  timeFilter === '30d'
-                    ? 'bg-[var(--color-surface-elevated)] font-semibold text-[var(--color-text-primary)] shadow-xs'
-                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
-                }`}
-              >
-                Past 30D
-              </button>
-              <button
-                type="button"
-                onClick={() => setTimeFilter('year')}
-                className={`px-2 py-1 rounded-[var(--radius-sm)] transition-colors ${
-                  timeFilter === 'year'
-                    ? 'bg-[var(--color-surface-elevated)] font-semibold text-[var(--color-text-primary)] shadow-xs'
-                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
-                }`}
-              >
-                This Year
-              </button>
+            <div
+              role="group"
+              aria-label="Overview time period"
+              className="flex items-center rounded-[var(--radius-control)] border border-[var(--color-border-default)] bg-[var(--color-surface-sunken)] p-0.5 text-xs"
+            >
+              {(
+                [
+                  { key: 'all', label: 'All time' },
+                  { key: '30d', label: '30D' },
+                  { key: 'year', label: 'Year' },
+                ] as const
+              ).map((option) => (
+                <button
+                  key={option.key}
+                  type="button"
+                  aria-pressed={timeFilter === option.key}
+                  onClick={() => setTimeFilter(option.key)}
+                  className={`rounded-[6px] px-2.5 py-1 transition-colors ${
+                    timeFilter === option.key
+                      ? 'bg-[var(--color-surface-elevated)] font-semibold text-[var(--color-text-primary)] shadow-xs'
+                      : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
 
-            <Button
-              variant="outline"
-              leftIcon={
+            <IconButton
+              icon={
                 <RefreshCw
                   className={`h-4 w-4 ${overviewQuery.isFetching ? 'animate-spin' : ''}`}
                   aria-hidden="true"
                 />
               }
+              label="Refresh platform telemetry"
+              variant="outline"
               onClick={() => {
                 void overviewQuery.refetch();
                 void auditQuery.refetch();
               }}
               disabled={overviewQuery.isFetching || auditQuery.isFetching}
-              aria-label="Refresh platform telemetry"
-            >
-              Refresh
-            </Button>
+            />
+
             <Link to="/super-admin/schools">
-              <Button variant="primary">Manage Schools</Button>
-            </Link>
-            <Link to="/super-admin/governance">
-              <Button variant="outline">Security Stream</Button>
+              <Button variant="primary">Manage schools</Button>
             </Link>
           </div>
         </div>
 
-        {/* Operational Alerts & System Health */}
-        {overview?.alerts && overview.alerts.length > 0 ? (
-          <div className="space-y-3" role="region" aria-label="Platform operational notices">
-            {overview.alerts.map((alert) => (
-              <div
-                key={alert.id}
-                className={`flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border p-4 ${
-                  alert.level === 'warning'
-                    ? 'border-amber-200 bg-[var(--color-semantic-warning-bg)] text-[var(--color-semantic-warning-fg)]'
-                    : 'border-sky-200 bg-[var(--color-semantic-info-bg)] text-[var(--color-semantic-info-fg)]'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <div>
-                    <p className="font-semibold text-sm">{alert.title}</p>
-                    <p className="text-xs opacity-90">{alert.description}</p>
-                  </div>
-                </div>
-                {alert.actionUrl && (
-                  <Link to={alert.actionUrl}>
-                    <Button variant="outline" size="sm">
-                      {alert.actionLabel ?? 'Resolve'}
-                    </Button>
-                  </Link>
-                )}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex items-center justify-between rounded-[var(--radius-md)] border border-emerald-200 bg-[var(--color-semantic-success-bg)] p-3 px-4 text-xs text-[var(--color-semantic-success-fg)]">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-              </span>
-              <span className="font-medium">All Multi-Tenant Systems Operational</span>
-            </div>
-            <span className="text-emerald-700 font-mono">100% Tenant Isolation Verified</span>
-          </div>
-        )}
-
-        {/* Loading Skeletons */}
-        {overviewQuery.isLoading && (
-          <div
-            aria-label="Loading platform metrics"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-28 w-full" />
-          </div>
-        )}
-
-        {/* Error State */}
+        {/* Error */}
         {overviewQuery.isError && (
           <ErrorState
             title="Unable to load platform overview"
@@ -328,367 +349,358 @@ export function SuperAdminDashboardPage() {
           />
         )}
 
-        {/* Section A: Platform Overview Key Metrics */}
-        {overview && (
+        {/* Next steps: all alerts merged into one checklist */}
+        {nextSteps.length > 0 && (
+          <NextStepsCard
+            title="Next steps"
+            subtitle="Operational items that need a platform decision."
+            steps={nextSteps}
+          />
+        )}
+
+        {/* KPI row */}
+        {overview ? (
           <section
             aria-label="Platform key metrics"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            className="edv-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
-            <Card>
-              <div className="flex items-center justify-between">
-                <Text variant="muted">Total School Tenants</Text>
-                <Building2
-                  className="h-5 w-5 text-[var(--color-brand-primary)]"
-                  aria-hidden="true"
-                />
-              </div>
-              <p className="mt-2 text-3xl font-bold text-[var(--color-text-primary)]">
-                {overview.totalSchools}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                <Badge variant="success">{overview.activeSchools} Active</Badge>
-                {overview.suspendedSchools > 0 && (
-                  <Badge variant="warning">{overview.suspendedSchools} Suspended</Badge>
-                )}
-                {(overview.archivedSchools ?? 0) > 0 && (
-                  <Badge variant="neutral">{overview.archivedSchools} Archived</Badge>
-                )}
-              </div>
-            </Card>
-
-            <Card>
-              <div className="flex items-center justify-between">
-                <Text variant="muted">Active Institutions</Text>
-                <School
-                  className="h-5 w-5 text-[var(--color-semantic-success-fg)]"
-                  aria-hidden="true"
-                />
-              </div>
-              <p className="mt-2 text-3xl font-bold text-[var(--color-text-primary)]">
-                {overview.activeSchools}
-              </p>
-              <Text variant="caption" className="mt-2 text-emerald-600 font-medium">
-                {overview.totalSchools > 0
-                  ? `${Math.round((overview.activeSchools / overview.totalSchools) * 100)}% Institutional Adoption`
-                  : 'No schools provisioned'}
-              </Text>
-            </Card>
-
-            <Card>
-              <div className="flex items-center justify-between">
-                <Text variant="muted">Platform Users</Text>
-                <Users className="h-5 w-5 text-[var(--color-brand-primary)]" aria-hidden="true" />
-              </div>
-              <p className="mt-2 text-3xl font-bold text-[var(--color-text-primary)]">
-                {overview.totalUsers}
-              </p>
-              <Text variant="caption" className="mt-2">
-                Across all registered institutions
-              </Text>
-            </Card>
-
-            <Card>
-              <div className="flex items-center justify-between">
-                <Text variant="muted">Audit Events</Text>
-                <Activity
-                  className="h-5 w-5 text-[var(--color-brand-primary)]"
-                  aria-hidden="true"
-                />
-              </div>
-              <p className="mt-2 text-3xl font-bold text-[var(--color-text-primary)]">
-                {overview.recentAuditEvents}
-              </p>
-              <Text variant="caption" className="mt-2">
-                Immutable security trail
-              </Text>
-            </Card>
+            <KpiCard
+              label="School tenants"
+              value={totalSchools}
+              icon={<Building2 className="h-4 w-4" />}
+              hint={
+                <span className="flex flex-wrap gap-1.5">
+                  <StatusChip tone="success" label={`${activeSchools} Active`} />
+                  {(overview.suspendedSchools ?? 0) > 0 && (
+                    <StatusChip
+                      tone="warning"
+                      label={`${overview.suspendedSchools} Suspended`}
+                    />
+                  )}
+                  {(overview.archivedSchools ?? 0) > 0 && (
+                    <StatusChip tone="neutral" label={`${overview.archivedSchools} Archived`} />
+                  )}
+                </span>
+              }
+              sparkline={trendCounts}
+              delta={trendDelta !== undefined ? { value: trendDelta, label: 'vs. previous period' } : undefined}
+            />
+            <KpiCard
+              label="Active institutions"
+              value={activeSchools}
+              icon={<School className="h-4 w-4" />}
+              hint={`${adoptionRate}% institutional adoption`}
+            />
+            <KpiCard
+              label="Platform users"
+              value={totalUsers}
+              icon={<Users className="h-4 w-4" />}
+              hint="Across all registered institutions"
+            />
+            <KpiCard
+              label="Audit events"
+              value={overview.recentAuditEvents}
+              icon={<Activity className="h-4 w-4" />}
+              hint="Immutable security trail"
+            />
           </section>
+        ) : (
+          overviewQuery.isLoading && (
+            <div
+              aria-label="Loading platform metrics"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            >
+              {[0, 1, 2, 3].map((key) => (
+                <Skeleton key={key} className="h-32 w-full" />
+              ))}
+            </div>
+          )
         )}
 
-        {/* Section B & C: School & User Analytics */}
+        {/* Progressive disclosure: secondary metrics */}
+        {overview && (
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowMoreMetrics((prev) => !prev)}
+              aria-expanded={showMoreMetrics}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-control)] px-2 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-text-primary)]"
+            >
+              {showMoreMetrics ? 'Fewer metrics' : 'More metrics'}
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${showMoreMetrics ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {showMoreMetrics && (
+              <div className="edv-stagger mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <KpiCard
+                  compact
+                  label="Student footprint"
+                  value={
+                    overview.adoptionMetrics?.totalStudentsAcrossSchools ??
+                    overview.schoolsAnalytics?.totalStudents ??
+                    0
+                  }
+                  icon={<GraduationCap className="h-4 w-4" />}
+                  hint={`~${overview.adoptionMetrics?.averageStudentsPerSchool ?? 0} per institution`}
+                />
+                <KpiCard
+                  compact
+                  label="Active calendars"
+                  value={`${overview.adoptionMetrics?.schoolsWithActiveYear ?? 0} / ${totalSchools}`}
+                  icon={<Calendar className="h-4 w-4" />}
+                  hint="Institutions running active terms"
+                />
+                <KpiCard
+                  compact
+                  label="Course offerings"
+                  value={overview.operationalStats?.totalCourseOfferings ?? 0}
+                  icon={<ClipboardList className="h-4 w-4" />}
+                  hint={`${overview.operationalStats?.totalAssessments ?? 0} active assessments`}
+                />
+                <KpiCard
+                  compact
+                  label="Activation rate"
+                  value={`${overview.adoptionMetrics?.invitationAcceptanceRate ?? 0}%`}
+                  icon={<Mail className="h-4 w-4" />}
+                  hint={`${overview.operationalStats?.invitations.accepted ?? 0} of ${
+                    overview.operationalStats?.invitations.total ?? 0
+                  } invitations`}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Analytics */}
         {overview && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* User Analytics by Role */}
             <Card>
-              <div className="flex items-center justify-between border-b border-[var(--color-border-default)] pb-3">
-                <div>
-                  <Heading level={3} size="h3">
-                    User Analytics &amp; Demographics
-                  </Heading>
-                  <Text variant="caption">Distribution across verified platform role types</Text>
-                </div>
-                <Users className="h-5 w-5 text-[var(--color-text-muted)]" aria-hidden="true" />
-              </div>
-
-              <div className="mt-4 space-y-4">
-                {roleDistribution.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.role} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-2 text-[var(--color-text-primary)] font-medium">
-                          <Icon className="h-4 w-4 text-[var(--color-text-muted)]" />
-                          <span>{item.role}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-[var(--color-text-primary)]">
-                            {item.count}
-                          </span>
-                          <span className="text-[var(--color-text-muted)]">
-                            ({item.percentage}%)
-                          </span>
-                        </div>
-                      </div>
-                      <div
-                        className="h-2 w-full rounded-[var(--radius-pill)] bg-[var(--color-surface-sunken)] overflow-hidden"
-                        role="progressbar"
-                        aria-valuenow={item.percentage}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={`${item.role} percentage`}
-                      >
-                        <div
-                          className={`h-full rounded-[var(--radius-pill)] ${item.color}`}
-                          style={{ width: `${item.percentage}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+              <SectionHeading
+                title="User analytics"
+                description="Verified accounts by platform role."
+              />
+              <div className="mt-4">
+                <RoleDonut items={roleDistribution} total={totalUsers} />
               </div>
             </Card>
 
-            {/* School Analytics & Academic Scale */}
             <Card>
-              <div className="flex items-center justify-between border-b border-[var(--color-border-default)] pb-3">
-                <div>
-                  <Heading level={3} size="h3">
-                    Institutional Adoption &amp; Trends
-                  </Heading>
-                  <Text variant="caption">Multi-tenant provisioning and academic footprint</Text>
-                </div>
-                <Building2 className="h-5 w-5 text-[var(--color-text-muted)]" aria-hidden="true" />
-              </div>
+              <SectionHeading
+                title="Institutional adoption"
+                description="Provisioning velocity and academic footprint."
+              />
 
-              {/* Registration Trends Chart */}
-              <div className="mt-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[var(--color-text-primary)] flex items-center gap-1.5">
-                    <BarChart3 className="h-4 w-4 text-[var(--color-brand-primary)]" />
-                    School Registration Velocity
-                  </span>
-                  <Badge variant="neutral">Verified</Badge>
-                </div>
-
-                {trends.length > 0 ? (
-                  <div className="mt-3">
-                    <div
-                      className="flex items-end gap-3 h-44 pt-3 pb-3 px-1"
-                      role="img"
-                      aria-label="School registration trends by period"
-                    >
-                      {trends.map((item) => {
-                        const heightPct = Math.max(
-                          18,
-                          Math.round((item.count / maxTrendCount) * 100),
-                        );
-                        return (
+              {trends.length >= 2 ? (
+                <div className="mt-4">
+                  <div className="flex items-center justify-between text-xs font-medium text-[var(--color-text-secondary)]">
+                    <span>School registration velocity</span>
+                    <StatusChip tone="neutral" label="Verified" />
+                  </div>
+                  <div
+                    className="mt-3 flex h-36 items-end gap-2"
+                    role="img"
+                    aria-label="School registration trends by period"
+                  >
+                    {trends.map((point) => (
+                      <div
+                        key={point.period}
+                        className="flex h-full flex-1 flex-col items-center justify-end gap-1"
+                      >
+                        <span className="edv-tabular text-[11px] font-semibold text-[var(--color-text-primary)]">
+                          {point.count}
+                        </span>
+                        <div className="flex w-full flex-1 items-end justify-center">
                           <div
-                            key={item.period}
-                            className="flex flex-1 flex-col items-center justify-end h-full"
-                          >
-                            <span className="text-xs font-bold text-[var(--color-text-primary)] mb-1">
-                              {item.count}
-                            </span>
-                            <div className="flex-1 w-full max-w-[44px] flex items-end justify-center">
-                              <div
-                                className="w-full rounded-t-[var(--radius-sm)] bg-[var(--color-brand-primary)] hover:opacity-90 transition-all shadow-xs"
-                                style={{ height: `${heightPct}%` }}
-                                title={`${item.period}: ${item.count} school(s)`}
-                              />
-                            </div>
-                            <span className="text-[11px] font-medium text-[var(--color-text-muted)] truncate max-w-[80px] mt-2 pb-1 text-center">
-                              {item.period}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                            className="w-full max-w-[36px] rounded-t-[4px] bg-[var(--color-accent-solid)] opacity-90 transition-opacity hover:opacity-100"
+                            style={{
+                              height: `${Math.max(8, Math.round((point.count / maxTrendCount) * 100))}%`,
+                            }}
+                            title={`${point.period}: ${point.count} school(s)`}
+                          />
+                        </div>
+                        <span className="w-full truncate text-center text-[10px] text-[var(--color-text-muted)]">
+                          {point.period}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                ) : (
-                  <div className="mt-3 p-4 text-center text-xs text-[var(--color-text-muted)] border border-dashed rounded-[var(--radius-md)]">
-                    Registration velocity data will populate as schools onboard.
-                  </div>
-                )}
-              </div>
+                </div>
+              ) : (
+                <p className="mt-4 rounded-[var(--radius-control)] border border-dashed border-[var(--color-border-default)] px-3 py-4 text-xs text-[var(--color-text-muted)]">
+                  Registration velocity appears after two or more provisioning periods.
+                </p>
+              )}
 
-              {/* Academic Hierarchy Scale Metrics */}
-              <div className="mt-4 grid grid-cols-2 gap-3 pt-3 border-t border-[var(--color-border-default)]">
-                <div className="rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-surface-sunken)] p-2.5">
-                  <div className="flex items-center gap-1.5">
-                    <Layers className="h-4 w-4 text-[var(--color-brand-primary)]" />
-                    <Text variant="caption" className="text-[var(--color-text-muted)]">
-                      Classes Configured
-                    </Text>
-                  </div>
-                  <p className="mt-1 text-xl font-bold text-[var(--color-text-primary)]">
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--color-border-default)] pt-4">
+                <div>
+                  <p className="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
+                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                    Classes Configured
+                  </p>
+                  <p className="edv-tabular mt-1 text-2xl font-semibold text-[var(--color-text-primary)]">
                     {overview.schoolsAnalytics?.totalClasses ?? 0}
                   </p>
-                  <Text variant="caption" className="text-xs text-[var(--color-text-secondary)]">
-                    Across all school stages
-                  </Text>
                 </div>
-
-                <div className="rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-surface-sunken)] p-2.5">
-                  <div className="flex items-center gap-1.5">
-                    <School className="h-4 w-4 text-[var(--color-brand-primary)]" />
-                    <Text variant="caption" className="text-[var(--color-text-muted)]">
-                      Active Sections
-                    </Text>
-                  </div>
-                  <p className="mt-1 text-xl font-bold text-[var(--color-text-primary)]">
+                <div>
+                  <p className="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
+                    <School className="h-3.5 w-3.5" aria-hidden="true" />
+                    Active Sections
+                  </p>
+                  <p className="edv-tabular mt-1 text-2xl font-semibold text-[var(--color-text-primary)]">
                     {overview.schoolsAnalytics?.totalSections ?? 0}
                   </p>
-                  <Text variant="caption" className="text-xs text-[var(--color-text-secondary)]">
-                    Classrooms &amp; cohorts
-                  </Text>
                 </div>
               </div>
             </Card>
           </div>
         )}
 
-        {/* Section C2: Institutional Adoption & Platform Operations Telemetry */}
-        {overview && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <div className="flex items-center justify-between">
-                <Text variant="muted">Total Student Footprint</Text>
-                <GraduationCap className="h-5 w-5 text-emerald-600" aria-hidden="true" />
-              </div>
-              <p className="mt-2 text-2xl font-bold text-[var(--color-text-primary)]">
-                {overview.adoptionMetrics?.totalStudentsAcrossSchools ??
-                  overview.schoolsAnalytics?.totalStudents ??
-                  0}
-              </p>
-              <Text variant="caption" className="mt-1">
-                ~{overview.adoptionMetrics?.averageStudentsPerSchool ?? 0} students / institution
-              </Text>
-            </Card>
-
-            <Card>
-              <div className="flex items-center justify-between">
-                <Text variant="muted">Active Academic Calendars</Text>
-                <Calendar
-                  className="h-5 w-5 text-[var(--color-brand-primary)]"
-                  aria-hidden="true"
-                />
-              </div>
-              <p className="mt-2 text-2xl font-bold text-[var(--color-text-primary)]">
-                {overview.adoptionMetrics?.schoolsWithActiveYear ?? 0} / {overview.totalSchools}
-              </p>
-              <Text variant="caption" className="mt-1">
-                Institutions running active terms
-              </Text>
-            </Card>
-
-            <Card>
-              <div className="flex items-center justify-between">
-                <Text variant="muted">Course Offerings &amp; Curriculum</Text>
-                <BookOpen className="h-5 w-5 text-indigo-600" aria-hidden="true" />
-              </div>
-              <p className="mt-2 text-2xl font-bold text-[var(--color-text-primary)]">
-                {overview.operationalStats?.totalCourseOfferings ?? 0}
-              </p>
-              <Text variant="caption" className="mt-1">
-                {overview.operationalStats?.totalAssessments ?? 0} active assessments
-              </Text>
-            </Card>
-
-            <Card>
-              <div className="flex items-center justify-between">
-                <Text variant="muted">Account Activation Rate</Text>
-                <Mail className="h-5 w-5 text-amber-600" aria-hidden="true" />
-              </div>
-              <p className="mt-2 text-2xl font-bold text-[var(--color-text-primary)]">
-                {overview.adoptionMetrics?.invitationAcceptanceRate ?? 0}%
-              </p>
-              <Text variant="caption" className="mt-1">
-                {overview.operationalStats?.invitations.accepted ?? 0} accepted of{' '}
-                {overview.operationalStats?.invitations.total ?? 0} invitations
-              </Text>
-            </Card>
-          </div>
-        )}
-
-        {/* Section D: Recent Administrative Activity */}
-        <section aria-label="Recent platform activity" className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Activity timeline */}
+        <Card padding="none">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border-default)] px-5 py-4">
             <div>
               <Heading level={3} size="h3">
-                Recent Administrative Activity
+                Recent administrative activity
               </Heading>
               <Text variant="caption">
-                Live stream of platform provisioning, tenant security updates, and administrative
-                actions.
+                Provisioning, tenant security, and platform administration events.
               </Text>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-surface-sunken)] p-1 text-xs">
-                <Filter className="h-3.5 w-3.5 text-[var(--color-text-muted)] ml-1" />
-                <button
-                  type="button"
-                  onClick={() => setAuditActionFilter('ALL')}
-                  className={`px-2 py-0.5 rounded-[var(--radius-sm)] transition-colors ${
-                    auditActionFilter === 'ALL'
-                      ? 'bg-[var(--color-surface-elevated)] font-semibold text-[var(--color-text-primary)] shadow-xs'
-                      : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
-                  }`}
-                >
-                  All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAuditActionFilter('PLATFORM_SCHOOL_CREATED')}
-                  className={`px-2 py-0.5 rounded-[var(--radius-sm)] transition-colors ${
-                    auditActionFilter === 'PLATFORM_SCHOOL_CREATED'
-                      ? 'bg-[var(--color-surface-elevated)] font-semibold text-[var(--color-text-primary)] shadow-xs'
-                      : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
-                  }`}
-                >
-                  Provisions
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAuditActionFilter('PLATFORM_SCHOOL_UPDATED')}
-                  className={`px-2 py-0.5 rounded-[var(--radius-sm)] transition-colors ${
-                    auditActionFilter === 'PLATFORM_SCHOOL_UPDATED'
-                      ? 'bg-[var(--color-surface-elevated)] font-semibold text-[var(--color-text-primary)] shadow-xs'
-                      : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
-                  }`}
-                >
-                  Updates
-                </button>
+              <div
+                role="group"
+                aria-label="Filter recent activity"
+                className="flex items-center rounded-[var(--radius-control)] border border-[var(--color-border-default)] bg-[var(--color-surface-sunken)] p-0.5 text-xs"
+              >
+                {(
+                  [
+                    { key: 'ALL', label: 'All' },
+                    { key: 'PLATFORM_SCHOOL_CREATED', label: 'Provisions' },
+                    { key: 'PLATFORM_SCHOOL_UPDATED', label: 'Updates' },
+                  ] as const
+                ).map((option) => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    aria-pressed={auditActionFilter === option.key}
+                    onClick={() => setAuditActionFilter(option.key)}
+                    className={`rounded-[6px] px-2 py-1 transition-colors ${
+                      auditActionFilter === option.key
+                        ? 'bg-[var(--color-surface-elevated)] font-semibold text-[var(--color-text-primary)] shadow-xs'
+                        : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
               </div>
-
               <Link to="/super-admin/governance">
                 <Button variant="outline" size="sm">
-                  View Full Audit Stream
+                  Open security stream
                 </Button>
               </Link>
             </div>
           </div>
 
-          <DataTable
-            columns={auditColumns}
-            rows={auditLogs.slice(0, 8)}
-            getRowKey={(log) => log.id}
-            ariaLabel="Recent platform audit logs"
-            loading={auditQuery.isLoading}
-            emptyTitle="No administrative events found"
-            emptyDescription="Platform-level events and security actions will be recorded in this stream."
-          />
-        </section>
+          <div className="p-5">
+            {auditQuery.isLoading ? (
+              <div className="space-y-3">
+                {[0, 1, 2].map((key) => (
+                  <Skeleton key={key} className="h-12 w-full" />
+                ))}
+              </div>
+            ) : auditLogs.length === 0 ? (
+              <p className="py-6 text-center text-xs text-[var(--color-text-muted)]">
+                No administrative events recorded in this window.
+              </p>
+            ) : (
+              <>
+                {failedByActor.length > 0 && (
+                  <div className="mb-4 rounded-[var(--radius-control)] border border-[var(--color-semantic-danger)]/25 bg-[var(--color-semantic-danger-bg)] px-3 py-2.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-semantic-danger-fg)]">
+                      <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                      Failed sign-in attempts detected
+                    </div>
+                    <ul className="mt-2 space-y-1.5">
+                      {failedByActor.slice(0, 3).map((group) => (
+                        <li
+                          key={group.actor}
+                          className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-text-secondary)]"
+                        >
+                          <span>
+                            <strong className="edv-tabular">{group.count}</strong> attempt
+                            {group.count === 1 ? '' : 's'} · {group.actor}
+                          </span>
+                          <Link
+                            to="/super-admin/governance"
+                            className="inline-flex items-center gap-1 font-semibold text-[var(--color-semantic-danger-fg)] underline-offset-2 hover:underline"
+                          >
+                            <Eye className="h-3 w-3" aria-hidden="true" />
+                            Investigate
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <ol className="space-y-4">
+                  {auditLogs.slice(0, 8).map((log: AuditLogDto) => {
+                    const meta = actionMeta(log.action);
+                    return (
+                      <li key={log.id} className="relative flex gap-3">
+                        <span
+                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--color-brand-accent)]"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0 flex-1 border-b border-[var(--color-border-subtle)] pb-4 last:border-0 last:pb-0">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="truncate text-sm font-medium text-[var(--color-text-primary)]">
+                              {log.actorEmail ?? 'System Agent'}
+                            </p>
+                            <span className="text-[11px] text-[var(--color-text-muted)]">
+                              {formatRelative(log.createdAt)}
+                            </span>
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-2">
+                            <StatusChip tone={meta.tone} label={meta.label} />
+                            <span className="font-mono text-[11px] text-[var(--color-text-primary)]">
+                              {log.action}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
+                            {log.entityType}
+                            {log.schoolId ? ` · tenant ${log.schoolId.slice(0, 8)}` : ' · platform-wide'}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </>
+            )}
+          </div>
+        </Card>
+
+        {/* Quick actions */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-[var(--color-text-muted)]">Quick actions</span>
+          <Link
+            to="/super-admin/institution-requests"
+            className="edv-press inline-flex min-h-[32px] items-center rounded-[var(--radius-control)] border border-[var(--color-border-default)] px-2.5 text-xs font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
+          >
+            Review institution requests
+          </Link>
+          <Link
+            to="/super-admin/users"
+            className="edv-press inline-flex min-h-[32px] items-center rounded-[var(--radius-control)] border border-[var(--color-border-default)] px-2.5 text-xs font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"
+          >
+            Audit platform users
+          </Link>
+        </div>
       </div>
     </AppShell>
   );

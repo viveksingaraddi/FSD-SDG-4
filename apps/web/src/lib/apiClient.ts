@@ -144,7 +144,7 @@ export async function apiRequest<T>(
     if (err instanceof DOMException && err.name === 'AbortError') {
       throw new ApiClientError({
         success: false,
-        type: 'https://api.fsd-sdg4.edu/errors/request-timeout',
+        type: 'https://api.edvarq.vercel.app/errors/request-timeout',
         title: 'Request Timeout',
         status: 408,
         detail: 'The request timed out or was cancelled.',
@@ -152,7 +152,7 @@ export async function apiRequest<T>(
     }
     throw new ApiClientError({
       success: false,
-      type: 'https://api.fsd-sdg4.edu/errors/network-error',
+      type: 'https://api.edvarq.vercel.app/errors/network-error',
       title: 'Network Error',
       status: 0,
       detail: err instanceof Error ? err.message : 'Unable to reach the server.',

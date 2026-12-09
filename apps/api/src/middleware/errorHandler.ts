@@ -58,7 +58,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
 
     const response: ApiErrorResponse = {
       success: false,
-      type: 'https://api.fsd-sdg4.edu/errors/validation-error',
+      type: 'https://api.edvarq.vercel.app/errors/validation-error',
       title: 'Unprocessable Entity',
       status: 422,
       detail: 'Request validation failed.',
@@ -75,7 +75,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
 
   const response: ApiErrorResponse = {
     success: false,
-    type: 'https://api.fsd-sdg4.edu/errors/internal-server-error',
+    type: 'https://api.edvarq.vercel.app/errors/internal-server-error',
     title: 'Internal Server Error',
     status: 500,
     detail: 'An unexpected error occurred.',
@@ -89,7 +89,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
 export function notFoundHandler(req: Request, res: Response): void {
   const response: ApiErrorResponse = {
     success: false,
-    type: 'https://api.fsd-sdg4.edu/errors/not-found',
+    type: 'https://api.edvarq.vercel.app/errors/not-found',
     title: 'Not Found',
     status: 404,
     detail: `Route ${req.method} ${req.originalUrl} does not exist.`,

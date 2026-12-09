@@ -210,6 +210,7 @@ model User {
   school                            School?                  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   sessions                          Session[]
   passwordResetTokens               PasswordResetToken[]
+  loginOtpChallenges                LoginOtpChallenge[]
   teacherProfile                    TeacherProfile?
   studentProfile                    StudentProfile?
   guardianLinks                     GuardianRelationship[]
@@ -268,6 +269,30 @@ model PasswordResetToken {
 
   @@index([userId, expiresAt])
   @@map("password_reset_tokens")
+}
+
+/// Pending second-factor challenge issued after a privileged (Admin / Super Admin)
+/// credential check succeeds. The session is only created once the emailed
+/// 6-digit OTP is verified, so a stolen password alone cannot mint a session.
+model LoginOtpChallenge {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  tokenHash   String    @unique @map("token_hash") @db.VarChar(255)
+  otpHash     String    @map("otp_hash") @db.VarChar(255)
+  ipAddress   String?   @map("ip_address") @db.VarChar(45)
+  userAgent   String?   @map("user_agent") @db.VarChar(512)
+  attempts    Int       @default(0)
+  resendCount Int       @default(0) @map("resend_count")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  lastSentAt  DateTime  @default(now()) @map("last_sent_at") @db.Timestamptz(6)
+  consumedAt  DateTime? @map("consumed_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, consumedAt])
+  @@index([expiresAt])
+  @@map("login_otp_challenges")
 }
 
 model UserInvitation {

@@ -19,10 +19,10 @@ export const DESIGN_TOKENS = {
       primaryHover: '#1e293b',
       primaryLight: '#f1f5f9',
       primaryDark: '#020617',
-      accent: '#2563eb', // Electric Blue
-      accentHover: '#1d4ed8',
-      accentLight: '#dbeafe',
-      accentSubtle: '#eff6ff',
+      accent: '#4f46e5', // Indigo accent
+      accentHover: '#4338ca',
+      accentLight: '#e0e7ff',
+      accentSubtle: '#eef2ff',
     },
     surface: {
       canvas: '#f8fafc',
@@ -52,7 +52,7 @@ export const DESIGN_TOKENS = {
       neutral: '#475569',
       neutralBg: '#f1f5f9',
     },
-    focusRing: '#2563eb',
+    focusRing: '#4f46e5',
   },
   typography: {
     fontSans: "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",

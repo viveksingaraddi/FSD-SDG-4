@@ -3,7 +3,7 @@ import { isOriginAllowed, parseAllowedOrigins } from './cors.js';
 
 describe('CORS Origin Validation', () => {
   const allowed = parseAllowedOrigins(
-    'http://localhost:5173,https://app.fsd-sdg4.edu,https://*.example.com',
+    'http://localhost:5173,https://app.edvarq.vercel.app,https://*.example.com',
   );
 
   it('allows undefined origin (server-to-server / non-browser / same-origin curl)', () => {
@@ -12,8 +12,8 @@ describe('CORS Origin Validation', () => {
 
   it('allows explicitly listed origins', () => {
     expect(isOriginAllowed('http://localhost:5173', allowed)).toBe(true);
-    expect(isOriginAllowed('https://app.fsd-sdg4.edu', allowed)).toBe(true);
-    expect(isOriginAllowed('https://app.fsd-sdg4.edu/', allowed)).toBe(true);
+    expect(isOriginAllowed('https://app.edvarq.vercel.app', allowed)).toBe(true);
+    expect(isOriginAllowed('https://app.edvarq.vercel.app/', allowed)).toBe(true);
   });
 
   it('allows wildcard domain matches', () => {

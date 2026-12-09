@@ -26,7 +26,7 @@ describe('API environment validation', () => {
       DATABASE_URL: 'postgresql://user:pass@localhost:5432/fsd_sdg4_test',
       CORS_ORIGIN: 'http://localhost:5173',
       API_VERSION: '0.1.0',
-      APP_BASE_URL: 'https://app.fsd-sdg4.edu',
+      APP_BASE_URL: 'https://app.edvarq.vercel.app',
       MAIL_HOST: 'smtp.gmail.com',
       MAIL_PORT: '587',
       MAIL_SECURE: 'false',
@@ -38,7 +38,7 @@ describe('API environment validation', () => {
     expect(parsed.NODE_ENV).toBe('test');
     expect(parsed.PORT).toBe(4000);
     expect(parsed.DATABASE_URL).toBe('postgresql://user:pass@localhost:5432/fsd_sdg4_test');
-    expect(parsed.APP_BASE_URL).toBe('https://app.fsd-sdg4.edu');
+    expect(parsed.APP_BASE_URL).toBe('https://app.edvarq.vercel.app');
     expect(parsed.MAIL_PORT).toBe(587);
     expect(parsed.MAIL_SECURE).toBe(false);
     expect(parsed.MAIL_USER).toBe('notifications@example.com');
@@ -52,14 +52,14 @@ describe('API environment validation', () => {
       PORT: '4000',
       LOG_LEVEL: 'silent',
       DATABASE_URL: 'postgresql://user:pass@localhost:5432/fsd_sdg4_test',
-      CORS_ORIGIN: 'http://localhost:5173,http://127.0.0.1:5173,https://app.fsd-sdg4.edu',
+      CORS_ORIGIN: 'http://localhost:5173,http://127.0.0.1:5173,https://app.edvarq.vercel.app',
       API_VERSION: '0.1.0',
     });
 
     expect(parsed.NODE_ENV).toBe('test');
     expect(parsed.PORT).toBe(4000);
     expect(parsed.CORS_ORIGIN).toBe(
-      'http://localhost:5173,http://127.0.0.1:5173,https://app.fsd-sdg4.edu',
+      'http://localhost:5173,http://127.0.0.1:5173,https://app.edvarq.vercel.app',
     );
   });
 

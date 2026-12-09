@@ -78,7 +78,7 @@ export function Skeleton({ className = 'h-4 w-full', label }: SkeletonProps) {
     <div
       aria-hidden={label ? undefined : 'true'}
       aria-label={label}
-      className={`animate-pulse rounded-[var(--radius-sm)] bg-[var(--color-border-default)] ${className}`.trim()}
+      className={`edv-shimmer rounded-[var(--radius-sm)] ${className}`.trim()}
     />
   );
 }
@@ -89,19 +89,40 @@ export interface EmptyStateProps {
   icon?: ReactNode | undefined;
   action?: ReactNode | undefined;
   className?: string | undefined;
+  size?: 'default' | 'compact' | undefined;
 }
 
-export function EmptyState({ title, description, icon, action, className = '' }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  icon,
+  action,
+  className = '',
+  size = 'default',
+}: EmptyStateProps) {
+  const compact = size === 'compact';
   return (
     <div
-      className={`flex flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-6 py-12 text-center ${className}`.trim()}
+      className={`flex flex-col items-center justify-center rounded-[var(--radius-card)] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] text-center ${
+        compact ? 'px-4 py-6' : 'px-6 py-12'
+      } ${className}`.trim()}
     >
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface-sunken)] text-[var(--color-text-muted)]">
-        {icon ?? <Inbox className="h-6 w-6" aria-hidden="true" />}
+      <div
+        className={`mb-2 flex items-center justify-center rounded-full bg-[var(--color-surface-sunken)] text-[var(--color-text-muted)] ${
+          compact ? 'h-9 w-9' : 'mb-3 h-12 w-12'
+        }`}
+      >
+        {icon ?? <Inbox className={compact ? 'h-4 w-4' : 'h-6 w-6'} aria-hidden="true" />}
       </div>
-      <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-[var(--color-text-secondary)]">{description}</p>
-      {action && <div className="mt-5">{action}</div>}
+      <h3 className={`${compact ? 'text-sm' : 'text-base'} font-semibold text-[var(--color-text-primary)]`}>
+        {title}
+      </h3>
+      <p
+        className={`mt-1 max-w-md ${compact ? 'text-xs' : 'text-sm'} text-[var(--color-text-secondary)]`}
+      >
+        {description}
+      </p>
+      {action && <div className={compact ? 'mt-3' : 'mt-5'}>{action}</div>}
     </div>
   );
 }
@@ -145,11 +166,17 @@ export function ErrorState({
   );
 }
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface ToastItem {
   id: string;
   title: string;
   description?: string | undefined;
   variant: AlertVariant;
+  action?: ToastAction | undefined;
 }
 
 interface ToastContextValue {
@@ -197,7 +224,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               title={toast.title}
               onDismiss={() => dismissToast(toast.id)}
             >
-              {toast.description ?? ''}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>{toast.description ?? ''}</span>
+                {toast.action && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      toast.action?.onClick();
+                      dismissToast(toast.id);
+                    }}
+                    className="shrink-0 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-xs font-semibold underline underline-offset-2 hover:no-underline"
+                  >
+                    {toast.action.label}
+                  </button>
+                )}
+              </div>
             </Alert>
           </div>
         ))}

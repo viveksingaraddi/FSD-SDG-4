@@ -42,8 +42,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   PARENT: 'Parent / Guardian',
 };
 
-export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
-  SUPER_ADMIN: [
+export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {  SUPER_ADMIN: [
     {
       id: 'overview',
       label: 'Platform Overview',
@@ -111,3 +110,80 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { id: 'documents', label: 'Documents', to: '/parent/documents', icon: FileText },
   ],
 };
+
+export interface NavGroup {
+  id: string;
+  label: string;
+  itemIds: string[];
+}
+
+/** Sidebar groupings. Unknown items are appended to a final "More" group. */
+export const ROLE_NAV_GROUPS: Record<UserRole, NavGroup[]> = {
+  SUPER_ADMIN: [
+    { id: 'platform', label: 'Platform', itemIds: ['overview', 'schools', 'institution-requests', 'platform-health'] },
+    { id: 'operations', label: 'Operations', itemIds: ['users', 'governance', 'platform-health'] },
+    { id: 'account', label: 'Account', itemIds: ['settings'] },
+  ],
+  SCHOOL_ADMIN: [
+    { id: 'overview', label: 'Overview', itemIds: ['overview', 'onboarding'] },
+    {
+      id: 'academics',
+      label: 'Academics',
+      itemIds: ['academic', 'staff', 'students', 'bulk-import'],
+    },
+    { id: 'access', label: 'Access', itemIds: ['users', 'invitations'] },
+    { id: 'account', label: 'Account', itemIds: ['settings'] },
+  ],
+  TEACHER: [
+    {
+      id: 'teaching',
+      label: 'Teaching',
+      itemIds: ['dashboard', 'classes', 'students', 'attendance', 'assignments', 'grades', 'timetable'],
+    },
+    { id: 'communication', label: 'Communication', itemIds: ['announcements', 'messages'] },
+    { id: 'account', label: 'Account', itemIds: ['profile', 'settings'] },
+  ],
+  STUDENT: [
+    {
+      id: 'learning',
+      label: 'Learning',
+      itemIds: ['overview', 'courses', 'assignments', 'assessments', 'resources'],
+    },
+    { id: 'progress', label: 'Progress', itemIds: ['attendance', 'progress', 'timetable'] },
+    { id: 'support', label: 'Support', itemIds: ['announcements', 'support', 'settings'] },
+  ],
+  PARENT: [
+    {
+      id: 'family',
+      label: 'Family',
+      itemIds: ['overview', 'attendance', 'progress', 'assignments', 'support'],
+    },
+    { id: 'communication', label: 'Communication', itemIds: ['messages', 'calendar'] },
+    { id: 'records', label: 'Records', itemIds: ['fees', 'documents'] },
+  ],
+};
+
+export function getNavGroups(role: UserRole): Array<NavGroup & { items: NavItem[] }> {
+  const items = ROLE_NAV_ITEMS[role] ?? [];
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const grouped = new Set<string>();
+  const groups: Array<NavGroup & { items: NavItem[] }> = [];
+
+  for (const group of ROLE_NAV_GROUPS[role] ?? []) {
+    const groupItems: NavItem[] = [];
+    for (const id of group.itemIds) {
+      const item = byId.get(id);
+      if (!item) continue;
+      groupItems.push(item);
+      grouped.add(id);
+    }
+    if (groupItems.length > 0) groups.push({ ...group, items: groupItems });
+  }
+
+  const leftovers = items.filter((item) => !grouped.has(item.id));
+  if (leftovers.length > 0) {
+    groups.push({ id: 'more', label: 'More', itemIds: leftovers.map((item) => item.id), items: leftovers });
+  }
+
+  return groups;
+}

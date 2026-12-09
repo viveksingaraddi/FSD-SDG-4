@@ -34,6 +34,10 @@
   --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   --edv-container: 1200px;
+  --edv-nav-height: 80px;
+  /* Layout gutter between the two card columns. The 3D rotation projects this
+     down to roughly 24px of visible space between the lower cards. */
+  --edv-hero-column-gap: 40px;
   --edv-section-pad: 112px;
   --edv-section-pad-mobile: 72px;
   --edv-radius-card: 20px;
@@ -745,10 +749,16 @@
 }
 
 /* ── Hero ────────────────────────────────────────────────────────────────── */
+/* The section itself is the vertical centring context: it fills the viewport
+   below the fixed nav and centres the layout regardless of copy/visual height. */
 .edv-hero {
   position: relative;
+  display: flex;
+  align-items: center;
   overflow: hidden;
-  padding-top: 114px;
+  min-height: calc(100vh - var(--edv-nav-height));
+  min-height: calc(100svh - var(--edv-nav-height));
+  padding-top: calc(var(--edv-nav-height) + 34px);
   padding-bottom: var(--edv-section-pad);
   background: var(--navy-950);
 }
@@ -806,9 +816,15 @@
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 56px;
   align-items: center;
+  width: 100%;
+
+  /* On desktop, lay out copy and visual side-by-side and vertically center */
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .edv-hero-copy {
@@ -907,10 +923,17 @@
 }
 
 /* Hero 3D scene */
+/* One relative, self-sizing frame for the whole cluster. Every panel is placed
+   as a percentage of this box, and the box — not the panels — is centred. */
 .edv-hero-scene-wrap {
   position: relative;
-  min-height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1.1 / 1;
+  margin-inline: auto;
 }
 
 .edv-hero-scene {
@@ -933,7 +956,7 @@
 
 .edv-hero-panel {
   position: absolute;
-  width: min(258px, 64%);
+  width: calc(50% - (var(--edv-hero-column-gap) / 2));
   padding: 18px;
   border-radius: 18px;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035));
@@ -956,27 +979,29 @@
   animation: none;
 }
 
+/* Two columns pinned to the frame edges. The gutter token leaves visible space
+   between the left and right cards, so no card can ever sit over another. */
 .edv-hero-panel--attendance {
-  top: 2%;
+  top: 0;
   left: 0;
   --panel-z: 70px;
 }
 
 .edv-hero-panel--performance {
-  top: 0;
+  top: 2%;
   right: 0;
   --panel-z: 10px;
 }
 
 .edv-hero-panel--classes {
-  top: 43%;
-  left: 3%;
+  bottom: 2%;
+  left: 0;
   --panel-z: 36px;
 }
 
 .edv-hero-panel--messages {
-  top: 42%;
-  right: 1%;
+  bottom: 0;
+  right: 0;
   --panel-z: 96px;
 }
 
@@ -1073,6 +1098,7 @@
 .edv-hero-avatars {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   margin-top: 14px;
 }
 
@@ -1120,7 +1146,14 @@
   width: 100%;
 }
 
+/* Right visual column: fills the grid row and centres the cluster on both axes.
+   No top offset, margin or translateY is applied here. */
 .edv-hero-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
   min-width: 0;
 }
 
@@ -2574,7 +2607,7 @@
   }
 
   .edv-hero-scene-wrap {
-    min-height: 600px;
+    max-width: 560px;
   }
 
   .edv-feature-grid {
@@ -2652,7 +2685,7 @@
   }
 
   .edv-hero-scene-wrap {
-    min-height: 640px;
+    max-width: 600px;
   }
 }
 
@@ -2661,14 +2694,36 @@
     padding-top: 136px;
   }
 
+  /* Below the desktop breakpoint the cluster becomes a single, static column
+     stacked under the copy: no absolute placement, no 3D rotation, no overlap. */
   .edv-hero-scene-wrap {
-    min-height: 500px;
-    max-width: 560px;
+    display: block;
+    max-width: 480px;
+    aspect-ratio: auto;
     margin-inline: auto;
   }
 
+  .edv-hero-scene {
+    position: relative;
+    inset: auto;
+    width: 100%;
+  }
+
   .edv-hero-stack {
-    transform: rotateX(7deg) rotateY(-8deg) scale(0.96);
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    transform: none;
+  }
+
+  .edv-hero-panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
   }
 
   /* Vertical connectors are drawn per step so the line stops exactly at the
@@ -2742,32 +2797,11 @@
   }
 
   .edv-hero-scene-wrap {
-    min-height: 430px;
-  }
-
-  .edv-hero-stack {
-    transform: rotateX(5deg) rotateY(-5deg) scale(0.9);
+    max-width: 420px;
   }
 
   .edv-hero-panel {
-    width: min(220px, 68%);
     padding: 14px;
-  }
-
-  .edv-hero-panel--attendance {
-    top: 0;
-  }
-
-  .edv-hero-panel--performance {
-    top: 0;
-  }
-
-  .edv-hero-panel--classes {
-    top: 46%;
-  }
-
-  .edv-hero-panel--messages {
-    top: 46%;
   }
 
   .edv-hero-panel-value {

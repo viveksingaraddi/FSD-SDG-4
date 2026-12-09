@@ -11,11 +11,11 @@
   --color-brand-primary-active: #020617;
   --color-brand-primary-subtle: #f8fafc;
 
-  --color-brand-accent: #2563eb;
-  --color-brand-accent-hover: #1d4ed8;
-  --color-brand-accent-light: #dbeafe;
-  --color-brand-accent-dark: #1e40af;
-  --color-brand-accent-subtle: #eff6ff;
+  --color-brand-accent: #4f46e5;
+  --color-brand-accent-hover: #4338ca;
+  --color-brand-accent-light: #e0e7ff;
+  --color-brand-accent-dark: #3730a3;
+  --color-brand-accent-subtle: #eef2ff;
 
   --color-surface-canvas: #f8fafc;
   --color-surface-card: #ffffff;
@@ -66,11 +66,11 @@
   --color-brand-primary-active: #020617;
   --color-brand-primary-subtle: #f8fafc;
 
-  --color-brand-accent: #2563eb;
-  --color-brand-accent-hover: #1d4ed8;
-  --color-brand-accent-light: #dbeafe;
-  --color-brand-accent-dark: #1e40af;
-  --color-brand-accent-subtle: #eff6ff;
+  --color-brand-accent: #4f46e5;
+  --color-brand-accent-hover: #4338ca;
+  --color-brand-accent-light: #e0e7ff;
+  --color-brand-accent-dark: #3730a3;
+  --color-brand-accent-subtle: #eef2ff;
 
   --color-surface-canvas: #f8fafc;
   --color-surface-card: #ffffff;
@@ -124,6 +124,73 @@
 
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
   --transition-base: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Redesign tokens (8px grid, 12/8 radii, sm/md elevation) ── */
+  --radius-card: 12px;
+  --radius-control: 8px;
+
+  --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+  --shadow-md: 0 6px 16px -4px rgb(15 23 42 / 0.12);
+
+  --color-accent-solid: #4f46e5;
+  --color-accent-solid-hover: #4338ca;
+  --color-accent-soft: #eef2ff;
+
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+
+  --font-mono:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ── Dark mode: full token remap so every surface, border, and text
+   adapter follows automatically. Toggled via `.dark` on <html>. ── */
+.dark {
+  color-scheme: dark;
+
+  --color-surface-canvas: #0b1220;
+  --color-surface-card: #111a2e;
+  --color-surface-raised: #16203a;
+  --color-surface-sunken: #1b2740;
+  --color-surface-elevated: #111a2e;
+
+  --color-border-default: #2a3550;
+  --color-border-subtle: #1f2a42;
+  --color-border-strong: #3b4a6b;
+
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-text-inverse: #0b1220;
+
+  --color-brand-primary: #e2e8f0;
+  --color-brand-primary-hover: #f8fafc;
+  --color-brand-primary-light: #1e293b;
+  --color-brand-primary-dark: #f8fafc;
+  --color-brand-primary-active: #f8fafc;
+  --color-brand-primary-subtle: #1b2740;
+
+  --color-brand-accent: #a5b4fc;
+  --color-brand-accent-hover: #c7d2fe;
+  --color-brand-accent-light: #312e81;
+  --color-brand-accent-dark: #e0e7ff;
+  --color-brand-accent-subtle: #1e1b4b;
+
+  --color-semantic-success-fg: #34d399;
+  --color-semantic-warning-fg: #fbbf24;
+  --color-semantic-danger-fg: #f87171;
+  --color-semantic-info-fg: #60a5fa;
+  --color-semantic-neutral: #94a3b8;
+
+  --color-semantic-success-bg: #052e23;
+  --color-semantic-warning-bg: #3a2506;
+  --color-semantic-danger-bg: #3a1114;
+  --color-semantic-info-bg: #13233f;
+  --color-semantic-neutral-bg: #1b2740;
+
+  --color-overlay-backdrop: rgba(2, 6, 23, 0.7);
 }
 
 *,
@@ -178,7 +245,7 @@ body {
 
 /* Native <dialog> scroll-containment per modern-web-guidance */
 dialog:modal {
-  background-color: #ffffff;
+  background-color: var(--color-surface-elevated);
   color: var(--color-text-primary);
   overscroll-behavior: contain;
 }
@@ -546,3 +613,155 @@ dialog::backdrop {
 .animate-edv-float-slow {
   animation: edv-float-gentle 7.5s ease-in-out infinite;
 }
+
+/* ─── Motion & interaction layer ───
+   Page fade + 8px rise (200ms), 40ms stagger, card lift, press,
+   skeleton shimmer, and drawer slide. Every rule is neutralised by the
+   global prefers-reduced-motion block above. ─── */
+
+@keyframes edv-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes edv-count-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes edv-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@keyframes edv-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes edv-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.edv-page {
+  animation: edv-page-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.edv-stagger > * {
+  animation: edv-page-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.edv-stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.edv-stagger > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+.edv-stagger > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+.edv-stagger > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+.edv-stagger > *:nth-child(5) {
+  animation-delay: 160ms;
+}
+.edv-stagger > *:nth-child(6) {
+  animation-delay: 200ms;
+}
+.edv-stagger > *:nth-child(7) {
+  animation-delay: 240ms;
+}
+.edv-stagger > *:nth-child(8) {
+  animation-delay: 280ms;
+}
+
+.edv-card {
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms linear;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .edv-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.edv-press {
+  transition: transform 120ms ease-out;
+}
+.edv-press:active {
+  transform: scale(0.97);
+}
+
+.edv-drawer-panel {
+  animation: edv-drawer-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.edv-popover {
+  animation: edv-pop-in 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.edv-shimmer {
+  background-color: var(--color-surface-sunken);
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-sunken) 0%,
+    var(--color-surface-raised) 45%,
+    var(--color-surface-sunken) 90%
+  );
+  background-size: 200% 100%;
+  animation: edv-shimmer 1.4s ease-in-out infinite;
+}
+
+.edv-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Sticky filter bars sit directly below the 64px app header. */
+.edv-sticky-under-header {
+  position: sticky;
+  top: 64px;
+  z-index: 150;
+}
+
+/* Backdrop blur for drawers/dialogs in supporting browsers. */
+.edv-backdrop {
+  background: var(--color-overlay-backdrop);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+

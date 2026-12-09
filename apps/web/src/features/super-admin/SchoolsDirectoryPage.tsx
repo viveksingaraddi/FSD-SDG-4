@@ -510,7 +510,7 @@ export function SchoolsDirectoryPage() {
                         {row.name}
                       </Link>
                       <div className="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-                        <span className="font-mono">{row.subdomain}.fsd-sdg4.edu</span>
+                        <span className="font-mono">{row.subdomain}.edvarq.vercel.app</span>
                         <span>·</span>
                         <span className="font-mono font-medium">{row.code}</span>
                       </div>
@@ -742,7 +742,7 @@ export function SchoolsDirectoryPage() {
           <FormField
             label="Subdomain prefix"
             error={createErrors.subdomain?.message}
-            hint="Isolated portal subdomain (e.g. greenfield -> greenfield.fsd-sdg4.edu)."
+            hint="Isolated portal subdomain (e.g. greenfield -> greenfield.edvarq.vercel.app)."
             required
           >
             {(props) => (
@@ -755,7 +755,7 @@ export function SchoolsDirectoryPage() {
                   className="lowercase font-mono pr-36"
                 />
                 <span className="absolute right-3 text-xs text-[var(--color-text-muted)] pointer-events-none font-mono">
-                  .fsd-sdg4.edu
+                  .edvarq.vercel.app
                 </span>
               </div>
             )}
@@ -971,7 +971,7 @@ export function SchoolsDirectoryPage() {
               </p>
               <p>
                 <strong>Subdomain:</strong>{' '}
-                <span className="font-mono">{editTarget.subdomain}.fsd-sdg4.edu</span>
+                <span className="font-mono">{editTarget.subdomain}.edvarq.vercel.app</span>
               </p>
               <p className="text-[var(--color-text-muted)] pt-1">
                 To maintain database integrity and cryptographic token scoping, subdomain and code

@@ -15,11 +15,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--color-brand-primary)] text-white hover:bg-[var(--color-brand-primary-hover)] active:bg-[var(--color-brand-primary-active)] border border-transparent shadow-xs',
+    'bg-[var(--color-accent-solid)] text-white hover:bg-[var(--color-accent-solid-hover)] active:bg-[var(--color-brand-accent-dark)] border border-transparent shadow-xs',
   secondary:
     'bg-[var(--color-surface-sunken)] text-[var(--color-text-primary)] hover:bg-[var(--color-border-default)] border border-[var(--color-border-default)]',
   outline:
-    'bg-white text-[var(--color-text-primary)] hover:bg-[var(--color-surface-sunken)] border border-[var(--color-border-strong)]',
+    'bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-sunken)] border border-[var(--color-border-strong)]',
   ghost:
     'bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)] hover:text-[var(--color-text-primary)] border border-transparent',
   danger:

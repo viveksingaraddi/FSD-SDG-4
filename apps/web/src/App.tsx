@@ -17,6 +17,7 @@ const SuperAdminDashboardPage = lazy(
 const SchoolsDirectoryPage = lazy(() => import('@/features/super-admin/SchoolsDirectoryPage'));
 const SchoolInspectionPage = lazy(() => import('@/features/super-admin/SchoolInspectionPage'));
 const PlatformGovernancePage = lazy(() => import('@/features/super-admin/PlatformGovernancePage'));
+const PlatformHealthPage = lazy(() => import('@/features/super-admin/PlatformHealthPage'));
 const PlatformSettingsPage = lazy(() => import('@/features/super-admin/PlatformSettingsPage'));
 const PlatformUsersPage = lazy(() => import('@/features/super-admin/PlatformUsersPage'));
 const InstitutionRequestsPage = lazy(
@@ -257,6 +258,22 @@ export function App() {
                 element={
                   <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
                     <PlatformSettingsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/platform-health"
+                element={
+                  <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
+                    <PlatformHealthPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/platform-health"
+                element={
+                  <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
+                    <PlatformHealthPage />
                   </ProtectedRoute>
                 }
               />

@@ -17,7 +17,7 @@ const CARD_PADDING = {
 export function Card({ padding = 'md', className = '', children, ...rest }: CardProps) {
   return (
     <div
-      className={`rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[var(--color-surface-elevated)] shadow-xs ${CARD_PADDING[padding]} ${className}`.trim()}
+      className={`edv-card rounded-[var(--radius-card)] border border-[var(--color-border-default)] bg-[var(--color-surface-elevated)] shadow-xs ${CARD_PADDING[padding]} ${className}`.trim()}
       {...rest}
     >
       {children}

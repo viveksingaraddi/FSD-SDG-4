@@ -29,31 +29,31 @@ export class AppError extends Error {
 
 export class BadRequestError extends AppError {
   constructor(detail = 'The request is invalid.', errors?: FieldError[]) {
-    super(400, 'Bad Request', detail, 'https://api.fsd-sdg4.edu/errors/bad-request', errors);
+    super(400, 'Bad Request', detail, 'https://api.edvarq.vercel.app/errors/bad-request', errors);
   }
 }
 
 export class UnauthorizedError extends AppError {
   constructor(detail = 'Authentication is required.') {
-    super(401, 'Unauthorized', detail, 'https://api.fsd-sdg4.edu/errors/unauthorized');
+    super(401, 'Unauthorized', detail, 'https://api.edvarq.vercel.app/errors/unauthorized');
   }
 }
 
 export class ForbiddenError extends AppError {
   constructor(detail = 'You do not have permission to perform this action.') {
-    super(403, 'Forbidden', detail, 'https://api.fsd-sdg4.edu/errors/forbidden');
+    super(403, 'Forbidden', detail, 'https://api.edvarq.vercel.app/errors/forbidden');
   }
 }
 
 export class NotFoundError extends AppError {
   constructor(detail = 'The requested resource was not found.') {
-    super(404, 'Not Found', detail, 'https://api.fsd-sdg4.edu/errors/not-found');
+    super(404, 'Not Found', detail, 'https://api.edvarq.vercel.app/errors/not-found');
   }
 }
 
 export class ConflictError extends AppError {
   constructor(detail = 'The request conflicts with an existing resource.') {
-    super(409, 'Conflict', detail, 'https://api.fsd-sdg4.edu/errors/conflict');
+    super(409, 'Conflict', detail, 'https://api.edvarq.vercel.app/errors/conflict');
   }
 }
 
@@ -63,7 +63,7 @@ export class ValidationError extends AppError {
       422,
       'Unprocessable Entity',
       detail,
-      'https://api.fsd-sdg4.edu/errors/validation-error',
+      'https://api.edvarq.vercel.app/errors/validation-error',
       errors,
     );
   }
@@ -71,7 +71,7 @@ export class ValidationError extends AppError {
 
 export class RateLimitError extends AppError {
   constructor(detail = 'Too many requests. Please try again later.') {
-    super(429, 'Too Many Requests', detail, 'https://api.fsd-sdg4.edu/errors/rate-limit-exceeded');
+    super(429, 'Too Many Requests', detail, 'https://api.edvarq.vercel.app/errors/rate-limit-exceeded');
   }
 }
 
@@ -81,7 +81,7 @@ export class ServiceUnavailableError extends AppError {
       503,
       'Service Unavailable',
       detail,
-      'https://api.fsd-sdg4.edu/errors/service-unavailable',
+      'https://api.edvarq.vercel.app/errors/service-unavailable',
     );
   }
 }

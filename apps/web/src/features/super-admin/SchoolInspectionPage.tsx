@@ -233,12 +233,12 @@ export function SchoolInspectionPage() {
                         Subdomain:
                       </span>{' '}
                       <a
-                        href={`https://${data.subdomain}.fsd-sdg4.edu`}
+                        href={`https://${data.subdomain}.edvarq.vercel.app`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[var(--color-brand-primary)] hover:underline inline-flex items-center gap-0.5"
                       >
-                        {data.subdomain}.fsd-sdg4.edu <ExternalLink className="h-3 w-3" />
+                        {data.subdomain}.edvarq.vercel.app <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
                     <span>·</span>
@@ -373,7 +373,7 @@ export function SchoolInspectionPage() {
                   <div className="rounded-[var(--radius-md)] bg-[var(--color-surface-sunken)] p-3">
                     <dt className="text-[var(--color-text-muted)]">Subdomain Routing</dt>
                     <dd className="font-mono text-[var(--color-text-primary)] mt-1">
-                      {data.subdomain}.fsd-sdg4.edu
+                      {data.subdomain}.edvarq.vercel.app
                     </dd>
                   </div>
 
@@ -530,7 +530,7 @@ export function SchoolInspectionPage() {
               </p>
               <p>
                 <strong>Subdomain:</strong>{' '}
-                <span className="font-mono">{data.subdomain}.fsd-sdg4.edu</span>
+                <span className="font-mono">{data.subdomain}.edvarq.vercel.app</span>
               </p>
             </div>
           </form>

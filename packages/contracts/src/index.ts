@@ -41,6 +41,8 @@ export const API_ROUTES = {
   // Authentication (Phase 7 & 10)
   AUTH: {
     LOGIN: '/api/v1/auth/login',
+    LOGIN_VERIFY_OTP: '/api/v1/auth/login/verify-otp',
+    LOGIN_RESEND_OTP: '/api/v1/auth/login/resend-otp',
     LOGOUT: '/api/v1/auth/logout',
     ME: '/api/v1/auth/me',
     FORGOT_PASSWORD: '/api/v1/auth/forgot-password',
@@ -1566,3 +1568,44 @@ export type AiStreamEvent =
   | { type: 'tool'; name: string; status: 'started' | 'completed' }
   | { type: 'done'; message: AiMessageDto }
   | { type: 'error'; detail: string };
+
+// ─── Authentication: privileged sign-in OTP ────────────────────────────────
+
+/**
+ * Roles that must complete an emailed one-time-code challenge after a correct
+ * password before a session is issued (Admin / Super Admin).
+ */
+export const LOGIN_OTP_ROLES: readonly UserRole[] = ['SCHOOL_ADMIN', 'SUPER_ADMIN'];
+
+export function isLoginOtpRole(role: UserRole): boolean {
+  return LOGIN_OTP_ROLES.includes(role);
+}
+
+/** Safe, session-scoped user profile returned by auth endpoints. */
+export interface AuthSessionUserDto {
+  id: string;
+  email: string;
+  role: UserRole;
+  schoolId: string | null;
+  status: string;
+  permissions: readonly string[];
+  /** Present only when the account has more than one authorized workspace. */
+  roles?: UserRole[];
+}
+
+/** Returned by `POST /api/v1/auth/login` when a second factor is required. */
+export interface LoginOtpChallengeDto {
+  otpRequired: true;
+  /** Opaque handle for the pending challenge. Never contains the OTP itself. */
+  challengeToken: string;
+  /** Partially masked destination address, e.g. `a***@gmail.com`. */
+  maskedEmail: string;
+  /** Absolute ISO timestamp at which the emailed OTP stops being accepted. */
+  expiresAt: string;
+  /** Seconds the client must wait before requesting another code. */
+  resendAvailableInSeconds: number;
+}
+
+export type LoginResponseDto =
+  | { user: AuthSessionUserDto }
+  | LoginOtpChallengeDto;

@@ -13,6 +13,9 @@ import { useAiAssistant } from './useAiAssistant';
  * The launcher is always present for signed-in users — including deployments
  * where the assistant is not yet configured — so the entry point is consistent
  * across every dashboard. The panel itself explains when AI is unavailable.
+ *
+ * Launcher placement: bottom-right, sitting above page content (pages reserve
+ * pb-24) but below the drawer (500) and modal (700) layers.
  */
 export function AssistantHost() {
   const { isAuthenticated } = useAuth();
@@ -32,7 +35,7 @@ export function AssistantHost() {
           onClick={() => setOpen(true)}
           aria-label="Open Edvarq AI assistant"
           title="Ask Edvarq AI"
-          className="fixed right-4 bottom-20 z-[var(--z-header)] inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-white shadow-xl transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)] focus-visible:ring-offset-2 focus-visible:outline-none sm:right-6 sm:bottom-6"
+          className="fixed right-4 bottom-20 z-[var(--z-header)] inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-accent-solid)] text-white shadow-xl transition-transform duration-150 hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)] focus-visible:ring-offset-2 focus-visible:outline-none sm:right-6 sm:bottom-6"
         >
           <Sparkles className="h-6 w-6" aria-hidden="true" />
         </button>
