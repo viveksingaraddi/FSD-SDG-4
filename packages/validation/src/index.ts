@@ -409,6 +409,7 @@ export const inviteUserSchema = z.object({
   sectionId: uuidSchema.optional(),
   phone: z.string().trim().max(32).optional(),
   studentId: uuidSchema.optional(),
+  relationshipType: z.enum(['MOTHER', 'FATHER', 'GUARDIAN']).optional(),
 });
 
 export const acceptInvitationSchema = z.object({

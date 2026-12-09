@@ -33,6 +33,7 @@ export interface DispatchInvitationOptions {
   invitationUrl: string;
   recipientEmail: string;
   recipientName?: string | null | undefined;
+  childName?: string | null | undefined;
   role: UserRole;
   schoolId?: string | null | undefined;
   schoolName?: string | null | undefined;

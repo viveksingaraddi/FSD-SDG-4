@@ -144,9 +144,15 @@ const STUDENT_ALIASES: Record<string, string[]> = {
   ],
   dateOfBirth: ['dateOfBirth', 'date_of_birth', 'dob', 'birthDate', 'birth_date'],
   gender: ['gender', 'sex'],
-  parentEmail: ['parentEmail', 'guardianEmail', 'parent_email'],
-  parentName: ['parentName', 'guardianName', 'parent_name'],
+  parentEmail: ['parentEmail', 'parent_email'],
+  parentName: ['parentName', 'parent_name'],
   parentRelationship: ['parentRelationship', 'relationship', 'guardianRelationship'],
+  fatherEmail: ['fatherEmail', 'father_email'],
+  fatherName: ['fatherName', 'father_name'],
+  motherEmail: ['motherEmail', 'mother_email'],
+  motherName: ['motherName', 'mother_name'],
+  guardianEmail: ['guardianEmail', 'guardian_email'],
+  guardianName: ['guardianName', 'guardian_name'],
 };
 
 const TEACHER_ALIASES: Record<string, string[]> = {
@@ -655,6 +661,7 @@ export async function executeImportJob(
     invitationUrl: string;
     recipientEmail: string;
     recipientName: string;
+    childName?: string | null;
     role: UserRole;
     schoolName?: string | null;
   }> = [];
@@ -735,17 +742,57 @@ export async function executeImportJob(
             schoolName: school?.name ?? null,
           });
 
-          // Handle optional parent linkage if provided in student row
-          if (studentInput.parentEmail) {
+          // Handle optional Father, Mother, and Guardian linkage if provided in student row
+          const studentRecord = studentInput as Record<string, string | undefined>;
+          const parentCandidates: Array<{
+            email: string;
+            name: string;
+            relationship: 'FATHER' | 'MOTHER' | 'LEGAL_GUARDIAN';
+          }> = [];
+
+          if (studentRecord['fatherEmail']) {
+            parentCandidates.push({
+              email: studentRecord['fatherEmail'],
+              name: studentRecord['fatherName'] || 'Father',
+              relationship: 'FATHER',
+            });
+          }
+          if (studentRecord['motherEmail']) {
+            parentCandidates.push({
+              email: studentRecord['motherEmail'],
+              name: studentRecord['motherName'] || 'Mother',
+              relationship: 'MOTHER',
+            });
+          }
+          const guardianEmailVal = studentRecord['guardianEmail'] || studentInput.parentEmail;
+          if (guardianEmailVal) {
+            const rel = studentInput.parentRelationship;
+            parentCandidates.push({
+              email: guardianEmailVal,
+              name: studentRecord['guardianName'] || studentInput.parentName || 'Parent / Guardian',
+              relationship:
+                rel === 'FATHER' || rel === 'MOTHER' ? rel : 'LEGAL_GUARDIAN',
+            });
+          }
+
+          const seenParentEmails = new Set<string>();
+          const childFullName = `${studentInput.firstName} ${studentInput.lastName}`;
+          for (const [idx, candidate] of parentCandidates.entries()) {
+            const normalizedParentEmail = candidate.email.toLowerCase().trim();
+            if (!normalizedParentEmail || seenParentEmails.has(normalizedParentEmail)) {
+              continue;
+            }
+            seenParentEmails.add(normalizedParentEmail);
+
             let parentUser = await tx.user.findUnique({
-              where: { email: studentInput.parentEmail.toLowerCase().trim() },
+              where: { email: normalizedParentEmail },
             });
             let isNewParent = false;
             if (!parentUser) {
               parentUser = await tx.user.create({
                 data: {
                   schoolId,
-                  email: studentInput.parentEmail.toLowerCase().trim(),
+                  email: normalizedParentEmail,
                   passwordHash: placeholderHash,
                   role: 'PARENT',
                   status: 'ACTIVE',
@@ -759,8 +806,8 @@ export async function executeImportJob(
                 schoolId,
                 guardianUserId: parentUser.id,
                 studentId: profile.id,
-                relationshipType: studentInput.parentRelationship ?? 'LEGAL_GUARDIAN',
-                isPrimaryContact: true,
+                relationshipType: candidate.relationship,
+                isPrimaryContact: idx === 0,
                 isVerified: false,
               },
             });
@@ -780,7 +827,8 @@ export async function executeImportJob(
                 rawToken: parentInv.rawToken,
                 invitationUrl: parentInv.invitationUrl,
                 recipientEmail: parentUser.email,
-                recipientName: studentInput.parentName || 'Parent / Guardian',
+                recipientName: candidate.name,
+                childName: childFullName,
                 role: 'PARENT',
                 schoolName: school?.name ?? null,
               });
@@ -912,6 +960,7 @@ export async function executeImportJob(
               invitationUrl: inv.invitationUrl,
               recipientEmail: inv.recipientEmail,
               recipientName: inv.recipientName,
+              childName: (inv as { childName?: string | null }).childName,
               role: inv.role,
               schoolId,
               schoolName: inv.schoolName ?? school?.name,

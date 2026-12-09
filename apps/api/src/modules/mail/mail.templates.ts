@@ -9,6 +9,7 @@ export interface InvitationEmailTemplateParams {
   recipientName?: string | null | undefined;
   role: UserRole;
   schoolName?: string | null | undefined;
+  childName?: string | null | undefined;
   invitationUrl: string;
   expiresAt: Date;
   supportEmail?: string | undefined;
@@ -37,7 +38,11 @@ function getRoleLabel(role: UserRole): string {
   }
 }
 
-function getRoleDescription(role: UserRole, schoolName: string): string {
+function getRoleDescription(
+  role: UserRole,
+  schoolName: string,
+  childName?: string | null,
+): string {
   switch (role) {
     case 'SCHOOL_ADMIN':
       return `You have been provisioned as the initial School Administrator for ${schoolName}. You will oversee staff onboarding, student admissions, academic configurations, and tenant policies.`;
@@ -46,7 +51,9 @@ function getRoleDescription(role: UserRole, schoolName: string): string {
     case 'STUDENT':
       return `Your student account at ${schoolName} has been created. You will have access to your daily schedules, course resources, assignments, and academic progress reports.`;
     case 'PARENT':
-      return `Your parent/guardian account has been created for ${schoolName}. You will be able to monitor your child's attendance records, academic achievements, and school communications.`;
+      return childName
+        ? `Your parent/guardian account has been created for ${schoolName} to stay connected with ${childName}'s learning journey. You will be able to monitor ${childName}'s attendance records, academic achievements, and school communications.`
+        : `Your parent/guardian account has been created for ${schoolName}. You will be able to monitor your child's attendance records, academic achievements, and school communications.`;
     case 'SUPER_ADMIN':
       return `You have been granted platform administrator privileges on the EDVARQ Enterprise Education Management Platform.`;
     default:
@@ -61,6 +68,7 @@ export function renderInvitationEmail(params: InvitationEmailTemplateParams): Re
     recipientName,
     role,
     schoolName = 'EDVARQ Institutional Intelligence',
+    childName,
     invitationUrl,
     expiresAt,
     supportEmail = 'support@fsd-sdg4.edu',
@@ -98,7 +106,7 @@ export function renderInvitationEmail(params: InvitationEmailTemplateParams): Re
     subheadline = `You have been invited to join the EDVARQ Platform as a ${roleLabel}.`;
   }
 
-  const roleDescription = getRoleDescription(role, targetSchool);
+  const roleDescription = getRoleDescription(role, targetSchool, childName);
 
   // Responsive, inline-styled email template compatible with Gmail, Apple Mail, and Outlook
   const html = `<!DOCTYPE html>

@@ -25,6 +25,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { Badge, Button, Card, Input, Modal, Select, Skeleton, useToast } from '@/components/ui';
 import {
   fetchSchoolInvitations,
+  fetchStudents,
   inviteSchoolUserRequest,
   resendSchoolInvitationRequest,
   revokeSchoolInvitationRequest,
@@ -54,6 +55,11 @@ export function UserInvitationsPage() {
   const [specialization, setSpecialization] = useState('');
   const [studentIdNumber, setStudentIdNumber] = useState('');
   const [admissionDate, setAdmissionDate] = useState(new Date().toISOString().slice(0, 10));
+  const [linkedStudentId, setLinkedStudentId] = useState('');
+  const [relationshipType, setRelationshipType] = useState<'FATHER' | 'MOTHER' | 'GUARDIAN'>('GUARDIAN');
+  const [studentsList, setStudentsList] = useState<Awaited<ReturnType<typeof fetchStudents>>>(
+    [],
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -90,6 +96,16 @@ export function UserInvitationsPage() {
     loadInvitations();
   }, [statusFilter, roleFilter]);
 
+  useEffect(() => {
+    if (isInviteModalOpen && inviteRole === 'PARENT' && studentsList.length === 0) {
+      fetchStudents()
+        .then((res) => setStudentsList(res))
+        .catch(() => {
+          // Non-blocking
+        });
+    }
+  }, [isInviteModalOpen, inviteRole, studentsList.length]);
+
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
     loadInvitations();
@@ -116,6 +132,12 @@ export function UserInvitationsPage() {
           ? {
               studentIdNumber: studentIdNumber.trim() || undefined,
               admissionDate,
+            }
+          : {}),
+        ...(inviteRole === 'PARENT' && linkedStudentId
+          ? {
+              studentId: linkedStudentId,
+              relationshipType,
             }
           : {}),
       });
@@ -152,6 +174,8 @@ export function UserInvitationsPage() {
     setEmployeeId('');
     setSpecialization('');
     setStudentIdNumber('');
+    setLinkedStudentId('');
+    setRelationshipType('GUARDIAN');
     setFormError(null);
   };
 
@@ -786,6 +810,42 @@ export function UserInvitationsPage() {
                     value={admissionDate}
                     onChange={(e) => setAdmissionDate(e.target.value)}
                   />
+                </div>
+              </div>
+            )}
+
+            {inviteRole === 'PARENT' && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                    Link to Student (Optional)
+                  </label>
+                  <Select
+                    value={linkedStudentId}
+                    onChange={(e) => setLinkedStudentId(e.target.value)}
+                  >
+                    <option value="">Link later...</option>
+                    {studentsList.map((stu) => (
+                      <option key={stu.id} value={stu.id}>
+                        {stu.firstName} {stu.lastName} ({stu.studentIdNumber})
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
+                    Relationship
+                  </label>
+                  <Select
+                    value={relationshipType}
+                    onChange={(e) =>
+                      setRelationshipType(e.target.value as 'FATHER' | 'MOTHER' | 'GUARDIAN')
+                    }
+                  >
+                    <option value="FATHER">Father</option>
+                    <option value="MOTHER">Mother</option>
+                    <option value="GUARDIAN">Guardian</option>
+                  </Select>
                 </div>
               </div>
             )}

@@ -51,7 +51,7 @@ function computeGradeLetter(score: number, maxMarks: number): string {
 }
 
 export async function getTeacherProfileByUserId(userId: string, schoolId: string) {
-  const teacher = await prisma.teacherProfile.findFirst({
+  let teacher = await prisma.teacherProfile.findFirst({
     where: { userId, schoolId },
     include: {
       user: { select: { email: true, status: true } },
@@ -60,7 +60,38 @@ export async function getTeacherProfileByUserId(userId: string, schoolId: string
   });
 
   if (!teacher) {
-    throw new ForbiddenError('Teacher profile not found for this institution.');
+    const user = await prisma.user.findFirst({
+      where: { id: userId, schoolId, role: 'TEACHER' },
+      select: { id: true, email: true, status: true },
+    });
+
+    if (!user) {
+      throw new ForbiddenError('Teacher profile not found for this institution.');
+    }
+
+    const localPart = user.email.split('@')[0] ?? 'teacher';
+    const parts = localPart.split(/[._-]+/).filter(Boolean);
+    const firstName = parts[0]
+      ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1)
+      : 'Faculty';
+    const lastName = parts[1]
+      ? parts[1].charAt(0).toUpperCase() + parts[1].slice(1)
+      : 'Member';
+
+    teacher = await prisma.teacherProfile.create({
+      data: {
+        schoolId,
+        userId: user.id,
+        employeeId: `TCH-${user.id.slice(0, 6).toUpperCase()}`,
+        firstName,
+        lastName,
+        specialization: 'General',
+      },
+      include: {
+        user: { select: { email: true, status: true } },
+        school: { select: { name: true } },
+      },
+    });
   }
 
   return teacher;

@@ -33,6 +33,7 @@ export interface CreateInvitationParams {
   email: string;
   role: UserRole;
   recipientName?: string | null | undefined;
+  childName?: string | null | undefined;
   invitedByUserId?: string | null | undefined;
   expirationHours?: number | undefined;
   sendEmail?: boolean | undefined;
@@ -85,6 +86,7 @@ export async function createInvitation(
       invitationUrl,
       recipientEmail: created.email,
       recipientName: params.recipientName,
+      childName: params.childName,
       role: created.role,
       schoolId: created.schoolId,
       schoolName: created.school?.name,

@@ -2389,6 +2389,8 @@ export async function inviteSchoolUser(
       },
     });
 
+    let linkedChildName: string | null = null;
+
     if (input.role === 'TEACHER') {
       await tx.teacherProfile.create({
         data: {
@@ -2431,16 +2433,26 @@ export async function inviteSchoolUser(
         }
       }
     } else if (input.role === 'PARENT' && input.studentId) {
-      await tx.guardianRelationship.create({
-        data: {
-          schoolId,
-          guardianUserId: user.id,
-          studentId: input.studentId,
-          relationshipType: 'LEGAL_GUARDIAN',
-          isPrimaryContact: true,
-          isVerified: false,
-        },
+      const linkedStudent = await tx.studentProfile.findFirst({
+        where: { id: input.studentId, schoolId },
+        select: { id: true, firstName: true, lastName: true },
       });
+      if (linkedStudent) {
+        linkedChildName = `${linkedStudent.firstName} ${linkedStudent.lastName}`;
+        await tx.guardianRelationship.create({
+          data: {
+            schoolId,
+            guardianUserId: user.id,
+            studentId: linkedStudent.id,
+            relationshipType:
+              input.relationshipType === 'MOTHER' || input.relationshipType === 'FATHER'
+                ? input.relationshipType
+                : 'LEGAL_GUARDIAN',
+            isPrimaryContact: true,
+            isVerified: false,
+          },
+        });
+      }
     }
 
     const invitationResult = await createInvitation({
@@ -2477,6 +2489,7 @@ export async function inviteSchoolUser(
       rawToken: invitationResult.rawToken,
       invitationUrl: invitationResult.invitationUrl,
       schoolName: school?.name ?? null,
+      childName: linkedChildName,
     };
   });
 
@@ -2486,6 +2499,7 @@ export async function inviteSchoolUser(
     invitationUrl: result.invitationUrl,
     recipientEmail: input.email,
     recipientName: `${input.firstName} ${input.lastName}`,
+    childName: result.childName,
     role: input.role,
     schoolId,
     schoolName: result.schoolName,

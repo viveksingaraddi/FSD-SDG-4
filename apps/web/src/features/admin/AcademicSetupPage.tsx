@@ -76,6 +76,69 @@ import {
   updateSubjectRequest,
 } from './schoolAdminApi';
 
+const BUILTIN_CLASS_PRESETS = [
+  { name: 'Grade 1', stage: 'Primary School', sortOrder: 1 },
+  { name: 'Grade 2', stage: 'Primary School', sortOrder: 2 },
+  { name: 'Grade 3', stage: 'Primary School', sortOrder: 3 },
+  { name: 'Grade 4', stage: 'Primary School', sortOrder: 4 },
+  { name: 'Grade 5', stage: 'Primary School', sortOrder: 5 },
+  { name: 'Grade 6', stage: 'Middle School', sortOrder: 6 },
+  { name: 'Grade 7', stage: 'Middle School', sortOrder: 7 },
+  { name: 'Grade 8', stage: 'Middle School', sortOrder: 8 },
+  { name: 'Grade 9', stage: 'High School', sortOrder: 9 },
+  { name: 'Grade 10', stage: 'High School', sortOrder: 10 },
+  { name: '1st PUC', stage: 'Pre-University (PUC)', sortOrder: 11 },
+  { name: '2nd PUC', stage: 'Pre-University (PUC)', sortOrder: 12 },
+] as const;
+
+const BUILTIN_STAGES = [
+  'Primary School',
+  'Middle School',
+  'High School',
+  'Pre-University (PUC)',
+] as const;
+
+const BUILTIN_SUBJECT_PRESETS = [
+  { name: 'Mathematics', code: 'MATH' },
+  { name: 'Science', code: 'SCI' },
+  { name: 'Physics', code: 'PHY' },
+  { name: 'Chemistry', code: 'CHEM' },
+  { name: 'Biology', code: 'BIO' },
+  { name: 'English', code: 'ENG' },
+  { name: 'Hindi', code: 'HIN' },
+  { name: 'Kannada', code: 'KAN' },
+  { name: 'Social Studies', code: 'SOC' },
+  { name: 'History', code: 'HIST' },
+  { name: 'Geography', code: 'GEO' },
+  { name: 'Computer Science', code: 'CS' },
+  { name: 'Economics', code: 'ECON' },
+  { name: 'Accountancy', code: 'ACC' },
+  { name: 'Business Studies', code: 'BUS' },
+  { name: 'Physical Education', code: 'PE' },
+  { name: 'Art & Craft', code: 'ART' },
+] as const;
+
+function generateSubjectCode(subjectName: string): string {
+  const preset = BUILTIN_SUBJECT_PRESETS.find(
+    (s) => s.name.toLowerCase() === subjectName.trim().toLowerCase(),
+  );
+  if (preset) return preset.code;
+
+  const words = subjectName
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9\s]/g, '')
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (words.length === 0) return 'SUBJ-01';
+  if (words.length === 1) return words[0]!.slice(0, 6);
+  return words
+    .slice(0, 3)
+    .map((w) => w.slice(0, 3))
+    .join('-');
+}
+
 export function AcademicSetupPage() {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -96,6 +159,9 @@ export function AcademicSetupPage() {
   const [deleteSectionTarget, setDeleteSectionTarget] = useState<SectionDto | null>(null);
 
   const [subjectModalOpen, setSubjectModalOpen] = useState(false);
+  const [selectedClassPreset, setSelectedClassPreset] = useState<string>('');
+  const [selectedStagePreset, setSelectedStagePreset] = useState<string>('');
+  const [selectedSubjectPreset, setSelectedSubjectPreset] = useState<string>('');
   const [editSubjectTarget, setEditSubjectTarget] = useState<SubjectDto | null>(null);
   const [deleteSubjectTarget, setDeleteSubjectTarget] = useState<SubjectDto | null>(null);
 
@@ -1354,24 +1420,76 @@ export function AcademicSetupPage() {
           onSubmit={classForm.handleSubmit((v) => createClassMutation.mutate(v))}
           className="space-y-4"
         >
-          <FormField label="Class name" error={classForm.formState.errors.name?.message} required>
+          <FormField label="Class / Grade Level" error={classForm.formState.errors.name?.message} required>
             {(props) => (
-              <Input
-                {...props}
-                {...classForm.register('name')}
-                placeholder="e.g. Grade 8"
-                hasError={Boolean(classForm.formState.errors.name)}
-              />
+              <div className="space-y-2">
+                <Select
+                  {...props}
+                  value={selectedClassPreset}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSelectedClassPreset(val);
+                    const preset = BUILTIN_CLASS_PRESETS.find((c) => c.name === val);
+                    if (preset) {
+                      classForm.setValue('name', preset.name, { shouldValidate: true });
+                      classForm.setValue('stage', preset.stage, { shouldValidate: true });
+                      classForm.setValue('sortOrder', preset.sortOrder, { shouldValidate: true });
+                      setSelectedStagePreset(preset.stage);
+                    } else if (val === '__OTHER__') {
+                      classForm.setValue('name', '', { shouldValidate: false });
+                    }
+                  }}
+                >
+                  <option value="">Select a grade / class...</option>
+                  {BUILTIN_CLASS_PRESETS.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name} ({c.stage})
+                    </option>
+                  ))}
+                  <option value="__OTHER__">Other (Custom class name)</option>
+                </Select>
+                {selectedClassPreset === '__OTHER__' && (
+                  <Input
+                    {...classForm.register('name')}
+                    placeholder="Enter custom class name (e.g. Kindergarten)"
+                    hasError={Boolean(classForm.formState.errors.name)}
+                  />
+                )}
+              </div>
             )}
           </FormField>
           <FormField label="Stage" error={classForm.formState.errors.stage?.message} required>
             {(props) => (
-              <Input
-                {...props}
-                {...classForm.register('stage')}
-                placeholder="e.g. Middle School"
-                hasError={Boolean(classForm.formState.errors.stage)}
-              />
+              <div className="space-y-2">
+                <Select
+                  {...props}
+                  value={selectedStagePreset}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSelectedStagePreset(val);
+                    if (val !== '__OTHER__') {
+                      classForm.setValue('stage', val, { shouldValidate: true });
+                    } else {
+                      classForm.setValue('stage', '', { shouldValidate: false });
+                    }
+                  }}
+                >
+                  <option value="">Select a stage...</option>
+                  {BUILTIN_STAGES.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                  <option value="__OTHER__">Other (Custom stage)</option>
+                </Select>
+                {selectedStagePreset === '__OTHER__' && (
+                  <Input
+                    {...classForm.register('stage')}
+                    placeholder="Enter custom stage (e.g. Early Years)"
+                    hasError={Boolean(classForm.formState.errors.stage)}
+                  />
+                )}
+              </div>
             )}
           </FormField>
           <FormField label="Sort order" error={classForm.formState.errors.sortOrder?.message}>
@@ -1652,34 +1770,69 @@ export function AcademicSetupPage() {
         )}
         <form
           id="subject-form"
-          onSubmit={subjectForm.handleSubmit((v) => createSubjectMutation.mutate(v))}
+          onSubmit={(e) => {
+            const currentCode = subjectForm.getValues('code').trim();
+            const currentName = subjectForm.getValues('name').trim();
+            if (!currentCode && currentName) {
+              subjectForm.setValue('code', generateSubjectCode(currentName), {
+                shouldValidate: true,
+              });
+            }
+            void subjectForm.handleSubmit((v) => createSubjectMutation.mutate(v))(e);
+          }}
           className="space-y-4"
         >
           <FormField
-            label="Subject code"
-            error={subjectForm.formState.errors.code?.message}
+            label="Subject"
+            error={subjectForm.formState.errors.name?.message}
             required
+          >
+            {(props) => (
+              <div className="space-y-2">
+                <Select
+                  {...props}
+                  value={selectedSubjectPreset}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSelectedSubjectPreset(val);
+                    const preset = BUILTIN_SUBJECT_PRESETS.find((s) => s.name === val);
+                    if (preset) {
+                      subjectForm.setValue('name', preset.name, { shouldValidate: true });
+                      subjectForm.setValue('code', preset.code, { shouldValidate: true });
+                    } else if (val === '__OTHER__') {
+                      subjectForm.setValue('name', '', { shouldValidate: false });
+                      subjectForm.setValue('code', '', { shouldValidate: false });
+                    }
+                  }}
+                >
+                  <option value="">Select a subject...</option>
+                  {BUILTIN_SUBJECT_PRESETS.map((s) => (
+                    <option key={s.name} value={s.name}>
+                      {s.name} ({s.code})
+                    </option>
+                  ))}
+                  <option value="__OTHER__">Other (Custom subject)</option>
+                </Select>
+                {selectedSubjectPreset === '__OTHER__' && (
+                  <Input
+                    {...subjectForm.register('name')}
+                    placeholder="Enter custom subject name"
+                    hasError={Boolean(subjectForm.formState.errors.name)}
+                  />
+                )}
+              </div>
+            )}
+          </FormField>
+          <FormField
+            label="Subject code (auto-generated if left blank)"
+            error={subjectForm.formState.errors.code?.message}
           >
             {(props) => (
               <Input
                 {...props}
                 {...subjectForm.register('code')}
-                placeholder="e.g. MATH-8"
+                placeholder="Auto-generated from subject (e.g. MATH)"
                 hasError={Boolean(subjectForm.formState.errors.code)}
-              />
-            )}
-          </FormField>
-          <FormField
-            label="Subject name"
-            error={subjectForm.formState.errors.name?.message}
-            required
-          >
-            {(props) => (
-              <Input
-                {...props}
-                {...subjectForm.register('name')}
-                placeholder="e.g. Mathematics Grade 8"
-                hasError={Boolean(subjectForm.formState.errors.name)}
               />
             )}
           </FormField>
