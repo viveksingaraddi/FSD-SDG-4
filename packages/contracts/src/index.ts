@@ -130,6 +130,7 @@ export const API_ROUTES = {
     CHILD_REPORT_CARD: '/api/v1/parent/children/:studentId/report-card',
     CHILD_SUPPORT_PLANS: '/api/v1/parent/children/:studentId/support-plans',
     SUPPORT_ACTION_UPDATE: '/api/v1/parent/children/:studentId/support-actions/:actionId',
+    CHILD_MESSAGES: '/api/v1/parent/children/:studentId/messages',
   },
   // Student (Integrated Portal)
   STUDENT: {
@@ -1077,6 +1078,31 @@ export interface TeacherMessageDto {
 // ─── Parent Portal DTOs (Phase 14 / Option A) ────────────────────────────────
 
 export type GuardianRelationshipType = 'MOTHER' | 'FATHER' | 'LEGAL_GUARDIAN' | 'OTHER';
+
+export interface ParentTeacherContactDto {
+  teacherUserId: string;
+  teacherName: string;
+  subjectName: string;
+}
+
+export interface ParentMessageDto {
+  id: string;
+  studentId: string;
+  senderUserId: string;
+  senderName: string;
+  senderRole: 'PARENT' | 'TEACHER';
+  recipientUserId: string;
+  recipientName: string;
+  subject: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface ParentMessagesResponseDto {
+  studentId: string;
+  teachers: ParentTeacherContactDto[];
+  messages: ParentMessageDto[];
+}
 
 export interface ParentChildSummaryDto {
   id: string;

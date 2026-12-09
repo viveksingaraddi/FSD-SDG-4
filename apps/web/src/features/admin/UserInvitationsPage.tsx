@@ -56,10 +56,10 @@ export function UserInvitationsPage() {
   const [studentIdNumber, setStudentIdNumber] = useState('');
   const [admissionDate, setAdmissionDate] = useState(new Date().toISOString().slice(0, 10));
   const [linkedStudentId, setLinkedStudentId] = useState('');
-  const [relationshipType, setRelationshipType] = useState<'FATHER' | 'MOTHER' | 'GUARDIAN'>('GUARDIAN');
-  const [studentsList, setStudentsList] = useState<Awaited<ReturnType<typeof fetchStudents>>>(
-    [],
+  const [relationshipType, setRelationshipType] = useState<'FATHER' | 'MOTHER' | 'GUARDIAN'>(
+    'GUARDIAN',
   );
+  const [studentsList, setStudentsList] = useState<Awaited<ReturnType<typeof fetchStudents>>>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 

@@ -71,12 +71,8 @@ export async function getTeacherProfileByUserId(userId: string, schoolId: string
 
     const localPart = user.email.split('@')[0] ?? 'teacher';
     const parts = localPart.split(/[._-]+/).filter(Boolean);
-    const firstName = parts[0]
-      ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1)
-      : 'Faculty';
-    const lastName = parts[1]
-      ? parts[1].charAt(0).toUpperCase() + parts[1].slice(1)
-      : 'Member';
+    const firstName = parts[0] ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : 'Faculty';
+    const lastName = parts[1] ? parts[1].charAt(0).toUpperCase() + parts[1].slice(1) : 'Member';
 
     teacher = await prisma.teacherProfile.create({
       data: {
@@ -1509,10 +1505,38 @@ export async function getTeacherAnnouncements(
 }
 
 export async function getTeacherMessages(
-  _userId: string,
-  _schoolId: string,
+  userId: string,
+  schoolId: string,
 ): Promise<TeacherMessageDto[]> {
+  const parentLogs = await prisma.auditLog.findMany({
+    where: {
+      schoolId,
+      entityType: 'ParentTeacherMessage',
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 25,
+  });
+
+  const liveMessages: TeacherMessageDto[] = parentLogs
+    .filter((log) => {
+      const delta = (log.delta ?? {}) as Record<string, unknown>;
+      return delta['recipientUserId'] === userId;
+    })
+    .map((log) => {
+      const delta = (log.delta ?? {}) as Record<string, unknown>;
+      return {
+        id: log.id,
+        senderName: String(delta['senderName'] ?? 'Parent / Guardian'),
+        senderRole: 'Parent',
+        subject: String(delta['subject'] ?? 'Parent Message'),
+        preview: String(delta['body'] ?? ''),
+        timestamp: log.createdAt.toLocaleString(),
+        unread: true,
+      };
+    });
+
   return [
+    ...liveMessages,
     {
       id: 'msg-1',
       senderName: 'Rajesh Patel (Guardian)',

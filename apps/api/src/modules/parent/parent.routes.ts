@@ -5,6 +5,7 @@ import {
   parentActionParamsSchema,
   parentGradesQuerySchema,
   parentStudentParamsSchema,
+  sendParentMessageSchema,
   submitAbsenceNoteSchema,
   updateSupportActionStatusSchema,
 } from '@fsd-sdg4/validation';
@@ -19,9 +20,11 @@ import {
   getChildAssignments,
   getChildAttendance,
   getChildGrades,
+  getChildMessages,
   getChildSupportPlans,
   getParentOverview,
   listLinkedChildren,
+  sendChildMessage,
   submitAbsenceNote,
   updateChildSupportAction,
 } from './parent.service.js';
@@ -200,6 +203,42 @@ export function createParentRouter(): ExpressRouter {
         req.ip ?? null,
       );
       sendSuccess(res, updated);
+    },
+  );
+
+  router.get(
+    API_ROUTES.PARENT.CHILD_MESSAGES,
+    authenticate,
+    requireRole(['PARENT']),
+    requirePermission(PERMISSIONS.PARENT_CHILDREN_READ_LINKED),
+    validateRequest({ params: parentStudentParamsSchema }),
+    async (req, res) => {
+      const schoolId = await resolveTenantSchoolId(req);
+      const { studentId } = req.validated!.params as { studentId: string };
+      const data = await getChildMessages(req.auth!.userId, schoolId, studentId, req.ip ?? null);
+      sendSuccess(res, data);
+    },
+  );
+
+  router.post(
+    API_ROUTES.PARENT.CHILD_MESSAGES,
+    authenticate,
+    requireCsrfHeader,
+    requireRole(['PARENT']),
+    requirePermission(PERMISSIONS.PARENT_CHILDREN_READ_LINKED),
+    validateRequest({ params: parentStudentParamsSchema, body: sendParentMessageSchema }),
+    async (req, res) => {
+      const schoolId = await resolveTenantSchoolId(req);
+      const { studentId } = req.validated!.params as { studentId: string };
+      const body = req.validated!.body as { teacherUserId: string; subject: string; body: string };
+      const created = await sendChildMessage(
+        req.auth!.userId,
+        schoolId,
+        studentId,
+        body,
+        req.ip ?? null,
+      );
+      sendSuccess(res, created, 201);
     },
   );
 

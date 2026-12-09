@@ -1420,7 +1420,11 @@ export function AcademicSetupPage() {
           onSubmit={classForm.handleSubmit((v) => createClassMutation.mutate(v))}
           className="space-y-4"
         >
-          <FormField label="Class / Grade Level" error={classForm.formState.errors.name?.message} required>
+          <FormField
+            label="Class / Grade Level"
+            error={classForm.formState.errors.name?.message}
+            required
+          >
             {(props) => (
               <div className="space-y-2">
                 <Select
@@ -1782,11 +1786,7 @@ export function AcademicSetupPage() {
           }}
           className="space-y-4"
         >
-          <FormField
-            label="Subject"
-            error={subjectForm.formState.errors.name?.message}
-            required
-          >
+          <FormField label="Subject" error={subjectForm.formState.errors.name?.message} required>
             {(props) => (
               <div className="space-y-2">
                 <Select

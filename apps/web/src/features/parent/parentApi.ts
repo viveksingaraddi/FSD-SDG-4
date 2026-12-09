@@ -7,6 +7,8 @@ import {
   type ParentAbsenceNoteResponseDto,
   type ParentChildSummaryDto,
   type ParentFamilyOverviewDto,
+  type ParentMessageDto,
+  type ParentMessagesResponseDto,
 } from '@fsd-sdg4/contracts';
 import { apiGet, apiPatch, apiPost } from '@/lib/apiClient';
 
@@ -100,4 +102,20 @@ export function updateChildSupportAction(
     url,
     { status },
   );
+}
+
+export function fetchChildMessages(
+  studentId: string,
+  signal?: AbortSignal,
+): Promise<ParentMessagesResponseDto> {
+  const url = API_ROUTES.PARENT.CHILD_MESSAGES.replace(':studentId', studentId);
+  return apiGet<ParentMessagesResponseDto>(url, signal ? { signal } : undefined);
+}
+
+export function sendChildMessage(
+  studentId: string,
+  payload: { teacherUserId: string; subject: string; body: string },
+): Promise<ParentMessageDto> {
+  const url = API_ROUTES.PARENT.CHILD_MESSAGES.replace(':studentId', studentId);
+  return apiPost<ParentMessageDto>(url, payload);
 }

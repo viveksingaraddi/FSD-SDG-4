@@ -11,8 +11,15 @@ import type {
   ParentChildSummaryDto,
   ParentFamilyOverviewChildDto,
   ParentFamilyOverviewDto,
+  ParentMessageDto,
+  ParentMessagesResponseDto,
+  ParentTeacherContactDto,
 } from '@fsd-sdg4/contracts';
-import type { SubmitAbsenceNoteInput, UpdateSupportActionStatusInput } from '@fsd-sdg4/validation';
+import type {
+  SendParentMessageInput,
+  SubmitAbsenceNoteInput,
+  UpdateSupportActionStatusInput,
+} from '@fsd-sdg4/validation';
 import { prisma } from '../../shared/db/prisma.js';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../../shared/errors/appError.js';
 import { AUDIT_ACTIONS, recordAuditEvent } from '../audit/audit.service.js';
@@ -956,5 +963,164 @@ export async function getChildAssignments(
     studentId: student.id,
     studentName: `${student.firstName} ${student.lastName}`,
     assignments,
+  };
+}
+
+export async function getChildMessages(
+  guardianUserId: string,
+  schoolId: string,
+  studentId: string,
+  ipAddress?: string | null,
+): Promise<ParentMessagesResponseDto> {
+  await assertVerifiedGuardian(guardianUserId, schoolId, studentId, ipAddress);
+
+  const student = await prisma.studentProfile.findFirst({
+    where: { id: studentId, schoolId },
+    include: {
+      enrollments: {
+        where: { status: 'ACTIVE' },
+        include: {
+          section: {
+            include: {
+              courseOfferings: {
+                include: {
+                  subject: { select: { name: true } },
+                  courseTeachers: {
+                    include: {
+                      teacher: {
+                        select: {
+                          userId: true,
+                          firstName: true,
+                          lastName: true,
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!student) {
+    throw new NotFoundError('Student record not found.');
+  }
+
+  const teacherMap = new Map<string, ParentTeacherContactDto>();
+  for (const enrollment of student.enrollments) {
+    for (const offering of enrollment.section.courseOfferings) {
+      for (const ct of offering.courseTeachers) {
+        const existing = teacherMap.get(ct.teacher.userId);
+        const teacherName = `${ct.teacher.firstName} ${ct.teacher.lastName}`;
+        if (!existing) {
+          teacherMap.set(ct.teacher.userId, {
+            teacherUserId: ct.teacher.userId,
+            teacherName,
+            subjectName: offering.subject.name,
+          });
+        } else if (!existing.subjectName.includes(offering.subject.name)) {
+          existing.subjectName = `${existing.subjectName}, ${offering.subject.name}`;
+        }
+      }
+    }
+  }
+
+  const logs = await prisma.auditLog.findMany({
+    where: {
+      schoolId,
+      entityType: 'ParentTeacherMessage',
+      entityId: studentId,
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+  });
+
+  const messages: ParentMessageDto[] = logs
+    .map((log) => {
+      const delta = (log.delta ?? {}) as Record<string, unknown>;
+      return {
+        id: log.id,
+        studentId,
+        senderUserId: String(delta['senderUserId'] ?? log.actorId ?? ''),
+        senderName: String(delta['senderName'] ?? 'Parent / Guardian'),
+        senderRole: (delta['senderRole'] === 'TEACHER' ? 'TEACHER' : 'PARENT') as
+          'PARENT' | 'TEACHER',
+        recipientUserId: String(delta['recipientUserId'] ?? ''),
+        recipientName: String(delta['recipientName'] ?? 'Teacher'),
+        subject: String(delta['subject'] ?? 'Message'),
+        body: String(delta['body'] ?? ''),
+        createdAt: log.createdAt.toISOString(),
+      };
+    })
+    .filter((m) => m.senderUserId === guardianUserId || m.recipientUserId === guardianUserId);
+
+  return {
+    studentId,
+    teachers: Array.from(teacherMap.values()),
+    messages,
+  };
+}
+
+export async function sendChildMessage(
+  guardianUserId: string,
+  schoolId: string,
+  studentId: string,
+  input: SendParentMessageInput,
+  ipAddress?: string | null,
+): Promise<ParentMessageDto> {
+  await assertVerifiedGuardian(guardianUserId, schoolId, studentId, ipAddress);
+
+  const [guardian, teacher] = await Promise.all([
+    prisma.user.findFirst({
+      where: { id: guardianUserId, schoolId },
+      select: { id: true, email: true },
+    }),
+    prisma.teacherProfile.findFirst({
+      where: { userId: input.teacherUserId, schoolId },
+      select: { userId: true, firstName: true, lastName: true },
+    }),
+  ]);
+
+  if (!teacher) {
+    throw new NotFoundError('Selected teacher not found in this institution.');
+  }
+
+  const senderName = guardian?.email ?? 'Parent / Guardian';
+  const recipientName = `${teacher.firstName} ${teacher.lastName}`;
+  const createdAt = new Date();
+
+  await recordAuditEvent({
+    schoolId,
+    actorId: guardianUserId,
+    action: 'PARENT_TEACHER_MESSAGE_SENT',
+    entityType: 'ParentTeacherMessage',
+    entityId: studentId,
+    delta: {
+      studentId,
+      senderUserId: guardianUserId,
+      senderName,
+      senderRole: 'PARENT',
+      recipientUserId: teacher.userId,
+      recipientName,
+      subject: input.subject.trim(),
+      body: input.body.trim(),
+    },
+    ipAddress: ipAddress ?? null,
+  });
+
+  return {
+    id: `msg-${createdAt.getTime()}`,
+    studentId,
+    senderUserId: guardianUserId,
+    senderName,
+    senderRole: 'PARENT',
+    recipientUserId: teacher.userId,
+    recipientName,
+    subject: input.subject.trim(),
+    body: input.body.trim(),
+    createdAt: createdAt.toISOString(),
   };
 }

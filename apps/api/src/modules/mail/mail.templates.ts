@@ -38,11 +38,7 @@ function getRoleLabel(role: UserRole): string {
   }
 }
 
-function getRoleDescription(
-  role: UserRole,
-  schoolName: string,
-  childName?: string | null,
-): string {
+function getRoleDescription(role: UserRole, schoolName: string, childName?: string | null): string {
   switch (role) {
     case 'SCHOOL_ADMIN':
       return `You have been provisioned as the initial School Administrator for ${schoolName}. You will oversee staff onboarding, student admissions, academic configurations, and tenant policies.`;

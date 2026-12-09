@@ -770,8 +770,7 @@ export async function executeImportJob(
             parentCandidates.push({
               email: guardianEmailVal,
               name: studentRecord['guardianName'] || studentInput.parentName || 'Parent / Guardian',
-              relationship:
-                rel === 'FATHER' || rel === 'MOTHER' ? rel : 'LEGAL_GUARDIAN',
+              relationship: rel === 'FATHER' || rel === 'MOTHER' ? rel : 'LEGAL_GUARDIAN',
             });
           }
 

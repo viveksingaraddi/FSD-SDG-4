@@ -482,6 +482,14 @@ export const submitAbsenceNoteSchema = z.object({
   reason: nonEmptyString('Absence explanation').max(500),
 });
 
+export const sendParentMessageSchema = z.object({
+  teacherUserId: uuidSchema,
+  subject: nonEmptyString('Subject').max(150),
+  body: nonEmptyString('Message').max(2000),
+});
+
+export type SendParentMessageInput = z.infer<typeof sendParentMessageSchema>;
+
 export type ParentStudentParams = z.infer<typeof parentStudentParamsSchema>;
 export type ParentActionParams = z.infer<typeof parentActionParamsSchema>;
 export type AttendanceMonthQueryParams = z.infer<typeof attendanceMonthQuerySchema>;
