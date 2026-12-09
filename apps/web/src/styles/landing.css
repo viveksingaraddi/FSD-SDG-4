@@ -748,7 +748,7 @@
 .edv-hero {
   position: relative;
   overflow: hidden;
-  padding-top: 164px;
+  padding-top: 114px;
   padding-bottom: var(--edv-section-pad);
   background: var(--navy-950);
 }

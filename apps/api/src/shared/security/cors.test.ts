@@ -22,7 +22,7 @@ describe('CORS Origin Validation', () => {
   });
 
   it('allows Vercel deployment preview and project origins', () => {
-    expect(isOriginAllowed('https://fsd-sdg-4.vercel.app', allowed)).toBe(true);
+    expect(isOriginAllowed('https://edvarq.vercel.app/', allowed)).toBe(true);
     expect(isOriginAllowed('https://fsd-sdg-4-git-develop-user.vercel.app', allowed)).toBe(true);
     expect(isOriginAllowed('https://preview-123.vercel.app', allowed)).toBe(true);
   });

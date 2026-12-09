@@ -62,7 +62,10 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<ApiSuccessResponse<T>> {
-  const { body, headers, timeoutMs = DEFAULT_TIMEOUT_MS, signal, ...rest } = options;
+  const { body, headers: headersArg, timeoutMs = DEFAULT_TIMEOUT_MS, signal, method, ...rest } = options;
+
+  // Normalize method: ensure it's always present (apiPost/apiGet/etc set it, but defend against missing method)
+  const normalizedMethod: typeof method = method || 'GET';
 
   const controller = new AbortController();
   const timeoutId = globalThis.setTimeout(() => controller.abort(), timeoutMs);
@@ -76,7 +79,7 @@ export async function apiRequest<T>(
     }
   }
 
-  const mergedHeaders = new Headers(headers);
+  const mergedHeaders = new Headers(headersArg);
   mergedHeaders.set('Accept', 'application/json');
   mergedHeaders.set('X-Requested-With', 'XMLHttpRequest');
 
@@ -93,6 +96,7 @@ export async function apiRequest<T>(
   try {
     const response = await fetch(`${getApiBaseUrl()}${path}`, {
       ...rest,
+      method: normalizedMethod,
       credentials: 'include',
       headers: mergedHeaders,
       ...(serializedBody !== undefined ? { body: serializedBody } : {}),
