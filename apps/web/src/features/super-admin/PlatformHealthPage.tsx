@@ -60,7 +60,7 @@ export default function PlatformHealthPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [range, setRange] = useState<'5m' | '1h' | '24h' | '7d'>(
-    searchParams.get('range') as '5m' | '1h' | '24h' | '7d' ?? '1h',
+    (searchParams.get('range') as '5m' | '1h' | '24h' | '7d') ?? '1h',
   );
   const [live, setLive] = useState(true);
   const [stale, setStale] = useState(false);
@@ -229,7 +229,9 @@ export default function PlatformHealthPage() {
             <ShieldAlert className="h-5 w-5 mt-1 shrink-0" aria-hidden="true" />
             <div>
               <p className="font-semibold">Unable to load platform health</p>
-              <p className="text-sm text-white/80">Telemetry service unavailable. Check connectivity.</p>
+              <p className="text-sm text-white/80">
+                Telemetry service unavailable. Check connectivity.
+              </p>
             </div>
           </div>
         </div>
@@ -257,11 +259,21 @@ export default function PlatformHealthPage() {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <StatusDot
-                status={overallStatus === 'healthy' ? 'healthy' : overallStatus === 'degraded' ? 'degraded' : 'down'}
+                status={
+                  overallStatus === 'healthy'
+                    ? 'healthy'
+                    : overallStatus === 'degraded'
+                      ? 'degraded'
+                      : 'down'
+                }
                 size="sm"
               />
               <span className="text-[11px] font-medium">
-                {overallStatus === 'healthy' ? 'Healthy' : overallStatus === 'degraded' ? 'Degraded' : 'Outage'}
+                {overallStatus === 'healthy'
+                  ? 'Healthy'
+                  : overallStatus === 'degraded'
+                    ? 'Degraded'
+                    : 'Outage'}
               </span>
             </div>
 
@@ -302,29 +314,41 @@ export default function PlatformHealthPage() {
               </div>
             </label>
 
-            <span className="text-[10px] text-[var(--color-text-muted)]">
-              {lastUpdated}
-            </span>
+            <span className="text-[10px] text-[var(--color-text-muted)]">{lastUpdated}</span>
           </div>
         </div>
 
         {/* HealthStrip */}
         <HealthStrip
-          snapshot={meta
-            ? { status: meta.status, p95LatencyMs: meta.p95LatencyMs, errorRatePercent: meta.errorRatePercent, requestsPerSec: meta.requestsPerSec, cpuPercent: meta.cpuPercent, memoryPercent: meta.memoryPercent, uptimePercent: meta.uptimePercent, version: meta.version, activeIncidents: meta.activeIncidents, lastUpdated: meta.lastUpdated, range: meta.range }
-            : {
-                status: 'healthy',
-                p95LatencyMs: 220,
-                errorRatePercent: 0.8,
-                requestsPerSec: 85,
-                cpuPercent: 52,
-                memoryPercent: 58,
-                uptimePercent: 99.73,
-                version: 'v1.2.3',
-                activeIncidents: 0,
-                lastUpdated: new Date().toISOString(),
-                range: '1h',
-              }}
+          snapshot={
+            meta
+              ? {
+                  status: meta.status,
+                  p95LatencyMs: meta.p95LatencyMs,
+                  errorRatePercent: meta.errorRatePercent,
+                  requestsPerSec: meta.requestsPerSec,
+                  cpuPercent: meta.cpuPercent,
+                  memoryPercent: meta.memoryPercent,
+                  uptimePercent: meta.uptimePercent,
+                  version: meta.version,
+                  activeIncidents: meta.activeIncidents,
+                  lastUpdated: meta.lastUpdated,
+                  range: meta.range,
+                }
+              : {
+                  status: 'healthy',
+                  p95LatencyMs: 220,
+                  errorRatePercent: 0.8,
+                  requestsPerSec: 85,
+                  cpuPercent: 52,
+                  memoryPercent: 58,
+                  uptimePercent: 99.73,
+                  version: 'v1.2.3',
+                  activeIncidents: 0,
+                  lastUpdated: new Date().toISOString(),
+                  range: '1h',
+                }
+          }
           onRangeChange={(r) => setRange(r as '5m' | '1h' | '24h' | '7d')}
         />
 
@@ -335,7 +359,13 @@ export default function PlatformHealthPage() {
             <div className="rounded-[var(--radius-lg)] border border-white/15 bg-[var(--color-surface-elevated)] p-4 shadow-sm">
               <div className="flex items-center gap-3">
                 <StatusDot
-                  status={overallStatus === 'healthy' ? 'healthy' : overallStatus === 'degraded' ? 'degraded' : 'down'}
+                  status={
+                    overallStatus === 'healthy'
+                      ? 'healthy'
+                      : overallStatus === 'degraded'
+                        ? 'degraded'
+                        : 'down'
+                  }
                   size="lg"
                 />
                 <div>
@@ -375,31 +405,15 @@ export default function PlatformHealthPage() {
 
         {/* Row 2 – 6 KPI tiles */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          <MetricTile
-            label="Avg Latency (p50/p95/p99)"
-            value={`${p95}ms`}
-            delta={-12}
-          />
-          <MetricTile
-            label="Requests/sec"
-            value={Math.round(requestsPerSec)}
-            delta={8}
-          />
+          <MetricTile label="Avg Latency (p50/p95/p99)" value={`${p95}ms`} delta={-12} />
+          <MetricTile label="Requests/sec" value={Math.round(requestsPerSec)} delta={8} />
           <MetricTile
             label="Error rate (4xx/5xx)"
             value={`${errorRate.toFixed(1)}%`}
             delta={-0.3}
           />
-          <MetricTile
-            label="CPU %"
-            value={`${cpuPercent}%`}
-            delta={5}
-          />
-          <MetricTile
-            label="Memory %"
-            value={`${memoryPercent}%`}
-            delta={3}
-          />
+          <MetricTile label="CPU %" value={`${cpuPercent}%`} delta={5} />
+          <MetricTile label="Memory %" value={`${memoryPercent}%`} delta={3} />
           <MetricTile
             label="Active sessions/websockets"
             value={Math.round(500 + Math.random() * 500)}
@@ -409,11 +423,7 @@ export default function PlatformHealthPage() {
 
         {/* Row 3 – Two charts */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <LatencyChart
-            data={chartData}
-            range={range}
-            className="rounded-md"
-          />
+          <LatencyChart data={chartData} range={range} className="rounded-md" />
           <ThroughputChart
             data={chartData.map((d: any) => ({
               timestamp: d.timestamp,
@@ -435,12 +445,16 @@ export default function PlatformHealthPage() {
 
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-[var(--radius-md)] border border-white/15 bg-[var(--color-surface-elevated)] p-3 shadow-sm">
-            <p className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase">DB Query Latency</p>
+            <p className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase">
+              DB Query Latency
+            </p>
             <p className="text-[11px] text-[var(--color-text-primary)]">{dbQueryLatency}ms</p>
             <p className="text-[9px] text-[var(--color-text-muted)]">p50/p95/p99</p>
           </div>
           <div className="rounded-[var(--radius-md)] border border-white/15 bg-[var(--color-surface-elevated)] p-3 shadow-sm">
-            <p className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase">Cache Hit Rate</p>
+            <p className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase">
+              Cache Hit Rate
+            </p>
             <p className="text-[11px] text-[var(--color-text-primary)]">{cacheHitRate}%</p>
             <p className="text-[9px] text-[var(--color-text-muted)]">Target: above 80%</p>
           </div>
@@ -462,23 +476,31 @@ export default function PlatformHealthPage() {
         {/* Row 6 – Two tables */}
         <div className="grid grid-cols-1 gap-4">
           <div className="rounded-[var(--radius-lg)] border border-white/15 bg-[var(--color-surface-elevated)] p-4 shadow-sm">
-            <p className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase">Top Slow Endpoints</p>
+            <p className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase">
+              Top Slow Endpoints
+            </p>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-white/10">
-                    <th className="text-[9px] font-bold tracking-[0.07em] text-slate-400 uppercase">Route</th>
-                    <th className="text-[9px] font-bold tracking-[0.07em] text-slate-400 uppercase">p95</th>
-                    <th className="text-[9px] font-bold tracking-[0.07em] text-slate-400 uppercase">Calls</th>
-                    <th className="text-[9px] font-bold tracking-[0.07em] text-slate-400 uppercase">Error %</th>
+                    <th className="text-[9px] font-bold tracking-[0.07em] text-slate-400 uppercase">
+                      Route
+                    </th>
+                    <th className="text-[9px] font-bold tracking-[0.07em] text-slate-400 uppercase">
+                      p95
+                    </th>
+                    <th className="text-[9px] font-bold tracking-[0.07em] text-slate-400 uppercase">
+                      Calls
+                    </th>
+                    <th className="text-[9px] font-bold tracking-[0.07em] text-slate-400 uppercase">
+                      Error %
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {topSlowEndpoints.map((ep) => (
                     <tr key={ep.route} className="border-b border-white/10 hover:bg-white/5">
-                      <td className="font-medium text-[var(--color-text-primary)]">
-                        {ep.route}
-                      </td>
+                      <td className="font-medium text-[var(--color-text-primary)]">{ep.route}</td>
                       <td className="text-right">
                         <span className="text-[10px]">{ep.p95}ms</span>
                       </td>
@@ -486,7 +508,9 @@ export default function PlatformHealthPage() {
                         <span className="text-[10px]">{ep.calls}</span>
                       </td>
                       <td className="text-right">
-                        <span className={ep.error > 5 ? 'text-red-400' : 'text-emerald-400'}>{ep.error}%</span>
+                        <span className={ep.error > 5 ? 'text-red-400' : 'text-emerald-400'}>
+                          {ep.error}%
+                        </span>
                       </td>
                     </tr>
                   ))}
@@ -496,7 +520,9 @@ export default function PlatformHealthPage() {
           </div>
 
           <div className="rounded-[var(--radius-lg)] border border-white/15 bg-[var(--color-surface-elevated)] p-4 shadow-sm">
-            <p className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase">Top Tenants by Load</p>
+            <p className="text-[10px] font-semibold text-[var(--color-text-muted)] uppercase">
+              Top Tenants by Load
+            </p>
             <div className="mt-3 space-y-1">
               {topTenantsByLoad.map((t) => (
                 <div
@@ -511,9 +537,7 @@ export default function PlatformHealthPage() {
                       className={`h-full rounded-[var(--radius-sm)] bg-indigo-600 w-${t.share}%`}
                     ></div>
                   </div>
-                  <span className="text-[9px] text-[var(--color-text-muted)]">
-                    {t.share}%
-                  </span>
+                  <span className="text-[9px] text-[var(--color-text-muted)]">{t.share}%</span>
                 </div>
               ))}
             </div>
@@ -522,10 +546,14 @@ export default function PlatformHealthPage() {
 
         {/* Row 7 – Incident & alert timeline */}
         <div className="mt-6 rounded-[var(--radius-lg)] border border-white/15 bg-[var(--color-surface-elevated)] p-4 shadow-sm">
-          <p className="text-[10px] font-semibold text-[var(--color-text-primary)] uppercase">Incident & Alert Timeline</p>
+          <p className="text-[10px] font-semibold text-[var(--color-text-primary)] uppercase">
+            Incident & Alert Timeline
+          </p>
           <IncidentTimeline
             incidents={incidents}
-            onRowClick={() => setSelectedIncident ? setSelectedIncident(null) : setShowDrawer(true)}
+            onRowClick={() =>
+              setSelectedIncident ? setSelectedIncident(null) : setShowDrawer(true)
+            }
           />
         </div>
 
@@ -556,7 +584,9 @@ export default function PlatformHealthPage() {
           >
             <div className="space-y-4">
               <div className="rounded-xl border border-white/15 bg-white/5 p-3">
-                <p className="text-[10px] font-bold tracking-[0.07em] text-slate-400 uppercase">Details</p>
+                <p className="text-[10px] font-bold tracking-[0.07em] text-slate-400 uppercase">
+                  Details
+                </p>
                 <p className="mt-1 text-[11px] leading-relaxed text-[var(--color-text-primary)]">
                   {selectedIncident.description || 'No additional details available.'}
                 </p>
@@ -565,7 +595,15 @@ export default function PlatformHealthPage() {
               <dl className="grid gap-2 sm:grid-cols-2">
                 <div className="text-[10px] text-[var(--color-text-secondary)]">
                   <span>Severity:</span>
-                  <span className={selectedIncident.severity === 'critical' ? 'text-red-400' : selectedIncident.severity === 'high' ? 'text-amber-400' : 'text-emerald-400'}>
+                  <span
+                    className={
+                      selectedIncident.severity === 'critical'
+                        ? 'text-red-400'
+                        : selectedIncident.severity === 'high'
+                          ? 'text-amber-400'
+                          : 'text-emerald-400'
+                    }
+                  >
                     {selectedIncident.severity}
                   </span>
                 </div>

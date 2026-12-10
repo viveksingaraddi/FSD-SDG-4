@@ -89,9 +89,9 @@ export function SchoolAdminDashboardPage() {
   const hasAttendance = Boolean(attendance && attendance.totalRecorded > 0);
   const hasAcademic = Boolean(
     academic &&
-      (academic.recentAssessments.length > 0 ||
-        (academic.totalAssessments ?? 0) > 0 ||
-        (academic.totalCourseOfferings ?? 0) > 0),
+    (academic.recentAssessments.length > 0 ||
+      (academic.totalAssessments ?? 0) > 0 ||
+      (academic.totalCourseOfferings ?? 0) > 0),
   );
   const hasStudents = Boolean(activity && activity.recentStudents.length > 0);
   const hasAudit = Boolean(activity && activity.recentAuditLogs.length > 0);
@@ -134,7 +134,8 @@ export function SchoolAdminDashboardPage() {
                   className="h-3.5 w-3.5 text-[var(--color-semantic-success)]"
                   aria-hidden="true"
                 />
-                Tenant-Isolated Domain: <strong className="font-semibold">{data?.schoolName ?? '—'}</strong>
+                Tenant-Isolated Domain:{' '}
+                <strong className="font-semibold">{data?.schoolName ?? '—'}</strong>
               </span>
               <StatusChip tone="success" label="Zero trust scoped" />
             </div>
@@ -250,9 +251,7 @@ export function SchoolAdminDashboardPage() {
         )}
 
         {/* Merged alerts */}
-        {nextSteps.length > 0 && (
-          <NextStepsCard title="Next steps" steps={nextSteps} />
-        )}
+        {nextSteps.length > 0 && <NextStepsCard title="Next steps" steps={nextSteps} />}
 
         {/* Three "do this next" cards while setup is incomplete */}
         {setupIncomplete && doNext.length > 0 && (
@@ -383,7 +382,10 @@ export function SchoolAdminDashboardPage() {
                       ))}
                     </div>
                     {attendance && (
-                      <StatusChip tone="neutral" label={`Recorded for: ${attendance.recordedDate}`} />
+                      <StatusChip
+                        tone="neutral"
+                        label={`Recorded for: ${attendance.recordedDate}`}
+                      />
                     )}
                   </div>
                 }
@@ -629,10 +631,7 @@ export function SchoolAdminDashboardPage() {
               <Card>
                 <SectionTitle
                   icon={
-                    <Mail
-                      className="h-4 w-4 text-[var(--color-brand-accent)]"
-                      aria-hidden="true"
-                    />
+                    <Mail className="h-4 w-4 text-[var(--color-brand-accent)]" aria-hidden="true" />
                   }
                   title="Invitations & activation"
                   action={

@@ -214,8 +214,7 @@ export function SuperAdminDashboardPage() {
   const trends = overview?.schoolsAnalytics?.registrationTrends ?? [];
   const trendCounts = trends.map((point) => point.count);
   const maxTrendCount = Math.max(...trends.map((point) => point.count), 1);
-  const adoptionRate =
-    totalSchools > 0 ? Math.round((activeSchools / totalSchools) * 100) : 0;
+  const adoptionRate = totalSchools > 0 ? Math.round((activeSchools / totalSchools) * 100) : 0;
 
   const trendDelta = useMemo(() => {
     if (trendCounts.length < 2) return undefined;
@@ -372,10 +371,7 @@ export function SuperAdminDashboardPage() {
                 <span className="flex flex-wrap gap-1.5">
                   <StatusChip tone="success" label={`${activeSchools} Active`} />
                   {(overview.suspendedSchools ?? 0) > 0 && (
-                    <StatusChip
-                      tone="warning"
-                      label={`${overview.suspendedSchools} Suspended`}
-                    />
+                    <StatusChip tone="warning" label={`${overview.suspendedSchools} Suspended`} />
                   )}
                   {(overview.archivedSchools ?? 0) > 0 && (
                     <StatusChip tone="neutral" label={`${overview.archivedSchools} Archived`} />
@@ -383,7 +379,11 @@ export function SuperAdminDashboardPage() {
                 </span>
               }
               sparkline={trendCounts}
-              delta={trendDelta !== undefined ? { value: trendDelta, label: 'vs. previous period' } : undefined}
+              delta={
+                trendDelta !== undefined
+                  ? { value: trendDelta, label: 'vs. previous period' }
+                  : undefined
+              }
             />
             <KpiCard
               label="Active institutions"
@@ -673,7 +673,9 @@ export function SuperAdminDashboardPage() {
                           </div>
                           <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
                             {log.entityType}
-                            {log.schoolId ? ` · tenant ${log.schoolId.slice(0, 8)}` : ' · platform-wide'}
+                            {log.schoolId
+                              ? ` · tenant ${log.schoolId.slice(0, 8)}`
+                              : ' · platform-wide'}
                           </p>
                         </div>
                       </li>
@@ -687,7 +689,9 @@ export function SuperAdminDashboardPage() {
 
         {/* Quick actions */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-[var(--color-text-muted)]">Quick actions</span>
+          <span className="text-xs font-semibold text-[var(--color-text-muted)]">
+            Quick actions
+          </span>
           <Link
             to="/super-admin/institution-requests"
             className="edv-press inline-flex min-h-[32px] items-center rounded-[var(--radius-control)] border border-[var(--color-border-default)] px-2.5 text-xs font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-sunken)]"

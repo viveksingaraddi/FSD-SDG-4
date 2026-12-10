@@ -497,7 +497,9 @@ export function PlatformGovernancePage() {
               variant="outline"
               size="sm"
               onClick={() => void copyPayload()}
-              leftIcon={copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              leftIcon={
+                copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />
+              }
             >
               {copied ? 'Copied' : 'Copy JSON'}
             </Button>
