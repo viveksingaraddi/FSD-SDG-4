@@ -1,43 +1,26 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "api": {
-      "root": "apps/api",
-      "framework": "express",
-      "buildCommand": "pnpm --filter @fsd-sdg4/shared-types --filter @fsd-sdg4/contracts --filter @fsd-sdg4/validation build && pnpm prisma generate && pnpm build",
-      "bindings": [
-        {
-          "type": "service",
-          "service": "web",
-          "format": "url",
-          "env": "WEB_URL"
-        }
-      ]
-    },
-    "web": {
-      "root": "apps/web",
-      "framework": "vite",
-      "buildCommand": "pnpm --filter @fsd-sdg4/shared-types --filter @fsd-sdg4/contracts --filter @fsd-sdg4/validation build && pnpm build"
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm db:generate && pnpm build",
+  "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/[...path].ts": {
+      "maxDuration": 30,
+      "includeFiles": "apps/api/prisma/schema.prisma"
     }
   },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": {
-        "service": "api"
-      }
+      "destination": "/api/[...path]"
     },
     {
       "source": "/health",
-      "destination": {
-        "service": "api"
-      }
+      "destination": "/api/[...path]"
     },
     {
-      "source": "/(.*)",
-      "destination": {
-        "service": "web"
-      }
+      "source": "/((?!api/|health$).*)",
+      "destination": "/index.html"
     }
   ]
 }
