@@ -22,18 +22,15 @@ export interface HealthStripProps {
 
 const RANGE_OPTS = ['5m', '1h', '24h', '7d'] as const;
 
-export function HealthStrip({
-  snapshot,
-  onRangeChange,
-}: HealthStripProps) {
+export function HealthStrip({ snapshot, onRangeChange }: HealthStripProps) {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentRange = searchParams.get('range') as '5m' | '1h' | '24h' | '7d' ?? '1h';
+  const currentRange = (searchParams.get('range') as '5m' | '1h' | '24h' | '7d') ?? '1h';
   const [internalRange, setInternalRange] = useState<'5m' | '1h' | '24h' | '7d'>(currentRange);
 
   const handleRange = (r: '5m' | '1h' | '24h' | '7d') => {
     setInternalRange(r);
-    setSearchParams(prev => {
+    setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.set('range', r);
       return next;
@@ -47,7 +44,11 @@ export function HealthStrip({
         <div className="flex items-center gap-2">
           <StatusDot status={snapshot.status} size="sm" />
           <span className="text-sm text-[var(--color-text-secondary)]">
-            {snapshot.status === 'healthy' ? 'Healthy' : snapshot.status === 'degraded' ? 'Degraded' : 'Outage'}
+            {snapshot.status === 'healthy'
+              ? 'Healthy'
+              : snapshot.status === 'degraded'
+                ? 'Degraded'
+                : 'Outage'}
           </span>
         </div>
 

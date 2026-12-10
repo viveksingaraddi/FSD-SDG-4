@@ -57,10 +57,7 @@ export function AppShell({ title, breadcrumbs, children }: AppShellProps) {
   const notificationRef = useRef<HTMLDivElement>(null);
 
   const navGroups = useMemo(() => (user ? getNavGroups(user.role) : []), [user]);
-  const navItems: NavItem[] = useMemo(
-    () => navGroups.flatMap((group) => group.items),
-    [navGroups],
-  );
+  const navItems: NavItem[] = useMemo(() => navGroups.flatMap((group) => group.items), [navGroups]);
   const roleLabel = user ? ROLE_LABELS[user.role] : 'Guest';
 
   useEffect(() => {
@@ -388,11 +385,7 @@ export function AppShell({ title, breadcrumbs, children }: AppShellProps) {
                     id: 'toggle-theme',
                     label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`,
                     icon:
-                      theme === 'dark' ? (
-                        <Sun className="h-4 w-4" />
-                      ) : (
-                        <Moon className="h-4 w-4" />
-                      ),
+                      theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />,
                     onSelect: toggleTheme,
                   },
                   {
@@ -449,7 +442,11 @@ export function AppShell({ title, breadcrumbs, children }: AppShellProps) {
         </nav>
       )}
 
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} items={commandItems} />
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        items={commandItems}
+      />
     </div>
   );
 }

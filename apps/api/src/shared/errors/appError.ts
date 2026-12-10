@@ -71,7 +71,12 @@ export class ValidationError extends AppError {
 
 export class RateLimitError extends AppError {
   constructor(detail = 'Too many requests. Please try again later.') {
-    super(429, 'Too Many Requests', detail, 'https://api.edvarq.vercel.app/errors/rate-limit-exceeded');
+    super(
+      429,
+      'Too Many Requests',
+      detail,
+      'https://api.edvarq.vercel.app/errors/rate-limit-exceeded',
+    );
   }
 }
 

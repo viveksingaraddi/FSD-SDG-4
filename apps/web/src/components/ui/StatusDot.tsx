@@ -7,11 +7,7 @@ export interface StatusDotProps {
 }
 
 /** Dark-theme status dot with pulse animation when not green. */
-export function StatusDot({
-  status,
-  size = 'md',
-  className,
-}: StatusDotProps) {
+export function StatusDot({ status, size = 'md', className }: StatusDotProps) {
   const sizeMap = { sm: 'h-4 w-4', md: 'h-5 w-5', lg: 'h-6 w-6' };
   const animate = status !== 'healthy';
 

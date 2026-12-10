@@ -17,11 +17,7 @@ export interface IncidentTimelineProps {
 }
 
 /** Vertical incident/alert timeline. Row click pushes to parent. */
-export function IncidentTimeline({
-  incidents,
-  onRowClick,
-  className,
-}: IncidentTimelineProps) {
+export function IncidentTimeline({ incidents, onRowClick, className }: IncidentTimelineProps) {
   if (!incidents.length) {
     return null;
   }
@@ -50,9 +46,7 @@ export function IncidentTimeline({
             </p>
             <p className="text-[10px] text-[var(--color-text-muted)]">
               {new Date(incident.startedAt).toLocaleString()} –
-              {incident.resolvedAt
-                ? new Date(incident.resolvedAt).toLocaleString()
-                : '— ongoing'}
+              {incident.resolvedAt ? new Date(incident.resolvedAt).toLocaleString() : '— ongoing'}
             </p>
           </div>
         </div>

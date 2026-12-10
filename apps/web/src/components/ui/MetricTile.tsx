@@ -9,16 +9,10 @@ export interface MetricTileProps {
 }
 
 /** KPI tile with animated value and delta badge. */
-export function MetricTile({
-  label,
-  value,
-  delta,
-  className,
-}: MetricTileProps) {
-  const [animatedValue, setAnimatedValue] = useState<
-    | number
-    | string
-  >(typeof value === 'number' ? Number(value) : String(value));
+export function MetricTile({ label, value, delta, className }: MetricTileProps) {
+  const [animatedValue, setAnimatedValue] = useState<number | string>(
+    typeof value === 'number' ? Number(value) : String(value),
+  );
 
   // Animate value on mount
   useEffect(() => {
@@ -33,20 +27,22 @@ export function MetricTile({
         className || ''
       }`}
     >
-      <p className="text-[10px] font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase">{label}</p>
+      <p className="text-[10px] font-semibold tracking-[0.08em] text-[var(--color-text-muted)] uppercase">
+        {label}
+      </p>
 
       <div className="flex items-baseline gap-2 mt-3">
-        <span className="font-medium animate-[count-up]">
-          {animatedValue}
-        </span>
+        <span className="font-medium animate-[count-up]">{animatedValue}</span>
 
         {delta !== undefined && delta !== null ? (
-          <span className={cn(
-            'inline-flex items-center gap-1 px-2 rounded text-[10px] font-medium',
-            delta >= 0 ? 'text-emerald-400' : 'text-red-400',
-            'bg-opacity-10',
-            'bg-white/5'
-          )}>
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 px-2 rounded text-[10px] font-medium',
+              delta >= 0 ? 'text-emerald-400' : 'text-red-400',
+              'bg-opacity-10',
+              'bg-white/5',
+            )}
+          >
             {delta >= 0 ? '▲' : '▼'} {Math.abs(delta)}%
             <span className={delta >= 0 ? 'text-emerald-400' : 'text-red-400'}>
               {delta >= 0 ? 'improved' : 'regressed'}

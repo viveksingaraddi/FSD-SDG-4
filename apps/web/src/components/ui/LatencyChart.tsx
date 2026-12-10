@@ -8,16 +8,14 @@ export interface LatencyChartProps {
   className?: string;
 }
 
-export function LatencyChart({
-  data,
-  range,
-  className,
-}: LatencyChartProps) {
+export function LatencyChart({ data, range, className }: LatencyChartProps) {
   const reduced = useReducedMotion();
 
-  const safeData = data?.filter(
-    (d): d is NonNullable<typeof d> => d && typeof d.p50 === 'number' && typeof d.p95 === 'number' && typeof d.p99 === 'number',
-  ) ?? [];
+  const safeData =
+    data?.filter(
+      (d): d is NonNullable<typeof d> =>
+        d && typeof d.p50 === 'number' && typeof d.p95 === 'number' && typeof d.p99 === 'number',
+    ) ?? [];
 
   if (!safeData || safeData.length === 0) {
     return (
@@ -33,22 +31,15 @@ export function LatencyChart({
     <div
       className={cn(
         'rounded-md h-48 overflow-hidden border border-white/15 bg-[var(--color-surface-elevated)]',
-        className
+        className,
       )}
     >
-      <svg
-        className="w-full h-full"
-        viewBox="0 0 100 40"
-        aria-label={`Latency chart (${range})`}
-      >
+      <svg className="w-full h-full" viewBox="0 0 100 40" aria-label={`Latency chart (${range})`}>
         <g fill="none" strokeWidth={2}>
           {/* P50 line - emerald */}
           <polyline
             points={safeData
-              .map(
-                (d, i) =>
-                  `${(i / (safeData.length - 1)) * 100},${40 - (d.p50 / 500) * 30}`
-              )
+              .map((d, i) => `${(i / (safeData.length - 1)) * 100},${40 - (d.p50 / 500) * 30}`)
               .join(' ')}
             stroke="#{''}"
             strokeWidth={2}
@@ -58,10 +49,7 @@ export function LatencyChart({
           {/* P95 line - amber */}
           <polyline
             points={safeData
-              .map(
-                (d, i) =>
-                  `${(i / (safeData.length - 1)) * 100},${40 - (d.p95 / 500) * 30}`
-              )
+              .map((d, i) => `${(i / (safeData.length - 1)) * 100},${40 - (d.p95 / 500) * 30}`)
               .join(' ')}
             stroke="#{''}"
             strokeWidth={2}
@@ -71,10 +59,7 @@ export function LatencyChart({
           {/* P99 line - red */}
           <polyline
             points={safeData
-              .map(
-                (d, i) =>
-                  `${(i / (safeData.length - 1)) * 100},${40 - (d.p99 / 500) * 30}`
-              )
+              .map((d, i) => `${(i / (safeData.length - 1)) * 100},${40 - (d.p99 / 500) * 30}`)
               .join(' ')}
             stroke="#{''}"
             strokeWidth={2}
@@ -112,9 +97,7 @@ export function LatencyChart({
         ))}
       </svg>
 
-      <div className="p-2 text-[10px] text-[var(--color-text-muted)]">
-        P50 / P95 / P99 {range}
-      </div>
+      <div className="p-2 text-[10px] text-[var(--color-text-muted)]">P50 / P95 / P99 {range}</div>
     </div>
   );
 }

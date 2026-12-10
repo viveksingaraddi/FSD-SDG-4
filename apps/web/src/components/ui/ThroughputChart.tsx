@@ -8,16 +8,14 @@ export interface ThroughputChartProps {
   className?: string;
 }
 
-export function ThroughputChart({
-  data,
-  range,
-  className,
-}: ThroughputChartProps) {
+export function ThroughputChart({ data, range, className }: ThroughputChartProps) {
   const reduced = useReducedMotion();
 
-  const safeData = data?.filter(
-    (d): d is NonNullable<typeof d> => d && typeof d.requests === 'number' && typeof d.errorRate === 'number',
-  ) ?? [];
+  const safeData =
+    data?.filter(
+      (d): d is NonNullable<typeof d> =>
+        d && typeof d.requests === 'number' && typeof d.errorRate === 'number',
+    ) ?? [];
 
   if (!safeData || safeData.length === 0) {
     return (
@@ -33,7 +31,7 @@ export function ThroughputChart({
     <div
       className={cn(
         'rounded-md h-48 overflow-hidden border border-white/15 bg-[var(--color-surface-elevated)]',
-        className
+        className,
       )}
     >
       <svg
@@ -45,10 +43,7 @@ export function ThroughputChart({
           {/* Requests area - indigo */}
           <polyline
             points={safeData
-              .map(
-                (d, i) =>
-                  `${(i / (safeData.length - 1)) * 100},${40 - (d.requests / 200) * 30}`
-              )
+              .map((d, i) => `${(i / (safeData.length - 1)) * 100},${40 - (d.requests / 200) * 30}`)
               .join(' ')}
             stroke="#{''}"
             strokeWidth={2}
@@ -58,10 +53,7 @@ export function ThroughputChart({
           {/* Error rate overlay - red */}
           <polyline
             points={safeData
-              .map(
-                (d, i) =>
-                  `${(i / (safeData.length - 1)) * 100},${40 - (d.errorRate / 10) * 30}`
-              )
+              .map((d, i) => `${(i / (safeData.length - 1)) * 100},${40 - (d.errorRate / 10) * 30}`)
               .join(' ')}
             stroke="#{''}"
             strokeWidth={1.5}

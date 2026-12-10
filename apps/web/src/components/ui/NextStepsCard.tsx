@@ -69,10 +69,7 @@ export function NextStepsCard({
 
       <ul className="divide-y divide-[var(--color-border-default)]">
         {steps.map((step) => (
-          <li
-            key={step.id}
-            className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
-          >
+          <li key={step.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
             <div className="flex min-w-0 items-start gap-3">
               {step.done ? (
                 <CheckCircle2

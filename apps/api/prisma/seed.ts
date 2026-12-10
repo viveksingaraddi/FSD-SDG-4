@@ -5,7 +5,19 @@
  * All relational data: sections, classes, course offerings, enrollments, assessments, attendance, support flags.
  */
 
-import { PrismaClient, UserRole, SchoolStatus, AttendanceStatus, EnrollmentStatus, StudentStatus, SupportFlagType, SupportSeverity, SupportPlanStatus, PublishStatus, SubmissionStatus } from '@prisma/client';
+import {
+  PrismaClient,
+  UserRole,
+  SchoolStatus,
+  AttendanceStatus,
+  EnrollmentStatus,
+  StudentStatus,
+  SupportFlagType,
+  SupportSeverity,
+  SupportPlanStatus,
+  PublishStatus,
+  SubmissionStatus,
+} from '@prisma/client';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime';
 
 const prisma = new PrismaClient();
@@ -103,7 +115,9 @@ async function main(): Promise<void> {
     }),
   ]);
 
-  console.log(`✅ Created schools: ${schools[0].name} (${schools[0].code}), ${schools[1].name} (${schools[1].code})\n`);
+  console.log(
+    `✅ Created schools: ${schools[0].name} (${schools[0].code}), ${schools[1].name} (${schools[1].code})\n`,
+  );
 
   // ────────────────────────────────────────────────────────────────
   // 2. Create Users (Admin, Teachers, Students, Parents) for School A
@@ -243,7 +257,9 @@ async function main(): Promise<void> {
   // 3. Create Teacher Profiles for School A
   // ────────────────────────────────────────────────────────────────
   await prisma.teacherProfile.upsert({
-    where: { schoolId_userId: { schoolId: SCHOOL_IDS.schoolA, userId: USER_IDS.schoolATeacher1User } },
+    where: {
+      schoolId_userId: { schoolId: SCHOOL_IDS.schoolA, userId: USER_IDS.schoolATeacher1User },
+    },
     update: {
       firstName: 'Maria',
       lastName: 'Santos',
@@ -262,7 +278,9 @@ async function main(): Promise<void> {
   });
 
   await prisma.teacherProfile.upsert({
-    where: { schoolId_userId: { schoolId: SCHOOL_IDS.schoolA, userId: USER_IDS.schoolATeacher2User } },
+    where: {
+      schoolId_userId: { schoolId: SCHOOL_IDS.schoolA, userId: USER_IDS.schoolATeacher2User },
+    },
     update: {
       firstName: 'James',
       lastName: 'Chen',
@@ -286,7 +304,9 @@ async function main(): Promise<void> {
   // 4. Create Student Profiles for School A
   // ────────────────────────────────────────────────────────────────
   await prisma.studentProfile.upsert({
-    where: { schoolId_userId: { schoolId: SCHOOL_IDS.schoolA, userId: USER_IDS.schoolAStudent1User } },
+    where: {
+      schoolId_userId: { schoolId: SCHOOL_IDS.schoolA, userId: USER_IDS.schoolAStudent1User },
+    },
     update: {
       firstName: 'Aisha',
       lastName: 'Johnson',
@@ -307,7 +327,9 @@ async function main(): Promise<void> {
   });
 
   await prisma.studentProfile.upsert({
-    where: { schoolId_userId: { schoolId: SCHOOL_IDS.schoolA, userId: USER_IDS.schoolAStudent2User } },
+    where: {
+      schoolId_userId: { schoolId: SCHOOL_IDS.schoolA, userId: USER_IDS.schoolAStudent2User },
+    },
     update: {
       firstName: 'Liam',
       lastName: 'Williams',
@@ -507,7 +529,13 @@ async function main(): Promise<void> {
   const sections = await Promise.all([
     // School A, Grade 3
     prisma.section.upsert({
-      where: { schoolId_classId_academicYearId: { schoolId: SCHOOL_IDS.schoolA, classId: 'cl-a1', academicYearId: 'ay-a1' } },
+      where: {
+        schoolId_classId_academicYearId: {
+          schoolId: SCHOOL_IDS.schoolA,
+          classId: 'cl-a1',
+          academicYearId: 'ay-a1',
+        },
+      },
       update: {
         name: 'Section 3A',
         capacity: 25,
@@ -523,7 +551,13 @@ async function main(): Promise<void> {
     }),
     // School A, Grade 5
     prisma.section.upsert({
-      where: { schoolId_classId_academicYearId: { schoolId: SCHOOL_IDS.schoolA, classId: 'cl-a2', academicYearId: 'ay-a1' } },
+      where: {
+        schoolId_classId_academicYearId: {
+          schoolId: SCHOOL_IDS.schoolA,
+          classId: 'cl-a2',
+          academicYearId: 'ay-a1',
+        },
+      },
       update: {
         name: 'Section 5B',
         capacity: 28,
@@ -541,7 +575,13 @@ async function main(): Promise<void> {
 
   // Enroll students in sections
   await prisma.enrollment.upsert({
-    where: { schoolId_studentId_academicYearId: { schoolId: SCHOOL_IDS.schoolA, studentId: USER_IDS.schoolAStudent1User, academicYearId: 'ay-a1' } },
+    where: {
+      schoolId_studentId_academicYearId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        studentId: USER_IDS.schoolAStudent1User,
+        academicYearId: 'ay-a1',
+      },
+    },
     update: {
       status: EnrollmentStatus.ACTIVE,
     },
@@ -557,7 +597,13 @@ async function main(): Promise<void> {
   });
 
   await prisma.enrollment.upsert({
-    where: { schoolId_studentId_academicYearId: { schoolId: SCHOOL_IDS.schoolA, studentId: USER_IDS.schoolAStudent2User, academicYearId: 'ay-a1' } },
+    where: {
+      schoolId_studentId_academicYearId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        studentId: USER_IDS.schoolAStudent2User,
+        academicYearId: 'ay-a1',
+      },
+    },
     update: {
       status: EnrollmentStatus.ACTIVE,
     },
@@ -579,12 +625,14 @@ async function main(): Promise<void> {
   // ────────────────────────────────────────────────────────────────
   const courseOfferings = await Promise.all([
     prisma.courseOffering.upsert({
-      where: { schoolId_academicYearId_subjectId_sectionId: {
-        schoolId: SCHOOL_IDS.schoolA,
-        academicYearId: 'ay-a1',
-        subjectId: 'sub-math',
-        sectionId: 'sec-a1',
-      } },
+      where: {
+        schoolId_academicYearId_subjectId_sectionId: {
+          schoolId: SCHOOL_IDS.schoolA,
+          academicYearId: 'ay-a1',
+          subjectId: 'sub-math',
+          sectionId: 'sec-a1',
+        },
+      },
       update: {
         syllabus: 'Introduction to arithmetic, geometry and problem solving',
       },
@@ -637,12 +685,14 @@ async function main(): Promise<void> {
 
   // Create course offerings with teachers assigned
   await prisma.courseOffering.upsert({
-    where: { schoolId_academicYearId_subjectId_sectionId: {
-      schoolId: SCHOOL_IDS.schoolA,
-      academicYearId: 'ay-a1',
-      subjectId: 'sub-math',
-      sectionId: 'sec-a1',
-    } },
+    where: {
+      schoolId_academicYearId_subjectId_sectionId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        academicYearId: 'ay-a1',
+        subjectId: 'sub-math',
+        sectionId: 'sec-a1',
+      },
+    },
     update: {
       syllabus: 'Introduction to arithmetic, geometry and problem solving',
     },
@@ -657,12 +707,14 @@ async function main(): Promise<void> {
   });
 
   await prisma.courseOffering.upsert({
-    where: { schoolId_academicYearId_subjectId_sectionId: {
-      schoolId: SCHOOL_IDS.schoolA,
-      academicYearId: 'ay-a1',
-      subjectId: 'sub-sci',
-      sectionId: 'sec-a1',
-    } },
+    where: {
+      schoolId_academicYearId_subjectId_sectionId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        academicYearId: 'ay-a1',
+        subjectId: 'sub-sci',
+        sectionId: 'sec-a1',
+      },
+    },
     update: {
       syllabus: 'Introduction to physics, chemistry and biology fundamentals',
     },
@@ -674,15 +726,17 @@ async function main(): Promise<void> {
       subjectId: 'sub-sci',
       syllabus: 'Introduction to physics, chemistry and biology fundamentals',
     },
-  ]);
+  });
 
   // Assign teachers to course offerings via CourseTeacher
   await prisma.courseTeacher.upsert({
-    where: { schoolId_courseOfferingId_teacherId: {
-      schoolId: SCHOOL_IDS.schoolA,
-      courseOfferingId: 'co-a1',
-      teacherId: USER_IDS.schoolATeacher1User,
-    } },
+    where: {
+      schoolId_courseOfferingId_teacherId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        courseOfferingId: 'co-a1',
+        teacherId: USER_IDS.schoolATeacher1User,
+      },
+    },
     update: {
       role: 'PRIMARY',
     },
@@ -696,11 +750,13 @@ async function main(): Promise<void> {
   });
 
   await prisma.courseTeacher.upsert({
-    where: { schoolId_courseOfferingId_teacherId: {
-      schoolId: SCHOOL_IDS.schoolA,
-      courseOfferingId: 'co-a2',
-      teacherId: USER_IDS.schoolATeacher2User,
-    } },
+    where: {
+      schoolId_courseOfferingId_teacherId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        courseOfferingId: 'co-a2',
+        teacherId: USER_IDS.schoolATeacher2User,
+      },
+    },
     update: {
       role: 'PRIMARY',
     },
@@ -772,7 +828,13 @@ async function main(): Promise<void> {
   // 10. Create Assignment Submissions for School A
   // ────────────────────────────────────────────────────────────────
   await prisma.assignmentSubmission.upsert({
-    where: { schoolId_assignmentId_studentId: { schoolId: SCHOOL_IDS.schoolA, assignmentId: 'asg-a1', studentId: USER_IDS.schoolAStudent1User } },
+    where: {
+      schoolId_assignmentId_studentId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        assignmentId: 'asg-a1',
+        studentId: USER_IDS.schoolAStudent1User,
+      },
+    },
     update: {},
     create: {
       id: 'asg-sub-a1',
@@ -788,7 +850,13 @@ async function main(): Promise<void> {
   });
 
   await prisma.assignmentSubmission.upsert({
-    where: { schoolId_assignmentId_studentId: { schoolId: SCHOOL_IDS.schoolA, assignmentId: 'asg-a1', studentId: USER_IDS.schoolAStudent2User } },
+    where: {
+      schoolId_assignmentId_studentId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        assignmentId: 'asg-a1',
+        studentId: USER_IDS.schoolAStudent2User,
+      },
+    },
     update: {},
     create: {
       id: 'asg-sub-a2',
@@ -826,7 +894,9 @@ async function main(): Promise<void> {
       },
     }),
     prisma.assessment.upsert({
-      where: { schoolId_title: { schoolId: SCHOOL_IDS.schoolA, title: 'Term 1 Science Assessment' } },
+      where: {
+        schoolId_title: { schoolId: SCHOOL_IDS.schoolA, title: 'Term 1 Science Assessment' },
+      },
       update: {},
       create: {
         id: 'ass-a2',
@@ -849,7 +919,13 @@ async function main(): Promise<void> {
   // 12. Create Assessment Results for School A
   // ────────────────────────────────────────────────────────────────
   await prisma.assessmentResult.upsert({
-    where: { schoolId_assessmentId_studentId: { schoolId: SCHOOL_IDS.schoolA, assessmentId: 'ass-a1', studentId: USER_IDS.schoolAStudent1User } },
+    where: {
+      schoolId_assessmentId_studentId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        assessmentId: 'ass-a1',
+        studentId: USER_IDS.schoolAStudent1User,
+      },
+    },
     update: {},
     create: {
       id: 'ass-result-a1',
@@ -864,7 +940,13 @@ async function main(): Promise<void> {
   });
 
   await prisma.assessmentResult.upsert({
-    where: { schoolId_assessmentId_studentId: { schoolId: SCHOOL_IDS.schoolA, assessmentId: 'ass-a1', studentId: USER_IDS.schoolAStudent2User } },
+    where: {
+      schoolId_assessmentId_studentId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        assessmentId: 'ass-a1',
+        studentId: USER_IDS.schoolAStudent2User,
+      },
+    },
     update: {},
     create: {
       id: 'ass-result-a2',
@@ -879,7 +961,13 @@ async function main(): Promise<void> {
   });
 
   await prisma.assessmentResult.upsert({
-    where: { schoolId_assessmentId_studentId: { schoolId: SCHOOL_IDS.schoolA, assessmentId: 'ass-a2', studentId: USER_IDS.schoolAStudent1User } },
+    where: {
+      schoolId_assessmentId_studentId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        assessmentId: 'ass-a2',
+        studentId: USER_IDS.schoolAStudent1User,
+      },
+    },
     update: {},
     create: {
       id: 'ass-result-a3',
@@ -894,7 +982,13 @@ async function main(): Promise<void> {
   });
 
   await prisma.assessmentResult.upsert({
-    where: { schoolId_assessmentId_studentId: { schoolId: SCHOOL_IDS.schoolA, assessmentId: 'ass-a2', studentId: USER_IDS.schoolAStudent2User } },
+    where: {
+      schoolId_assessmentId_studentId: {
+        schoolId: SCHOOL_IDS.schoolA,
+        assessmentId: 'ass-a2',
+        studentId: USER_IDS.schoolAStudent2User,
+      },
+    },
     update: {},
     create: {
       id: 'ass-result-a4',
@@ -914,13 +1008,15 @@ async function main(): Promise<void> {
   // 13. Create Progress Snapshots for School A
   // ────────────────────────────────────────────────────────────────
   await prisma.progressSnapshot.upsert({
-    where: { schoolId_studentId_academicYearId_periodStart_periodEnd: {
-      schoolId: SCHOOL_IDS.schoolA,
-      studentId: USER_IDS.schoolAStudent1User,
-      academicYearId: 'ay-a1',
-      periodStart: new Date('2024-01-15'),
-      periodEnd: new Date('2024-06-06'),
-    } },
+    where: {
+      schoolId_studentId_academicYearId_periodStart_periodEnd: {
+        schoolId: SCHOOL_IDS.schoolA,
+        studentId: USER_IDS.schoolAStudent1User,
+        academicYearId: 'ay-a1',
+        periodStart: new Date('2024-01-15'),
+        periodEnd: new Date('2024-06-06'),
+      },
+    },
     update: {},
     create: {
       id: 'ps-a1',
@@ -937,13 +1033,15 @@ async function main(): Promise<void> {
   });
 
   await prisma.progressSnapshot.upsert({
-    where: { schoolId_studentId_academicYearId_periodStart_periodEnd: {
-      schoolId: SCHOOL_IDS.schoolA,
-      studentId: USER_IDS.schoolAStudent2User,
-      academicYearId: 'ay-a1',
-      periodStart: new Date('2024-01-15'),
-      periodEnd: new Date('2024-06-06'),
-    } },
+    where: {
+      schoolId_studentId_academicYearId_periodStart_periodEnd: {
+        schoolId: SCHOOL_IDS.schoolA,
+        studentId: USER_IDS.schoolAStudent2User,
+        academicYearId: 'ay-a1',
+        periodStart: new Date('2024-01-15'),
+        periodEnd: new Date('2024-06-06'),
+      },
+    },
     update: {},
     create: {
       id: 'ps-a2',
@@ -965,11 +1063,13 @@ async function main(): Promise<void> {
   // 14. Create Support Flags for School A
   // ────────────────────────────────────────────────────────────────
   await prisma.supportFlag.upsert({
-    where: { schoolId_studentId_flagType: {
-      schoolId: SCHOOL_IDS.schoolA,
-      studentId: USER_IDS.schoolAStudent2User,
-      flagType: 'ACADEMIC_ENGAGEMENT_RISK',
-    } },
+    where: {
+      schoolId_studentId_flagType: {
+        schoolId: SCHOOL_IDS.schoolA,
+        studentId: USER_IDS.schoolAStudent2User,
+        flagType: 'ACADEMIC_ENGAGEMENT_RISK',
+      },
+    },
     update: {},
     create: {
       id: 'sf-a1',
@@ -984,11 +1084,13 @@ async function main(): Promise<void> {
   });
 
   await prisma.supportFlag.upsert({
-    where: { schoolId_studentId_flagType: {
-      schoolId: SCHOOL_IDS.schoolA,
-      studentId: USER_IDS.schoolAStudent1User,
-      flagType: 'ATTENDANCE_RISK',
-    } },
+    where: {
+      schoolId_studentId_flagType: {
+        schoolId: SCHOOL_IDS.schoolA,
+        studentId: USER_IDS.schoolAStudent1User,
+        flagType: 'ATTENDANCE_RISK',
+      },
+    },
     update: {},
     create: {
       id: 'sf-a2',
@@ -1061,7 +1163,9 @@ async function main(): Promise<void> {
   // 17. Create Audit Logs for School A
   // ────────────────────────────────────────────────────────────────
   await prisma.auditLog.upsert({
-    where: { schoolId_action: { schoolId: SCHOOL_IDS.schoolA, action: 'Seed data initialization' } },
+    where: {
+      schoolId_action: { schoolId: SCHOOL_IDS.schoolA, action: 'Seed data initialization' },
+    },
     update: {},
     create: {
       id: 'aud-a1',
@@ -1178,7 +1282,9 @@ async function main(): Promise<void> {
 
   // Create School B teacher profiles
   await prisma.teacherProfile.upsert({
-    where: { schoolId_userId: { schoolId: SCHOOL_IDS.schoolB, userId: USER_IDS.schoolBTeacher1User } },
+    where: {
+      schoolId_userId: { schoolId: SCHOOL_IDS.schoolB, userId: USER_IDS.schoolBTeacher1User },
+    },
     create: {
       id: 'prof-b1',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1191,7 +1297,9 @@ async function main(): Promise<void> {
   });
 
   await prisma.teacherProfile.upsert({
-    where: { schoolId_userId: { schoolId: SCHOOL_IDS.schoolB, userId: USER_IDS.schoolBTeacher2User } },
+    where: {
+      schoolId_userId: { schoolId: SCHOOL_IDS.schoolB, userId: USER_IDS.schoolBTeacher2User },
+    },
     create: {
       id: 'prof-b2',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1205,7 +1313,9 @@ async function main(): Promise<void> {
 
   // Create School B student profiles
   await prisma.studentProfile.upsert({
-    where: { schoolId_userId: { schoolId: SCHOOL_IDS.schoolB, userId: USER_IDS.schoolBStudent1User } },
+    where: {
+      schoolId_userId: { schoolId: SCHOOL_IDS.schoolB, userId: USER_IDS.schoolBStudent1User },
+    },
     create: {
       id: 'stud-b1',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1219,7 +1329,9 @@ async function main(): Promise<void> {
   });
 
   await prisma.studentProfile.upsert({
-    where: { schoolId_userId: { schoolId: SCHOOL_IDS.schoolB, userId: USER_IDS.schoolBStudent2User } },
+    where: {
+      schoolId_userId: { schoolId: SCHOOL_IDS.schoolB, userId: USER_IDS.schoolBStudent2User },
+    },
     create: {
       id: 'stud-b2',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1361,7 +1473,13 @@ async function main(): Promise<void> {
 
   const schoolBSections = await Promise.all([
     prisma.section.upsert({
-      where: { schoolId_classId_academicYearId: { schoolId: SCHOOL_IDS.schoolB, classId: 'cl-b1', academicYearId: 'ay-b1' } },
+      where: {
+        schoolId_classId_academicYearId: {
+          schoolId: SCHOOL_IDS.schoolB,
+          classId: 'cl-b1',
+          academicYearId: 'ay-b1',
+        },
+      },
       create: {
         id: 'sec-b1',
         schoolId: SCHOOL_IDS.schoolB,
@@ -1372,7 +1490,13 @@ async function main(): Promise<void> {
       },
     }),
     prisma.section.upsert({
-      where: { schoolId_classId_academicYearId: { schoolId: SCHOOL_IDS.schoolB, classId: 'cl-b2', academicYearId: 'ay-b1' } },
+      where: {
+        schoolId_classId_academicYearId: {
+          schoolId: SCHOOL_IDS.schoolB,
+          classId: 'cl-b2',
+          academicYearId: 'ay-b1',
+        },
+      },
       create: {
         id: 'sec-b2',
         schoolId: SCHOOL_IDS.schoolB,
@@ -1386,7 +1510,13 @@ async function main(): Promise<void> {
 
   // Enroll School B students
   await prisma.enrollment.upsert({
-    where: { schoolId_studentId_academicYearId: { schoolId: SCHOOL_IDS.schoolB, studentId: USER_IDS.schoolBStudent1User, academicYearId: 'ay-b1' } },
+    where: {
+      schoolId_studentId_academicYearId: {
+        schoolId: SCHOOL_IDS.schoolB,
+        studentId: USER_IDS.schoolBStudent1User,
+        academicYearId: 'ay-b1',
+      },
+    },
     create: {
       id: 'enr-b1',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1399,7 +1529,13 @@ async function main(): Promise<void> {
   });
 
   await prisma.enrollment.upsert({
-    where: { schoolId_studentId_academicYearId: { schoolId: SCHOOL_IDS.schoolB, studentId: USER_IDS.schoolBStudent2User, academicYearId: 'ay-b1' } },
+    where: {
+      schoolId_studentId_academicYearId: {
+        schoolId: SCHOOL_IDS.schoolB,
+        studentId: USER_IDS.schoolBStudent2User,
+        academicYearId: 'ay-b1',
+      },
+    },
     create: {
       id: 'enr-b2',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1437,12 +1573,14 @@ async function main(): Promise<void> {
 
   // Create School B course offerings with teacher assignments
   await prisma.courseOffering.upsert({
-    where: { schoolId_academicYearId_subjectId_sectionId: {
-      schoolId: SCHOOL_IDS.schoolB,
-      academicYearId: 'ay-b1',
-      subjectId: 'sub-la',
-      sectionId: 'sec-b1',
-    } },
+    where: {
+      schoolId_academicYearId_subjectId_sectionId: {
+        schoolId: SCHOOL_IDS.schoolB,
+        academicYearId: 'ay-b1',
+        subjectId: 'sub-la',
+        sectionId: 'sec-b1',
+      },
+    },
     create: {
       id: 'co-b1',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1454,12 +1592,14 @@ async function main(): Promise<void> {
   });
 
   await prisma.courseOffering.upsert({
-    where: { schoolId_academicYearId_subjectId_sectionId: {
-      schoolId: SCHOOL_IDS.schoolB,
-      academicYearId: 'ay-b1',
-      subjectId: 'sub-pe',
-      sectionId: 'sec-b1',
-    } },
+    where: {
+      schoolId_academicYearId_subjectId_sectionId: {
+        schoolId: SCHOOL_IDS.schoolB,
+        academicYearId: 'ay-b1',
+        subjectId: 'sub-pe',
+        sectionId: 'sec-b1',
+      },
+    },
     create: {
       id: 'co-b2',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1472,11 +1612,13 @@ async function main(): Promise<void> {
 
   // Assign teachers
   await prisma.courseTeacher.upsert({
-    where: { schoolId_courseOfferingId_teacherId: {
-      schoolId: SCHOOL_IDS.schoolB,
-      courseOfferingId: 'co-b1',
-      teacherId: USER_IDS.schoolBTeacher1User,
-    } },
+    where: {
+      schoolId_courseOfferingId_teacherId: {
+        schoolId: SCHOOL_IDS.schoolB,
+        courseOfferingId: 'co-b1',
+        teacherId: USER_IDS.schoolBTeacher1User,
+      },
+    },
     create: {
       id: 'ct-b1',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1487,11 +1629,13 @@ async function main(): Promise<void> {
   });
 
   await prisma.courseTeacher.upsert({
-    where: { schoolId_courseOfferingId_teacherId: {
-      schoolId: SCHOOL_IDS.schoolB,
-      courseOfferingId: 'co-b2',
-      teacherId: USER_IDS.schoolBTeacher2User,
-    } },
+    where: {
+      schoolId_courseOfferingId_teacherId: {
+        schoolId: SCHOOL_IDS.schoolB,
+        courseOfferingId: 'co-b2',
+        teacherId: USER_IDS.schoolBTeacher2User,
+      },
+    },
     create: {
       id: 'ct-b2',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1534,7 +1678,9 @@ async function main(): Promise<void> {
 
   // Create School B assessments
   await prisma.assessment.upsert({
-    where: { schoolId_title: { schoolId: SCHOOL_IDS.schoolB, title: 'Term 1 Language Assessment' } },
+    where: {
+      schoolId_title: { schoolId: SCHOOL_IDS.schoolB, title: 'Term 1 Language Assessment' },
+    },
     create: {
       id: 'ass-b1',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1567,7 +1713,13 @@ async function main(): Promise<void> {
 
   // Create School B assessment results
   await prisma.assessmentResult.upsert({
-    where: { schoolId_assessmentId_studentId: { schoolId: SCHOOL_IDS.schoolB, assessmentId: 'ass-b1', studentId: USER_IDS.schoolBStudent1User } },
+    where: {
+      schoolId_assessmentId_studentId: {
+        schoolId: SCHOOL_IDS.schoolB,
+        assessmentId: 'ass-b1',
+        studentId: USER_IDS.schoolBStudent1User,
+      },
+    },
     create: {
       id: 'ass-result-b1',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1581,7 +1733,13 @@ async function main(): Promise<void> {
   });
 
   await prisma.assessmentResult.upsert({
-    where: { schoolId_assessmentId_studentId: { schoolId: SCHOOL_IDS.schoolB, assessmentId: 'ass-b1', studentId: USER_IDS.schoolBStudent2User } },
+    where: {
+      schoolId_assessmentId_studentId: {
+        schoolId: SCHOOL_IDS.schoolB,
+        assessmentId: 'ass-b1',
+        studentId: USER_IDS.schoolBStudent2User,
+      },
+    },
     create: {
       id: 'ass-result-b2',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1596,13 +1754,15 @@ async function main(): Promise<void> {
 
   // Create School B progress snapshots
   await prisma.progressSnapshot.upsert({
-    where: { schoolId_studentId_academicYearId_periodStart_periodEnd: {
-      schoolId: SCHOOL_IDS.schoolB,
-      studentId: USER_IDS.schoolBStudent1User,
-      academicYearId: 'ay-b1',
-      periodStart: new Date('2024-01-15'),
-      periodEnd: new Date('2024-06-06'),
-    } },
+    where: {
+      schoolId_studentId_academicYearId_periodStart_periodEnd: {
+        schoolId: SCHOOL_IDS.schoolB,
+        studentId: USER_IDS.schoolBStudent1User,
+        academicYearId: 'ay-b1',
+        periodStart: new Date('2024-01-15'),
+        periodEnd: new Date('2024-06-06'),
+      },
+    },
     create: {
       id: 'ps-b1',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1618,13 +1778,15 @@ async function main(): Promise<void> {
   });
 
   await prisma.progressSnapshot.upsert({
-    where: { schoolId_studentId_academicYearId_periodStart_periodEnd: {
-      schoolId: SCHOOL_IDS.schoolB,
-      studentId: USER_IDS.schoolBStudent2User,
-      academicYearId: 'ay-b1',
-      periodStart: new Date('2024-01-15'),
-      periodEnd: new Date('2024-06-06'),
-    } },
+    where: {
+      schoolId_studentId_academicYearId_periodStart_periodEnd: {
+        schoolId: SCHOOL_IDS.schoolB,
+        studentId: USER_IDS.schoolBStudent2User,
+        academicYearId: 'ay-b1',
+        periodStart: new Date('2024-01-15'),
+        periodEnd: new Date('2024-06-06'),
+      },
+    },
     create: {
       id: 'ps-b2',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1641,11 +1803,13 @@ async function main(): Promise<void> {
 
   // Create School B support flags
   await prisma.supportFlag.upsert({
-    where: { schoolId_studentId_flagType: {
-      schoolId: SCHOOL_IDS.schoolB,
-      studentId: USER_IDS.schoolBStudent2User,
-      flagType: 'ATTENDANCE_RISK',
-    } },
+    where: {
+      schoolId_studentId_flagType: {
+        schoolId: SCHOOL_IDS.schoolB,
+        studentId: USER_IDS.schoolBStudent2User,
+        flagType: 'ATTENDANCE_RISK',
+      },
+    },
     create: {
       id: 'sf-b1',
       schoolId: SCHOOL_IDS.schoolB,
@@ -1675,7 +1839,9 @@ async function main(): Promise<void> {
 
   // Create audit logs for School B
   await prisma.auditLog.upsert({
-    where: { schoolId_action: { schoolId: SCHOOL_IDS.schoolB, action: 'Seed data initialization' } },
+    where: {
+      schoolId_action: { schoolId: SCHOOL_IDS.schoolB, action: 'Seed data initialization' },
+    },
     create: {
       id: 'aud-b1',
       schoolId: SCHOOL_IDS.schoolB,

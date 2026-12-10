@@ -57,7 +57,9 @@ export function StatusChip({
         size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
       } ${classes.wrapper} ${className}`.trim()}
     >
-      {icon ?? <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${classes.dot}`} aria-hidden="true" />}
+      {icon ?? (
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${classes.dot}`} aria-hidden="true" />
+      )}
       {label}
     </span>
   );

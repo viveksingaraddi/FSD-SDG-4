@@ -85,7 +85,9 @@ export interface PlatformHealthSnapshot {
   timeSeries: Array<{ timestamp: string; p50?: number; p95?: number; p99?: number }>;
 }
 
-export function fetchPlatformHealthSnapshot(range: '5m' | '1h' | '24h' | '7d'): Promise<PlatformHealthSnapshot> {
+export function fetchPlatformHealthSnapshot(
+  range: '5m' | '1h' | '24h' | '7d',
+): Promise<PlatformHealthSnapshot> {
   // TODO: connect to real backend at /api/admin/platform/health?range=X
   // For now return a minimal resolved value so the page compiles.
   return Promise.resolve({
@@ -109,9 +111,7 @@ export function fetchPlatformHealthSnapshot(range: '5m' | '1h' | '24h' | '7d'): 
   });
 }
 
-export function fetchPlatformHealthStream(
-  range: '5m' | '1h' | '24h' | '7d',
-): EventSource {
+export function fetchPlatformHealthStream(range: '5m' | '1h' | '24h' | '7d'): EventSource {
   // TODO: connect to real SSE at /api/admin/platform/health/stream?range=X
   // For now return a mock event source that sends updates every 5s.
   const source = new EventSource('/api/admin/platform/health/stream?range=' + range);

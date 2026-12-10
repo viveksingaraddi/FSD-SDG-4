@@ -1,5 +1,9 @@
 import { Router, type Router as ExpressRouter } from 'express';
-import type { HealthSnapshot, HealthTimeSeriesPoint, HealthStreamMessage } from '@fsd-sdg4/contracts';
+import type {
+  HealthSnapshot,
+  HealthTimeSeriesPoint,
+  HealthStreamMessage,
+} from '@fsd-sdg4/contracts';
 import { apiRequest } from '@/lib/apiClient';
 
 export const ADMIN_PLATFORM_HEALTH = '/api/admin/platform/health';
@@ -61,9 +65,9 @@ function buildSnapshot(rangeMs: number): HealthSnapshot {
   for (let i = 10; i >= 0; i--) {
     const t = rangeStart + (rangeMs / 10) * i;
     const p95 = 200 + Math.random() * 400; // 200–600ms
-    const err = 0.5 + Math.random() * 3;    // 0.5–3.5%
-    const cpu = 40 + Math.random() * 40;     // 40–80%
-    const mem = 45 + Math.random() * 35;     // 45–80%
+    const err = 0.5 + Math.random() * 3; // 0.5–3.5%
+    const cpu = 40 + Math.random() * 40; // 40–80%
+    const mem = 45 + Math.random() * 35; // 45–80%
     series.push({
       timestamp: new Date(t).toISOString(),
       p95LatencyMs: p95,
@@ -88,7 +92,12 @@ function buildSnapshot(rangeMs: number): HealthSnapshot {
   return {
     status,
     range,
-    rangeHuman: rangeMs <= 60_000 ? `${rangeMs / 1000}s` : rangeMs <= 3_600_000 ? `${rangeMs / 60_000}m` : `${rangeMs / 3_600_000}h`,
+    rangeHuman:
+      rangeMs <= 60_000
+        ? `${rangeMs / 1000}s`
+        : rangeMs <= 3_600_000
+          ? `${rangeMs / 60_000}m`
+          : `${rangeMs / 3_600_000}h`,
     p95LatencyMs: p95,
     p95LatencyHuman: `${Math.round(p95)}ms`,
     errorRatePercent: errorRate,

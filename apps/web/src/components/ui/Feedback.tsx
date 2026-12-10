@@ -114,7 +114,9 @@ export function EmptyState({
       >
         {icon ?? <Inbox className={compact ? 'h-4 w-4' : 'h-6 w-6'} aria-hidden="true" />}
       </div>
-      <h3 className={`${compact ? 'text-sm' : 'text-base'} font-semibold text-[var(--color-text-primary)]`}>
+      <h3
+        className={`${compact ? 'text-sm' : 'text-base'} font-semibold text-[var(--color-text-primary)]`}
+      >
         {title}
       </h3>
       <p

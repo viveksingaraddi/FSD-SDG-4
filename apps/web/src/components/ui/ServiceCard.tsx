@@ -19,11 +19,7 @@ export function ServiceCard({
 }: ServiceCardProps) {
   const latencyDisplay = latencyMs !== undefined ? `${latencyMs}ms` : '—';
   const statusColor =
-    status === 'healthy'
-      ? 'emerald-500'
-      : status === 'degraded'
-        ? 'amber-500'
-        : 'red-500';
+    status === 'healthy' ? 'emerald-500' : status === 'degraded' ? 'amber-500' : 'red-500';
 
   const uptimeBarWidth = `${uptimePercent}%`;
 
@@ -38,9 +34,7 @@ export function ServiceCard({
         <StatusDot status={status} size="sm" />
       </div>
 
-      <p className="text-[10px] text-[var(--color-text-muted)] mt-1">
-        Latency: {latencyDisplay}
-      </p>
+      <p className="text-[10px] text-[var(--color-text-muted)] mt-1">Latency: {latencyDisplay}</p>
 
       <div className="mt-2 h-2 rounded-[var(--radius-sm)] bg-white/5 overflow-hidden">
         <div

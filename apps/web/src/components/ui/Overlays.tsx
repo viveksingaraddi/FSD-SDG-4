@@ -216,7 +216,9 @@ export function Drawer({ open, onClose, title, side = 'right', children }: Drawe
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto bg-[var(--color-surface-elevated)] p-5">{children}</div>
+        <div className="flex-1 overflow-y-auto bg-[var(--color-surface-elevated)] p-5">
+          {children}
+        </div>
       </div>
     </dialog>
   );

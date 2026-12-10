@@ -54,7 +54,9 @@ describe('Mail Service & Gmail SMTP Integration', () => {
       expect(html).toContain('Oakridge High School');
       expect(html).toContain('School Administrator');
       expect(html).toContain('Activate My Account');
-      expect(html).toContain('https://app.edvarq.vercel.app/accept-invitation?token=test-token-1234');
+      expect(html).toContain(
+        'https://app.edvarq.vercel.app/accept-invitation?token=test-token-1234',
+      );
       expect(html).toContain('support@edvarq.vercel.app');
       expect(html).toContain(
         'The Edvarq name is a working brand pending trademark and domain clearance.',
@@ -67,7 +69,9 @@ describe('Mail Service & Gmail SMTP Integration', () => {
       expect(text).toContain('Sarah Jenkins');
       expect(text).toContain('Oakridge High School');
       expect(text).toContain('School Administrator');
-      expect(text).toContain('https://app.edvarq.vercel.app/accept-invitation?token=test-token-1234');
+      expect(text).toContain(
+        'https://app.edvarq.vercel.app/accept-invitation?token=test-token-1234',
+      );
       expect(text).toContain(
         'The Edvarq name is a working brand pending trademark and domain clearance.',
       );
@@ -238,7 +242,8 @@ describe('Mail Service & Gmail SMTP Integration', () => {
       const result = await dispatchInvitationEmail({
         invitationId: 'inv-uuid-1',
         rawToken: 'secret-token-hex-64-chars',
-        invitationUrl: 'https://app.edvarq.vercel.app/accept-invitation?token=secret-token-hex-64-chars',
+        invitationUrl:
+          'https://app.edvarq.vercel.app/accept-invitation?token=secret-token-hex-64-chars',
         recipientEmail: 'new.teacher@school.edu',
         recipientName: 'Alice Green',
         role: 'TEACHER',
@@ -297,7 +302,8 @@ describe('Mail Service & Gmail SMTP Integration', () => {
       const result = await dispatchInvitationEmail({
         invitationId: 'inv-uuid-2',
         rawToken: 'secret-token-hex-64-chars',
-        invitationUrl: 'https://app.edvarq.vercel.app/accept-invitation?token=secret-token-hex-64-chars',
+        invitationUrl:
+          'https://app.edvarq.vercel.app/accept-invitation?token=secret-token-hex-64-chars',
         recipientEmail: 'failed.admin@school.edu',
         recipientName: 'Failed Admin',
         role: 'SCHOOL_ADMIN',

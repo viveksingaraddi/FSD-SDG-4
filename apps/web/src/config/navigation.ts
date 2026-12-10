@@ -42,7 +42,8 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   PARENT: 'Parent / Guardian',
 };
 
-export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {  SUPER_ADMIN: [
+export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
+  SUPER_ADMIN: [
     {
       id: 'overview',
       label: 'Platform Overview',
@@ -120,7 +121,11 @@ export interface NavGroup {
 /** Sidebar groupings. Unknown items are appended to a final "More" group. */
 export const ROLE_NAV_GROUPS: Record<UserRole, NavGroup[]> = {
   SUPER_ADMIN: [
-    { id: 'platform', label: 'Platform', itemIds: ['overview', 'schools', 'institution-requests', 'platform-health'] },
+    {
+      id: 'platform',
+      label: 'Platform',
+      itemIds: ['overview', 'schools', 'institution-requests', 'platform-health'],
+    },
     { id: 'operations', label: 'Operations', itemIds: ['users', 'governance', 'platform-health'] },
     { id: 'account', label: 'Account', itemIds: ['settings'] },
   ],
@@ -138,7 +143,15 @@ export const ROLE_NAV_GROUPS: Record<UserRole, NavGroup[]> = {
     {
       id: 'teaching',
       label: 'Teaching',
-      itemIds: ['dashboard', 'classes', 'students', 'attendance', 'assignments', 'grades', 'timetable'],
+      itemIds: [
+        'dashboard',
+        'classes',
+        'students',
+        'attendance',
+        'assignments',
+        'grades',
+        'timetable',
+      ],
     },
     { id: 'communication', label: 'Communication', itemIds: ['announcements', 'messages'] },
     { id: 'account', label: 'Account', itemIds: ['profile', 'settings'] },
@@ -182,7 +195,12 @@ export function getNavGroups(role: UserRole): Array<NavGroup & { items: NavItem[
 
   const leftovers = items.filter((item) => !grouped.has(item.id));
   if (leftovers.length > 0) {
-    groups.push({ id: 'more', label: 'More', itemIds: leftovers.map((item) => item.id), items: leftovers });
+    groups.push({
+      id: 'more',
+      label: 'More',
+      itemIds: leftovers.map((item) => item.id),
+      items: leftovers,
+    });
   }
 
   return groups;
