@@ -19,6 +19,7 @@ export function createApp(options: CreateAppOptions = {}): express.Application {
   const enableRateLimit = options.enableRateLimit ?? true;
 
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(requestIdMiddleware);
   app.use(createHelmetMiddleware());
   app.use(createCorsMiddleware());
