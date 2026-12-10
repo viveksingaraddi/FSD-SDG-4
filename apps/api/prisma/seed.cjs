@@ -39,9 +39,6 @@ const USER_PASSWORD_HASH =
 async function main() {
   console.log('🌱 Starting seed: Two test schools with full interconnected data...\n');
 
-  async function main() {
-  console.log('🌱 Starting seed: Two test schools with full interconnected data...\n');
-
   // 1. Create 2 Schools
   // Use create instead of upsert to avoid unique constraint issues on 'code'
   const schoolA = await prisma.school.create({
