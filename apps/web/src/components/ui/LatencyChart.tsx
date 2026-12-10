@@ -1,5 +1,4 @@
 import React from 'react';
-import { useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 export interface LatencyChartProps {
@@ -9,8 +8,6 @@ export interface LatencyChartProps {
 }
 
 export function LatencyChart({ data, range, className }: LatencyChartProps) {
-  const reduced = useReducedMotion();
-
   const safeData =
     data?.filter(
       (d): d is NonNullable<typeof d> =>

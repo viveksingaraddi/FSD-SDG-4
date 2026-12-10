@@ -1,5 +1,4 @@
 import { StatusDot } from './StatusDot';
-import { cn } from '@/lib/utils';
 
 export interface ServiceCardProps {
   name: string;

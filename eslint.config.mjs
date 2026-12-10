@@ -30,6 +30,16 @@ export default [
     },
   },
   {
+    files: ['**/*.cjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'commonjs',
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+  {
     files: ['**/*.ts', '**/*.tsx'],
     plugins: {
       '@typescript-eslint': tsPlugin,
@@ -43,6 +53,9 @@ export default [
       globals: {
         ...globals.node,
         ...globals.browser,
+        // TypeScript namespace from @types/node; declared for no-undef, which
+        // is not type-aware.
+        NodeJS: 'readonly',
       },
     },
     rules: {

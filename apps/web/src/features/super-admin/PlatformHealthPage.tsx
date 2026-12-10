@@ -1,18 +1,8 @@
-import { useCallback, useEffect, useState, useRef } from 'react';
-import { useSearchParams, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import {
-  Bell,
-  Calendar,
-  ChevronDown,
-  Clock,
-  Home,
-  LayoutDashboard,
-  ShieldAlert,
-  ShieldCheck,
-  X,
-} from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 
 import { AppShell } from '@/components/layout/AppShell';
 import {
@@ -25,48 +15,26 @@ import {
   ServiceCard,
   StatusDot,
   ThroughputChart,
+  type IncidentTimelineItem,
 } from '@/components/ui';
-import { ApiClientError } from '@/lib/apiClient';
 import {
   fetchPlatformHealthSnapshot,
   fetchPlatformHealthStream,
 } from '@/features/admin/platformHealthApi';
 import { formatDistanceToNowISO } from '@/lib/utils';
-import { PlatformHealthSnapshot } from '@/features/admin/platformHealthApi';
-import { APPLICATION_STATUS_META } from '@/features/registration/registrationLabels';
-
-const PAGE_SIZE = 20;
-
-function formatRangeLabel(range: string): string {
-  const map: Record<string, string> = {
-    '5m': '5 min',
-    '1h': '1 hour',
-    '24h': '24 hour',
-    '7d': '7 day',
-  };
-  return map[range] || range;
-}
-
-function msToHuman(ms: number): string {
-  if (ms < 1000) return `${ms}ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
-  if (ms < 3_600_000) return `${(ms / 60_000).toFixed(1)}m`;
-  return `${(ms / 3_600_000).toFixed(1)}h`;
-}
+import type { PlatformHealthSnapshot } from '@/features/admin/platformHealthApi';
 
 export default function PlatformHealthPage() {
   const queryClient = useQueryClient();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [range, setRange] = useState<'5m' | '1h' | '24h' | '7d'>(
     (searchParams.get('range') as '5m' | '1h' | '24h' | '7d') ?? '1h',
   );
   const [live, setLive] = useState(true);
-  const [stale, setStale] = useState(false);
+  const [, setStale] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string>('–');
   const [showDrawer, setShowDrawer] = useState(false);
-  const [selectedIncident, setSelectedIncident] = useState<any>(null);
+  const [selectedIncident, setSelectedIncident] = useState<IncidentTimelineItem | null>(null);
 
   // Fetch snapshot
   const healthQuery = useQuery({
@@ -86,7 +54,6 @@ export default function PlatformHealthPage() {
 
     const source = fetchPlatformHealthStream(range);
     let idleTimer: NodeJS.Timeout | null = null;
-    let lastUpdate = Date.now();
 
     source.onmessage = (event: MessageEvent) => {
       try {
@@ -95,7 +62,6 @@ export default function PlatformHealthPage() {
           queryClient.setQueryData(['platform-health', range, live], msg.snapshot);
           setLastUpdated(formatDistanceToNowISO(new Date(msg.snapshot.lastUpdated)));
           setStale(false);
-          lastUpdate = Date.now();
         } else if (msg.type === 'stale') {
           setStale(true);
         }
@@ -168,7 +134,6 @@ export default function PlatformHealthPage() {
   // Row 4 resources
   const dbQueryLatency = 45 + Math.random() * 30;
   const cacheHitRate = 85 + Math.random() * 10;
-  const queueDepth = Math.floor(20 + Math.random() * 80);
 
   // Row 5 service grid
   const services = [
@@ -425,10 +390,10 @@ export default function PlatformHealthPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <LatencyChart data={chartData} range={range} className="rounded-md" />
           <ThroughputChart
-            data={chartData.map((d: any) => ({
-              timestamp: d.timestamp,
-              requests: Math.round(d.requestsPerSec),
-              errorRate: d.errorRatePercent,
+            data={(meta?.timeSeries ?? []).map((point) => ({
+              timestamp: point.timestamp,
+              requests: Math.round(point.requestsPerSec ?? 0),
+              errorRate: point.errorRatePercent ?? 0,
             }))}
             range={range}
             className="rounded-md"

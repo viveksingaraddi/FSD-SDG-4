@@ -1,13 +1,40 @@
 import { Router, type Router as ExpressRouter } from 'express';
-import type {
-  HealthSnapshot,
-  HealthTimeSeriesPoint,
-  HealthStreamMessage,
-} from '@fsd-sdg4/contracts';
-import { apiRequest } from '@/lib/apiClient';
 
 export const ADMIN_PLATFORM_HEALTH = '/api/admin/platform/health';
 export const ADMIN_PLATFORM_HEALTH_STREAM = '/api/admin/platform/health/stream';
+
+interface HealthTimeSeriesPoint {
+  timestamp: string;
+  p50LatencyMs?: number;
+  p95LatencyMs: number;
+  p99LatencyMs?: number;
+  errorRatePercent: number;
+  cpuPercent: number;
+  memoryPercent: number;
+  requestsPerSec: number;
+}
+
+interface HealthSnapshot {
+  status: 'healthy' | 'degraded' | 'down';
+  range: '5m' | '1h' | '24h' | '7d';
+  rangeHuman: string;
+  p95LatencyMs: number;
+  p95LatencyHuman: string;
+  errorRatePercent: number;
+  errorRateHuman: string;
+  requestsPerSec: number;
+  cpuPercent: number;
+  cpuHuman: string;
+  memoryPercent: number;
+  memoryHuman: string;
+  uptimePercent: number;
+  version: string;
+  activeIncidents: number;
+  lastUpdated: string;
+  timeSeries: HealthTimeSeriesPoint[];
+}
+
+type HealthStreamMessage = { type: 'update'; snapshot: HealthSnapshot } | { type: 'stale' };
 
 const PREFERRED_UPDATE_INTERVAL_MS = 5_000;
 const STALE_THRESHOLD_MS = 30_000;
@@ -39,18 +66,6 @@ function classifyLatency(p95Ms: number): 'healthy' | 'degraded' | 'down' {
   return 'down';
 }
 
-function classifyErrorRate(rate: number): 'healthy' | 'degraded' | 'down' {
-  if (rate < thresholds.errorRate.green) return 'healthy';
-  if (rate < thresholds.errorRate.amber) return 'degraded';
-  return 'down';
-}
-
-function classifyResource(percent: number): 'healthy' | 'degraded' | 'down' {
-  if (percent < thresholds.cpu.green) return 'healthy';
-  if (percent < thresholds.cpu.amber) return 'degraded';
-  return 'down';
-}
-
 function formatPercent(v: number): string {
   return `${Math.round(v)}%`;
 }
@@ -78,16 +93,21 @@ function buildSnapshot(rangeMs: number): HealthSnapshot {
     });
   }
 
-  const latest = series[series.length - 1];
+  const latest = series[series.length - 1]!;
   const p95 = latest.p95LatencyMs;
   const errorRate = latest.errorRatePercent;
   const cpu = latest.cpuPercent;
   const memory = latest.memoryPercent;
 
   const status = classifyLatency(p95);
-  const errorStatus = classifyErrorRate(errorRate);
-  const cpuStatus = classifyResource(cpu);
-  const memoryStatus = classifyResource(memory);
+  const range: '5m' | '1h' | '24h' | '7d' =
+    rangeMs <= 5 * 60_000
+      ? '5m'
+      : rangeMs <= 60 * 60_000
+        ? '1h'
+        : rangeMs <= 24 * 60 * 60_000
+          ? '24h'
+          : '7d';
 
   return {
     status,
@@ -121,14 +141,15 @@ export function createPlatformHealthRouter(): ExpressRouter {
   /** GET /api/admin/platform/health?range=1h (or 5m|24h|7d) */
   router.get(ADMIN_PLATFORM_HEALTH, async (req, res) => {
     try {
-      const rangeParam = req.query.range as string | undefined;
+      const rangeParam = req.query['range'];
+      const rangeKey = typeof rangeParam === 'string' ? rangeParam : undefined;
       const rangeMap: Record<string, number> = {
         '5m': 5 * 60_000,
         '1h': 60 * 60_000,
         '24h': 24 * 60 * 60_000,
         '7d': 7 * 24 * 60 * 60_000,
       };
-      const rangeMs = rangeMap[rangeParam] ?? 60 * 60_000; // default 1h
+      const rangeMs = (rangeKey ? rangeMap[rangeKey] : undefined) ?? 60 * 60_000; // default 1h
       const snapshot = buildSnapshot(rangeMs);
       res.json(snapshot);
     } catch (err) {
@@ -141,12 +162,11 @@ export function createPlatformHealthRouter(): ExpressRouter {
    *  Sends initial snapshot, then pushes updates every 5s.
    *  If no update for 30s the client sees "Reconnecting…" and values grey out.
    */
-  router.get(ADMIN_PLATFORM_HEALTH_STREAM, (_req, res) => {
+  router.get(ADMIN_PLATFORM_HEALTH_STREAM, (req, res) => {
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
 
-    let lastSnapshot: ReturnType<typeof buildSnapshot> | null = null;
     let lastUpdate = Date.now();
     let idleTimer: NodeJS.Timeout | null = null;
 
@@ -156,7 +176,6 @@ export function createPlatformHealthRouter(): ExpressRouter {
 
     function pushUpdate() {
       const snapshot = buildSnapshot(60_000); // 1-min rollup for stream
-      lastSnapshot = snapshot;
       lastUpdate = Date.now();
       send({ type: 'update', snapshot });
     }

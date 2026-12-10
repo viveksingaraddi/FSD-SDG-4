@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { StatusDot } from './StatusDot';
 import { formatDistanceToNowISO } from '@/lib/utils';
 
@@ -23,7 +23,6 @@ export interface HealthStripProps {
 const RANGE_OPTS = ['5m', '1h', '24h', '7d'] as const;
 
 export function HealthStrip({ snapshot, onRangeChange }: HealthStripProps) {
-  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentRange = (searchParams.get('range') as '5m' | '1h' | '24h' | '7d') ?? '1h';
   const [internalRange, setInternalRange] = useState<'5m' | '1h' | '24h' | '7d'>(currentRange);

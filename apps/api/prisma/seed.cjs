@@ -66,7 +66,7 @@ async function main() {
   console.log(`✅ Created schools: ${schoolA.name} (${schoolA.code}), ${schoolB.name} (${schoolB.code})\n`);
 
   // 2. Create Users for School A
-  const schoolAUsers = await Promise.all([
+  await Promise.all([
     prisma.user.upsert({
       where: { id: USER_IDS.schoolAAdmin },
       create: {
@@ -288,7 +288,7 @@ async function main() {
   console.log('✅ Created School A guardian/parent links\n');
 
   // 5. Create Academic Years for School A
-  const ayA1 = await prisma.academicYear.upsert({
+  await prisma.academicYear.upsert({
     where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolA, name: '2024-2025' } },
     create: {
       id: 'ay-a1',
@@ -300,7 +300,7 @@ async function main() {
     },
   });
 
-  const ayA2 = await prisma.academicYear.upsert({
+  await prisma.academicYear.upsert({
     where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolA, name: '2023-2024' } },
     create: {
       id: 'ay-a2',
@@ -315,7 +315,7 @@ async function main() {
   console.log('✅ Created School A academic years\n');
 
   // 6. Create Classes & Sections for School A
-  const clA1 = await prisma.class.upsert({
+  await prisma.class.upsert({
     where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolA, name: 'Grade 3' } },
     create: {
       id: 'cl-a1',
@@ -326,7 +326,7 @@ async function main() {
     },
   });
 
-  const clA2 = await prisma.class.upsert({
+  await prisma.class.upsert({
     where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolA, name: 'Grade 5' } },
     create: {
       id: 'cl-a2',
@@ -337,7 +337,7 @@ async function main() {
     },
   });
 
-  const secA1 = await prisma.section.upsert({
+  await prisma.section.upsert({
     where: { schoolId_classId_academicYearId: { schoolId: SCHOOL_IDS.schoolA, classId: 'cl-a1', academicYearId: 'ay-a1' } },
     create: {
       id: 'sec-a1',
@@ -349,7 +349,7 @@ async function main() {
     },
   });
 
-  const secA2 = await prisma.section.upsert({
+  await prisma.section.upsert({
     where: { schoolId_classId_academicYearId: { schoolId: SCHOOL_IDS.schoolA, classId: 'cl-a2', academicYearId: 'ay-a1' } },
     create: {
       id: 'sec-a2',
@@ -391,7 +391,7 @@ async function main() {
   console.log('✅ Created School A classes, sections, and enrollments\n');
 
   // 7. Create Subjects for School A
-  const subMath = await prisma.subject.upsert({
+  await prisma.subject.upsert({
     where: { schoolId_code: { schoolId: SCHOOL_IDS.schoolA, code: 'MAT001' } },
     create: {
       id: 'sub-math',
@@ -402,7 +402,7 @@ async function main() {
     },
   });
 
-  const subSci = await prisma.subject.upsert({
+  await prisma.subject.upsert({
     where: { schoolId_code: { schoolId: SCHOOL_IDS.schoolA, code: 'SCI001' } },
     create: {
       id: 'sub-sci',
@@ -1018,7 +1018,7 @@ async function main() {
   });
 
   // Academic years for School B
-  const ayB1 = await prisma.academicYear.upsert({
+  await prisma.academicYear.upsert({
     where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolB, name: '2024-2025' } },
     create: {
       id: 'ay-b1',
@@ -1030,7 +1030,7 @@ async function main() {
     },
   });
 
-  const ayB2 = await prisma.academicYear.upsert({
+  await prisma.academicYear.upsert({
     where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolB, name: '2023-2024' } },
     create: {
       id: 'ay-b2',
@@ -1043,7 +1043,7 @@ async function main() {
   });
 
   // Classes and sections for School B
-  const clB1 = await prisma.class.upsert({
+  await prisma.class.upsert({
     where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolB, name: 'Grade 4' } },
     create: {
       id: 'cl-b1',
@@ -1054,7 +1054,7 @@ async function main() {
     },
   });
 
-  const clB2 = await prisma.class.upsert({
+  await prisma.class.upsert({
     where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolB, name: 'Grade 6' } },
     create: {
       id: 'cl-b2',
@@ -1065,7 +1065,7 @@ async function main() {
     },
   });
 
-  const secB1 = await prisma.section.upsert({
+  await prisma.section.upsert({
     where: { schoolId_classId_academicYearId: { schoolId: SCHOOL_IDS.schoolB, classId: 'cl-b1', academicYearId: 'ay-b1' } },
     create: {
       id: 'sec-b1',
@@ -1077,7 +1077,7 @@ async function main() {
     },
   });
 
-  const secB2 = await prisma.section.upsert({
+  await prisma.section.upsert({
     where: { schoolId_classId_academicYearId: { schoolId: SCHOOL_IDS.schoolB, classId: 'cl-b2', academicYearId: 'ay-b1' } },
     create: {
       id: 'sec-b2',
@@ -1117,7 +1117,7 @@ async function main() {
   });
 
   // Subjects for School B
-  const subLa = await prisma.subject.upsert({
+  await prisma.subject.upsert({
     where: { schoolId_code: { schoolId: SCHOOL_IDS.schoolB, code: 'LA001' } },
     create: {
       id: 'sub-la',
@@ -1128,7 +1128,7 @@ async function main() {
     },
   });
 
-  const subPe = await prisma.subject.upsert({
+  await prisma.subject.upsert({
     where: { schoolId_code: { schoolId: SCHOOL_IDS.schoolB, code: 'PE001' } },
     create: {
       id: 'sub-pe',

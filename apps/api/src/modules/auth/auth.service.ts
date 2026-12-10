@@ -1,13 +1,7 @@
 import crypto from 'node:crypto';
 import type { UserRole } from '@prisma/client';
-import { isLoginOtpRole } from '@fsd-sdg4/contracts';
 import { prisma } from '../../shared/database/index.js';
-import {
-  BadRequestError,
-  NotFoundError,
-  ServiceUnavailableError,
-  UnauthorizedError,
-} from '../../shared/errors/appError.js';
+import { BadRequestError, NotFoundError, UnauthorizedError } from '../../shared/errors/appError.js';
 import {
   generateOpaqueToken,
   hashOpaqueToken,
@@ -17,7 +11,7 @@ import {
 import { SESSION_TTL_MS } from '../../middleware/authenticate.js';
 import { getPermissionsForRole, type Permission } from '../identity/permissions.js';
 import { AUDIT_ACTIONS, recordAuditEvent } from '../audit/audit.service.js';
-import { dispatchLoginOtpEmail, dispatchPasswordResetOtpEmail } from '../mail/mail.service.js';
+import { dispatchPasswordResetOtpEmail } from '../mail/mail.service.js';
 
 export const PASSWORD_RESET_TTL_MS = 10 * 60 * 1000; // 10 minutes OTP validity
 export const PASSWORD_RESET_TOKEN_TTL_MS = 15 * 60 * 1000; // 15 minutes verified reset token
@@ -35,18 +29,6 @@ function generateSixDigitOtp(): string {
 
 function hashOtpForUser(userId: string, otp: string): string {
   return hashOpaqueToken(`${userId}:otp:${otp.trim()}`);
-}
-
-function hashLoginOtp(challengeToken: string, otp: string): string {
-  return hashOpaqueToken(`${hashOpaqueToken(challengeToken)}:login-otp:${otp.trim()}`);
-}
-
-/** Length-safe timing-safe comparison for hex digests. */
-function safeEqualHex(a: string, b: string): boolean {
-  const bufferA = Buffer.from(a, 'utf8');
-  const bufferB = Buffer.from(b, 'utf8');
-  if (bufferA.length !== bufferB.length) return false;
-  return crypto.timingSafeEqual(bufferA, bufferB);
 }
 
 /** `ada.lovelace@gmail.com` → `a***@gmail.com`; never reveals the full address. */

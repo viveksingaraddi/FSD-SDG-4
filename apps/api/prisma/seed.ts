@@ -7,18 +7,12 @@
 
 import {
   PrismaClient,
-  UserRole,
   SchoolStatus,
-  AttendanceStatus,
   EnrollmentStatus,
-  StudentStatus,
-  SupportFlagType,
-  SupportSeverity,
   SupportPlanStatus,
   PublishStatus,
   SubmissionStatus,
 } from '@prisma/client';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime';
 
 const prisma = new PrismaClient();
 
@@ -51,24 +45,6 @@ const USER_IDS = {
 // Argon2id hashes for password: "TestSchool@2024"
 const USER_PASSWORD_HASH =
   '$argon2id$v=19$m=65536,t=3,p=4$04xMmHhIJdjbnlZ4n82CyA$X0hb6BzCaaxiFet45rXNOY0sCeqALZ0fIsBJA/xBMhs';
-
-const NAMES = {
-  // School A staff
-  schoolATeacher1Name: 'Maria Santos',
-  schoolATeacher2Name: 'James Chen',
-  schoolAStudent1Name: 'Aisha Johnson',
-  schoolAStudent2Name: 'Liam Williams',
-  schoolAParent1Name: 'Robert Johnson',
-  schoolAParent2Name: 'Maria Garcia',
-
-  // School B staff
-  schoolBTeacher1Name: 'Fatima Al-Masri',
-  schoolBTeacher2Name: 'Oliver Brown',
-  schoolBStudent1Name: 'Sophia Rodriguez',
-  schoolBStudent2Name: 'Daniel Kim',
-  schoolBParent1Name: 'Carlos Rodriguez',
-  schoolBParent2Name: 'Jennifer Kim',
-};
 
 async function main(): Promise<void> {
   console.log('🌱 Starting seed: Two test schools with full interconnected data...\n');
@@ -122,7 +98,7 @@ async function main(): Promise<void> {
   // ────────────────────────────────────────────────────────────────
   // 2. Create Users (Admin, Teachers, Students, Parents) for School A
   // ────────────────────────────────────────────────────────────────
-  const schoolAUsers = await Promise.all([
+  await Promise.all([
     // Admin
     prisma.user.upsert({
       where: { id: USER_IDS.schoolAAdmin },
@@ -455,7 +431,7 @@ async function main(): Promise<void> {
   // ────────────────────────────────────────────────────────────────
   // 6. Create Academic Years for School A
   // ────────────────────────────────────────────────────────────────
-  const academicYears = await Promise.all([
+  await Promise.all([
     prisma.academicYear.upsert({
       where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolA, name: '2024-2025' } },
       update: {
@@ -495,7 +471,7 @@ async function main(): Promise<void> {
   // ────────────────────────────────────────────────────────────────
   // 7. Create Classes & Sections for School A
   // ────────────────────────────────────────────────────────────────
-  const classes = await Promise.all([
+  await Promise.all([
     prisma.class.upsert({
       where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolA, name: 'Grade 3' } },
       update: {
@@ -526,7 +502,7 @@ async function main(): Promise<void> {
     }),
   ]);
 
-  const sections = await Promise.all([
+  await Promise.all([
     // School A, Grade 3
     prisma.section.upsert({
       where: {
@@ -623,7 +599,7 @@ async function main(): Promise<void> {
   // ────────────────────────────────────────────────────────────────
   // 8. Create Course Offerings (with teachers assigned) for School A
   // ────────────────────────────────────────────────────────────────
-  const courseOfferings = await Promise.all([
+  await Promise.all([
     prisma.courseOffering.upsert({
       where: {
         schoolId_academicYearId_subjectId_sectionId: {
@@ -652,7 +628,7 @@ async function main(): Promise<void> {
   // For now, let me create the subjects and then course offerings.
 
   // Create subjects
-  const subjects = await Promise.all([
+  await Promise.all([
     prisma.subject.upsert({
       where: { schoolId_code: { schoolId: SCHOOL_IDS.schoolA, code: 'MAT001' } },
       update: {
@@ -811,7 +787,7 @@ async function main(): Promise<void> {
     update: {},
     create: {
       id: 'asg-a3',
-      schoolId: SCHO_IDS.schoolA, // BUG: should be SCHOOL_IDS.schoolA
+      schoolId: SCHOOL_IDS.schoolA, // BUG: should be SCHOOL_IDS.schoolA
       courseOfferingId: 'co-a1',
       createdById: USER_IDS.schoolATeacher1User,
       title: 'Reading Comprehension',
@@ -876,7 +852,7 @@ async function main(): Promise<void> {
   // ────────────────────────────────────────────────────────────────
   // 11. Create Assessments for School A
   // ────────────────────────────────────────────────────────────────
-  const assessments = await Promise.all([
+  await Promise.all([
     prisma.assessment.upsert({
       where: { schoolId_title: { schoolId: SCHOOL_IDS.schoolA, title: 'Term 1 Math Assessment' } },
       update: {},
@@ -1200,7 +1176,7 @@ async function main(): Promise<void> {
   console.log('🏗️  Creating School B data...\n');
 
   // Create School B users
-  const schoolBUsers = await Promise.all([
+  await Promise.all([
     prisma.user.upsert({
       where: { id: USER_IDS.schoolBAdmin },
       create: {
@@ -1422,7 +1398,7 @@ async function main(): Promise<void> {
   });
 
   // Create School B academic years
-  const schoolBAcademicYears = await Promise.all([
+  await Promise.all([
     prisma.academicYear.upsert({
       where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolB, name: '2024-2025' } },
       create: {
@@ -1448,7 +1424,7 @@ async function main(): Promise<void> {
   ]);
 
   // Create School B classes and sections
-  const schoolBClasses = await Promise.all([
+  await Promise.all([
     prisma.class.upsert({
       where: { schoolId_name: { schoolId: SCHOOL_IDS.schoolB, name: 'Grade 4' } },
       create: {
@@ -1471,7 +1447,7 @@ async function main(): Promise<void> {
     }),
   ]);
 
-  const schoolBSections = await Promise.all([
+  await Promise.all([
     prisma.section.upsert({
       where: {
         schoolId_classId_academicYearId: {
@@ -1548,7 +1524,7 @@ async function main(): Promise<void> {
   });
 
   // Create School B subjects
-  const schoolBSubjects = await Promise.all([
+  await Promise.all([
     prisma.subject.upsert({
       where: { schoolId_code: { schoolId: SCHOOL_IDS.schoolB, code: 'LA001' } },
       create: {

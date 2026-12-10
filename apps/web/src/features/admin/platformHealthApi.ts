@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export function usePlatformHealth(range: '5m' | '1h' | '24h' | '7d' = '1h', live = true) {
@@ -18,7 +18,6 @@ export function usePlatformHealthStream(range: '5m' | '1h' | '24h' | '7d' = '1h'
     if (!range) return undefined;
 
     const source = fetchPlatformHealthStream(range);
-    let idleTimer: NodeJS.Timeout | null = null;
 
     source.onmessage = (event: MessageEvent) => {
       try {
@@ -48,9 +47,6 @@ export function usePlatformHealthStream(range: '5m' | '1h' | '24h' | '7d' = '1h'
 
     return () => {
       clearInterval(pollInterval);
-      if (idleTimer !== null) {
-        clearTimeout(idleTimer);
-      }
       source.close();
     };
   }, [range, setQueryData]);
@@ -82,7 +78,16 @@ export interface PlatformHealthSnapshot {
   version: string;
   activeIncidents: number;
   lastUpdated: string;
-  timeSeries: Array<{ timestamp: string; p50?: number; p95?: number; p99?: number }>;
+  timeSeries: Array<{
+    timestamp: string;
+    p50?: number;
+    p95?: number;
+    p99?: number;
+    requestsPerSec?: number;
+    errorRatePercent?: number;
+    cpuPercent?: number;
+    memoryPercent?: number;
+  }>;
 }
 
 export function fetchPlatformHealthSnapshot(
