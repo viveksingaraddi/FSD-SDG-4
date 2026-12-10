@@ -30,7 +30,9 @@ export function useTheme(): {
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode) => void;
 } {
-  const [theme, setThemeState] = useState<ThemeMode>(() => readStoredTheme() ?? getSystemPreference());
+  const [theme, setThemeState] = useState<ThemeMode>(
+    () => readStoredTheme() ?? getSystemPreference(),
+  );
 
   useEffect(() => {
     applyTheme(theme);

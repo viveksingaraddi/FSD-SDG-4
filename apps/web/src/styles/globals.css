@@ -141,8 +141,7 @@
   --space-3: 24px;
   --space-4: 32px;
 
-  --font-mono:
-    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 /* ── Dark mode: full token remap so every surface, border, and text
@@ -764,4 +763,3 @@ dialog::backdrop {
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
-

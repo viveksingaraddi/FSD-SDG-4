@@ -62,7 +62,14 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<ApiSuccessResponse<T>> {
-  const { body, headers: headersArg, timeoutMs = DEFAULT_TIMEOUT_MS, signal, method, ...rest } = options;
+  const {
+    body,
+    headers: headersArg,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal,
+    method,
+    ...rest
+  } = options;
 
   // Normalize method: ensure it's always present (apiPost/apiGet/etc set it, but defend against missing method)
   const normalizedMethod: typeof method = method || 'GET';

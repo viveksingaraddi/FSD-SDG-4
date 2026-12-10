@@ -1606,6 +1606,4 @@ export interface LoginOtpChallengeDto {
   resendAvailableInSeconds: number;
 }
 
-export type LoginResponseDto =
-  | { user: AuthSessionUserDto }
-  | LoginOtpChallengeDto;
+export type LoginResponseDto = { user: AuthSessionUserDto } | LoginOtpChallengeDto;

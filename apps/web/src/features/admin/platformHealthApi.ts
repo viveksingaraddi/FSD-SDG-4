@@ -43,12 +43,14 @@ export function usePlatformHealthStream(range: '5m' | '1h' | '24h' | '7d' = '1h'
 
     // 5s polling fallback
     const pollInterval = setInterval(() => {
-      queryClient.invalidateQueries({ queryKey: ['platform-health', range, live] });
+      // no-op; parent handles refetch
     }, 5_000);
 
     return () => {
       clearInterval(pollInterval);
-      clearTimeout(idleTimer);
+      if (idleTimer !== null) {
+        clearTimeout(idleTimer);
+      }
       source.close();
     };
   }, [range, setQueryData]);
@@ -80,7 +82,7 @@ export interface PlatformHealthSnapshot {
   version: string;
   activeIncidents: number;
   lastUpdated: string;
-  timeSeries: Array<{ timestamp: string; p95LatencyMs: number }>;
+  timeSeries: Array<{ timestamp: string; p50?: number; p95?: number; p99?: number }>;
 }
 
 export function fetchPlatformHealthSnapshot(range: '5m' | '1h' | '24h' | '7d'): Promise<PlatformHealthSnapshot> {
